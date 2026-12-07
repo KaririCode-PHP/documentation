@@ -14,7 +14,7 @@ export default defineConfig({
       title: 'KaririCode Engineering Portal',
       description: 'Trust, where skill meets purpose. Source-driven engineering documentation.',
       customCss: ['./src/styles/portal.css'],
-      sidebar: [{ label: 'Components', autogenerate: { directory: 'components' } }],
+      sidebar: [{ label: 'Components', items: [{ autogenerate: { directory: 'components' } }] }],
     }),
   ],
 });
