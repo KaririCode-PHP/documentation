@@ -30,7 +30,8 @@ jobs:
       - name: Knowledge integration and incremental cache
         run: node scripts/check-knowledge.mjs
       - name: Install portal dependencies
-        run: npm install --no-audit --no-fund
+        run: |
+          if [ -f package-lock.json ]; then npm ci --no-audit --no-fund; else npm install --no-audit --no-fund; fi
       - name: Prepare synthetic preview
         run: |
           node scripts/fixture.mjs /tmp/kariricode-fixture.json
@@ -50,6 +51,26 @@ jobs:
         run: npm run build
       - name: Verify real component routes
         run: node scripts/check-real-build.mjs "$RUNNER_TEMP/kariricode-real"
+      - name: Record real preview integrity
+        run: |
+          mkdir "$RUNNER_TEMP/portal-evidence"
+          node scripts/site-integrity.mjs record dist "$RUNNER_TEMP/portal-evidence/site-integrity.json"
+          node scripts/record-build-context.mjs "$RUNNER_TEMP/kariricode-real" "$RUNNER_TEMP/portal-evidence/build-context.json"
+          cp package-lock.json "$RUNNER_TEMP/portal-evidence/package-lock.json"
+      - name: Rebuild identical input
+        run: |
+          rm -rf dist .astro
+          npm run build
+          node scripts/check-real-build.mjs "$RUNNER_TEMP/kariricode-real"
+          node scripts/site-integrity.mjs verify dist "$RUNNER_TEMP/portal-evidence/site-integrity.json"
+      - name: Preserve build evidence and lockfile candidate
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: portal-build-evidence
+          path: ${{ runner.temp }}/portal-evidence/
+          if-no-files-found: ignore
+          retention-days: 7
       - name: Acceptance summary
         if: always()
         run: |

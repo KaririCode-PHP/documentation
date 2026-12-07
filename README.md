@@ -64,6 +64,10 @@ npm run build
 node scripts/check-real-build.mjs /tmp/new-acceptance-workspace
 ~~~
 
+## Build integrity
+
+The real preview workflow records the complete static output inventory, build context and npm lockfile candidate, then rebuilds and compares every byte. See [build integrity](docs/BUILD-INTEGRITY.md). No release publication is authorized by preview success.
+
 ## Project status
 
 Initial application migrated from DevKit PR #29, source commit [69f53d5](https://github.com/KaririCode-PHP/devkit/commit/69f53d52157c4463f3cec0a97a4551b273a2d286). The required DevKit documentation commands are still in that pull request; do not assume an existing released version contains them.

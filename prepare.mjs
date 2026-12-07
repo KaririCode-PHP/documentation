@@ -29,7 +29,7 @@ function render(page, pages, contexts) {
     + (route.locale ? ' · **Locale:** ' + text(route.locale) : '')
     + (route.source ? '\n\n**Source:** ' + text(route.source) + (route.line ? ':' + route.line : '') : '')
     + (route.sha256 ? '\n\n**SHA-256:** ' + text(route.sha256) : '') + '\n\n';
-  const versions = pages.filter(p => p.route.package === route.package && p.route.kind === 'overview');
+  const versions = pages.filter(p => p.route.package === route.package && p.route.kind === 'overview' && p.content.format === 'navigation');
   const navigation = '**Versions:** ' + versions.map(p => '[' + text(p.route.version) + '](' + p.route.path + ')').join(' · ') + '\n\n';
   const alternatives = contexts[route.path.slice(1,-1)+'.md']?.alternatives ?? [];
   const languages = alternatives.length ? '**Translations:** ' + alternatives.map(a => '[' + text(a.locale) + '](' + a.path + ')').join(' · ') + '\n\n' : '';
@@ -90,7 +90,7 @@ export function prepare(bundles, preview = false, includeResources = false) {
   pages.sort((a,b) => a.route.path < b.route.path ? -1 : a.route.path > b.route.path ? 1 : 0);
   const resources = createContentMap(bundles,pages);
   const files = new Map([['index.md',frontmatter('KaririCode Engineering Portal') + 'Brazilian roots. Global engineering.\n\n## Components\n\n'
-    + pages.filter(p => p.route.kind === 'overview').map(p => '- ' + link(p) + ' — ' + text(p.route.version)).join('\n') + '\n']]);
+    + pages.filter(p => p.route.kind === 'overview' && p.content.format === 'navigation').map(p => '- ' + link(p) + ' — ' + text(p.route.version)).join('\n') + '\n']]);
   for (const page of pages) files.set(page.route.path.slice(1,-1) + '.md', render(page,pages,resources.contexts));
   return includeResources ? {files,resources} : files;
 }

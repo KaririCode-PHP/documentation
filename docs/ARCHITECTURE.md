@@ -29,6 +29,10 @@ The explicit registry pins Composer package identity, approved organization repo
 
 The pinned preview toolchain is isolated from component checkouts. A narrow PHP bridge invokes only documentation core classes, avoiding the generic CLI's executable project configuration. Cache reuse requires the exact source/toolchain/runtime/mode identity and digest; every hit is independently inspected and hydrated against current source. Federation and a completed output manifest bind the exported artifacts. See [KNOWLEDGE.md](KNOWLEDGE.md).
 
+## Build integrity
+
+A static output inventory binds every relative path, size and SHA-256. The preview gate repeats the build and rejects added, removed or changed output bytes. Build context records the portal revision, knowledge manifest and lockfile digests. Production reproducibility requires the reviewed committed lockfile and released toolchain. See [BUILD-INTEGRITY.md](BUILD-INTEGRITY.md).
+
 ## Security boundaries
 
 - Accept trusted and disclosure-reviewed artifacts only.
