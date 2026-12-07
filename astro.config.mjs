@@ -6,6 +6,8 @@ import { safeMarkdown } from './safe-markdown.mjs';
 
 const contexts = JSON.parse(readFileSync(new URL('./generated-content-map.json',import.meta.url),'utf8'));
 
+const sidebar = JSON.parse(readFileSync(new URL('./generated-navigation.json',import.meta.url),'utf8'));
+
 export default defineConfig({
   output: 'static',
   markdown: { processor: unified({ remarkPlugins: [[safeMarkdown, { contexts }]] }) },
@@ -14,7 +16,7 @@ export default defineConfig({
       title: 'KaririCode Engineering Portal',
       description: 'Trust, where skill meets purpose. Source-driven engineering documentation.',
       customCss: ['./src/styles/portal.css'],
-      sidebar: [{ label: 'Components', items: [{ autogenerate: { directory: 'components' } }] }],
+      sidebar,
     }),
   ],
 });

@@ -13,3 +13,7 @@ npm run site:browser -- /tmp/accepted-components /tmp/browser-report.json
 ~~~
 
 No production deployment or automatic release approval follows from preview acceptance.
+
+## Navigation scaling and browser environment
+
+The initial full-site audit checked 303,526 distinct page/link pairs across 549 HTML files, with no broken routes or anchors. Global sidebar generation now includes only component/version entry points and engineering sections; each version overview and API index retains its full document links. This avoids repeating every declaration on every page. The size reduction must be measured by the next real build, not assumed. Tables and long identifiers use bounded overflow; explorer table regions have labels, keyboard focus and column headers. Chromium installation previously failed on ubuntu26.04-x64, so the single workflow is pinned to Ubuntu 24.04 for Playwright compatibility. Browser acceptance and axe findings remain pending.
