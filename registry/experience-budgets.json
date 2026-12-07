@@ -1,0 +1,7 @@
+{
+  "schemaVersion": "1.0",
+  "maxSiteBytes": 167772160,
+  "maxHtmlBytes": 12582912,
+  "maxNavigationMilliseconds": 15000,
+  "maxHorizontalOverflowPixels": 2
+}

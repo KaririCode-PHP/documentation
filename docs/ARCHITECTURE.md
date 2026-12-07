@@ -33,6 +33,10 @@ The pinned preview toolchain is isolated from component checkouts. A narrow PHP 
 
 A static output inventory binds every relative path, size and SHA-256. The preview gate repeats the build and rejects added, removed or changed output bytes. Build context records the portal revision, knowledge manifest and lockfile digests. Production reproducibility requires the reviewed committed lockfile and released toolchain. See [BUILD-INTEGRITY.md](BUILD-INTEGRITY.md).
 
+## Experience acceptance
+
+The static audit and sampled Chromium acceptance run after the repeatability check. They measure local link reachability, page interaction, responsive overflow, local navigation and automated accessibility findings. See [EXPERIENCE-QUALITY.md](EXPERIENCE-QUALITY.md).
+
 ## Security boundaries
 
 - Accept trusted and disclosure-reviewed artifacts only.

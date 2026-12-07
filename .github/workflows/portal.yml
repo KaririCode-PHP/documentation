@@ -15,7 +15,7 @@ concurrency:
 jobs:
   verify:
     runs-on: ubuntu-latest
-    timeout-minutes: 25
+    timeout-minutes: 30
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -63,6 +63,12 @@ jobs:
           npm run build
           node scripts/check-real-build.mjs "$RUNNER_TEMP/kariricode-real"
           node scripts/site-integrity.mjs verify dist "$RUNNER_TEMP/portal-evidence/site-integrity.json"
+      - name: Static links and byte budgets
+        run: npm run site:audit -- dist "$RUNNER_TEMP/portal-evidence/link-audit.json"
+      - name: Install Chromium for experience acceptance
+        run: npx playwright install --with-deps chromium
+      - name: Browser, accessibility and interaction acceptance
+        run: npm run site:browser -- "$RUNNER_TEMP/kariricode-real" "$RUNNER_TEMP/portal-evidence/browser-report.json"
       - name: Preserve build evidence and lockfile candidate
         if: always()
         uses: actions/upload-artifact@v4
