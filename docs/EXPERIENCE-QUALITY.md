@@ -21,3 +21,9 @@ The initial full-site audit checked 303,526 distinct page/link pairs across 549 
 ## Lab performance instrumentation
 
 Each sampled Chromium navigation now records local resource failures, TTFB, FCP, observed LCP, session-window CLS, resource count and transfer bytes after page load. Unavailable observations remain null; no INP or real-user Core Web Vitals are claimed. Axe findings now retain bounded target selectors for remediation. The current local navigation/overflow gate remains in place. The measurements are diagnostic until an approved performance budget is established. Workflow concurrency queues the next run instead of cancelling an active acceptance run.
+
+## Keyboard scroll remediation
+
+The first successful Chromium run (47945801823) covered 44 samples. Axe identified 17 occurrences of the same rule, scrollable-region-focusable, affecting 95 node instances. The portal now identifies genuinely overflowing Markdown scroll regions after layout and makes them keyboard-focusable without changing native table/code semantics or adding unnecessary tab stops to non-overflowing elements. The observed rule is a blocking browser regression gate. Other WCAG findings remain diagnostic. The remediation must pass the next Chromium run before it is considered verified.
+
+The optimized real site measured 32,781,772 bytes versus 121,169,377 previously, with 546 component routes, 549 HTML files, 19,715 audited internal links, zero broken targets/anchors, and exact same-run repeatability. The first browser acceptance passed graph interaction and search, with no runtime or overflow gate failures; its longest measured local navigation was 365 ms. These figures are runner-specific.

@@ -82,7 +82,9 @@ try{
         if(overflow>budget.maxHorizontalOverflowPixels)report.issues.push('Horizontal overflow: '+path+' @ '+viewport.width);
         if(failedResources.length)report.issues.push('Failed local resources: '+path+' '+JSON.stringify(failedResources));
         if(errors.length)report.issues.push('JavaScript error: '+path+' '+errors.join('; '));
-        // Initial WCAG inventory is diagnostic; severe findings must be remediated before release.
+        // Regression gate for the observed keyboard-scroll accessibility defect.
+        if(violations.some(v=>v.id==='scrollable-region-focusable'))report.issues.push('Keyboard-inaccessible scroll region: '+path+' @ '+viewport.width);
+        // Other findings remain diagnostic until a reviewed release policy is adopted.
       }catch(e){report.issues.push(path+' @ '+viewport.width+': '+String(e.message??e))}
       finally{await page.close()}
     }

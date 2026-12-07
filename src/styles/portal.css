@@ -30,3 +30,5 @@
 .sl-markdown-content { min-width: 0; overflow-wrap: anywhere; }
 .sl-markdown-content table { display: block; max-width: 100%; overflow-x: auto; }
 .sl-markdown-content pre { max-width: 100%; overflow-x: auto; }
+
+.sl-markdown-content [tabindex="0"]:focus-visible { outline: 2px solid var(--sl-color-accent-high); outline-offset: -2px; }
