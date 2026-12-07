@@ -53,6 +53,17 @@ npm run registry:acquire -- --preview registry/components.json /tmp/new-componen
 
 See [automated knowledge generation](docs/KNOWLEDGE.md). The pinned DevKit toolchain is preview-only until a compatible release is approved. The generator verifies acquisition identity, scoped provenance, export admission, fresh page hydration and federation. A trusted local cache reuses exports without bypassing source checks.
 
+## Real component preview
+
+Run the real-component acceptance pipeline from a clean workspace with PHP 8.4, Git and Node. It attempts all five registry entries, reports failures without bypassing gates and builds only when the entire set is admitted.
+
+~~~sh
+npm run components:accept -- /tmp/new-acceptance-workspace
+npm run components:prepare -- /tmp/new-acceptance-workspace
+npm run build
+node scripts/check-real-build.mjs /tmp/new-acceptance-workspace
+~~~
+
 ## Project status
 
 Initial application migrated from DevKit PR #29, source commit [69f53d5](https://github.com/KaririCode-PHP/devkit/commit/69f53d52157c4463f3cec0a97a4551b273a2d286). The required DevKit documentation commands are still in that pull request; do not assume an existing released version contains them.

@@ -15,7 +15,7 @@ concurrency:
 jobs:
   verify:
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: 25
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -39,3 +39,20 @@ jobs:
         run: npm run build
       - name: Verify output
         run: node scripts/check-build.mjs
+      - name: Real component acceptance
+        run: npm run components:accept -- "$RUNNER_TEMP/kariricode-real"
+      - name: Prepare accepted real preview
+        run: |
+          rm -rf src/content/docs public/architecture-explorer public/portal-assets .astro dist
+          rm -f generated-content-map.json
+          npm run components:prepare -- "$RUNNER_TEMP/kariricode-real"
+      - name: Build real component preview
+        run: npm run build
+      - name: Verify real component routes
+        run: node scripts/check-real-build.mjs "$RUNNER_TEMP/kariricode-real"
+      - name: Acceptance summary
+        if: always()
+        run: |
+          if [ -f "$RUNNER_TEMP/kariricode-real/acceptance.json" ]; then
+            node -e 'const r=require(process.argv[1]); for(const c of r.components) console.log(c.package+": "+c.stage+" / "+c.passed); console.log("All accepted: "+r.passed)' "$RUNNER_TEMP/kariricode-real/acceptance.json" >> "$GITHUB_STEP_SUMMARY"
+          fi

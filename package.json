@@ -13,7 +13,9 @@
     "preview": "astro preview",
     "registry:plan": "node scripts/acquire.mjs --plan",
     "registry:acquire": "node scripts/acquire.mjs",
-    "knowledge:generate": "node scripts/generate.mjs"
+    "knowledge:generate": "node scripts/generate.mjs",
+    "components:accept": "node scripts/accept-components.mjs",
+    "components:prepare": "node scripts/prepare-accepted.mjs"
   },
   "dependencies": {
     "astro": "7.4.13",

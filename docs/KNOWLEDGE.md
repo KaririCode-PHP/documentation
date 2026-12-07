@@ -17,3 +17,14 @@ After all components pass, federation binds exact export digests and the output 
 ## Validation
 
 The automated generator requires real acquired components and the pinned toolchain. The synthetic build workflow remains independent. Unit tests cover identity and cache policy. The portal verification workflow also fetches the pinned DevKit into a separate checkout and runs check-knowledge.mjs with a synthetic Git component, checking that executable project configuration is not loaded and a second generation reuses identical export bytes while rehydrating pages. Real component acquisition and admission remain separate acceptance gates.
+
+## Real component acceptance
+
+~~~sh
+npm run components:accept -- /tmp/new-acceptance-workspace
+npm run components:prepare -- /tmp/new-acceptance-workspace
+npm run build
+node scripts/check-real-build.mjs /tmp/new-acceptance-workspace
+~~~
+
+The acceptance runner checks each registry entry independently in a fresh Git checkout, retaining a bounded diagnostic on failure. Only if all components pass does it replay generation through the shared cache and require matching knowledge/page digests, then produce the aggregate federation. The final acceptance manifest is required before preparing the real preview; no partial catalog is silently published. Preparation verifies the manifest and file digests again. The CI uses the same single job after the synthetic regression and clears only the known generated directories in its disposable checkout. Real output is a preview, not an approved release or deployment. Failed canonical documentation gates must be corrected in the source component or in the DevKit if the gate itself is defective.
