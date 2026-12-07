@@ -25,6 +25,10 @@ The current application supports version-scoped navigation, API candidate and ex
 
 The explicit registry pins Composer package identity, approved organization repository, exact commit and optional reviewed version tag. Preview is required for snapshots. Release acquisition verifies both the remote tag and fetched commit, and checks the local Composer package name. Acquisition does not execute component code or automatically select a latest release. See [REGISTRY.md](REGISTRY.md).
 
+## Knowledge generation
+
+The pinned preview toolchain is isolated from component checkouts. A narrow PHP bridge invokes only documentation core classes, avoiding the generic CLI's executable project configuration. Cache reuse requires the exact source/toolchain/runtime/mode identity and digest; every hit is independently inspected and hydrated against current source. Federation and a completed output manifest bind the exported artifacts. See [KNOWLEDGE.md](KNOWLEDGE.md).
+
 ## Security boundaries
 
 - Accept trusted and disclosure-reviewed artifacts only.

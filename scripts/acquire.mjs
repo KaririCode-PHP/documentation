@@ -1,16 +1,8 @@
 import { readFile, mkdir, writeFile } from 'node:fs/promises';
 import { resolve, join } from 'node:path';
-import { spawnSync } from 'node:child_process';
+import { git } from './git.mjs';
 import { plan, resolveTag } from './registry.mjs';
 
-function git(cwd,args){
-  const env={...process.env,GIT_TERMINAL_PROMPT:'0',GIT_CONFIG_NOSYSTEM:'1',GIT_CONFIG_GLOBAL:'/dev/null',GIT_LFS_SKIP_SMUDGE:'1'};
-  // Ignore inherited Git repository selectors and injected config.
-  for(const key of Object.keys(env))if(/^GIT_(DIR|WORK_TREE|INDEX_FILE|COMMON_DIR|OBJECT_DIRECTORY|ALTERNATE_OBJECT_DIRECTORIES|CONFIG_COUNT|CONFIG_PARAMETERS|CONFIG_KEY_\d+|CONFIG_VALUE_\d+)$/.test(key))delete env[key];
-  const result=spawnSync('git',['-c','core.hooksPath=/dev/null','-c','protocol.file.allow=never','-c','protocol.ext.allow=never',...args],{cwd,env,encoding:'utf8',timeout:120000,maxBuffer:8*1024*1024});
-  if(result.error||result.status!==0)throw Error('Git failed: '+args[0]+' '+(result.error?.message??result.stderr.trim()));
-  return result.stdout.trim();
-}
 async function acquire(config,root) {
   await mkdir(root); // fresh destination only, never overwrite.
   for(const entry of config.components){

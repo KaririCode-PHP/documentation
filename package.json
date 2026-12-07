@@ -12,7 +12,8 @@
     "build": "astro build",
     "preview": "astro preview",
     "registry:plan": "node scripts/acquire.mjs --plan",
-    "registry:acquire": "node scripts/acquire.mjs"
+    "registry:acquire": "node scripts/acquire.mjs",
+    "knowledge:generate": "node scripts/generate.mjs"
   },
   "dependencies": {
     "astro": "7.4.13",
