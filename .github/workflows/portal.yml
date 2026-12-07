@@ -72,7 +72,9 @@ jobs:
         run: npm run site:browser -- "$RUNNER_TEMP/kariricode-real" "$RUNNER_TEMP/portal-evidence/browser-report.json"
       - name: Publication readiness (preview only)
         run: npm run publication:check -- "$RUNNER_TEMP/kariricode-real" "$RUNNER_TEMP/portal-evidence"
-      - name: Preserve build evidence and lockfile candidate
+      - name: Local preview activation and rollback
+        run: node scripts/check-deployment.mjs "$RUNNER_TEMP/portal-evidence" "$RUNNER_TEMP/portal-preview-store"
+      - name: Preserve build evidence
         if: always()
         uses: actions/upload-artifact@v4
         with:

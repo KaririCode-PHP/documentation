@@ -76,6 +76,10 @@ Static link, budget and Chromium acceptance gates run against the admitted real 
 
 The preview pipeline verifies the evidence against the exact static output and records release blockers. See [publication policy](docs/PUBLICATION.md). No deployment is enabled.
 
+## Local preview deployment
+
+A preview-only POSIX filesystem adapter supports staging, integrity verification, atomic symlink activation and explicit rollback. CI exercises the adapter against the accepted real site. See [publication and deployment](docs/PUBLICATION.md). This is not a remote hosting integration.
+
 ## Project status
 
 Initial application migrated from DevKit PR #29, source commit [69f53d5](https://github.com/KaririCode-PHP/devkit/commit/69f53d52157c4463f3cec0a97a4551b273a2d286). The required DevKit documentation commands are still in that pull request; do not assume an existing released version contains them.

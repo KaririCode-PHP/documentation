@@ -20,7 +20,8 @@
     "site:audit": "node scripts/audit-site.mjs",
     "site:browser": "node scripts/browser-acceptance.mjs",
     "lock:verify": "node scripts/check-lockfile.mjs",
-    "publication:check": "node scripts/publication-check.mjs"
+    "publication:check": "node scripts/publication-check.mjs",
+    "deploy:preview": "node scripts/deploy-preview.mjs"
   },
   "dependencies": {
     "astro": "7.4.13",
