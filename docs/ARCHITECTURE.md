@@ -37,6 +37,10 @@ A static output inventory binds every relative path, size and SHA-256. The previ
 
 The static audit and sampled Chromium acceptance run after the repeatability check. They measure local link reachability, page interaction, responsive overflow, local navigation and automated accessibility findings. See [EXPERIENCE-QUALITY.md](EXPERIENCE-QUALITY.md).
 
+## Publication policy
+
+The preview readiness check binds the artifact inventory, dependency lock, knowledge manifest and static/browser evidence. Release admission is a distinct policy requiring a released toolchain, exact tags and independent approval; the current pipeline does not deploy. See [PUBLICATION.md](PUBLICATION.md).
+
 ## Security boundaries
 
 - Accept trusted and disclosure-reviewed artifacts only.

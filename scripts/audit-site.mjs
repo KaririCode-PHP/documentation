@@ -48,7 +48,7 @@ for(const [file,doc] of documents){
   }
 }
 const size=evaluateBudgets(site,budget);
-const report={schemaVersion:'1.0',htmlFiles:documents.size,checkedLinks:checked,missing,unresolvedAnchors:anchors,invalid,budget:size,
+const report={schemaVersion:'1.0',siteSha256:site.sha256,htmlFiles:documents.size,checkedLinks:checked,missing,unresolvedAnchors:anchors,invalid,budget:size,
   // Unresolved source anchors are recorded for remediation; route failures are gated.
   passed:!missing.length&&!invalid.length&&size.passed};
 await writeFile(reportPath,JSON.stringify(report,null,2)+'\n',{flag:'wx'});

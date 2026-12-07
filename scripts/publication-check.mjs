@@ -1,0 +1,23 @@
+import { readFile, writeFile } from 'node:fs/promises';
+import { join, resolve } from 'node:path';
+import { inventory, compareInventories } from './site-integrity.mjs';
+import { sha } from './knowledge-policy.mjs';
+import { assessPublication } from './publication-policy.mjs';
+import { verifyLock } from './lock-policy.mjs';
+
+const [workspace,evidence,dist='dist']=process.argv.slice(2);
+if(!workspace||!evidence||process.argv.length>5)throw Error('Usage: node scripts/publication-check.mjs ACCEPTANCE EVIDENCE [DIST]');
+const json=async path=>JSON.parse(await readFile(path,'utf8'));
+const context=await json(join(evidence,'build-context.json'));
+const integrity=await json(join(evidence,'site-integrity.json'));
+const actual=await inventory(resolve(dist));
+if(!compareInventories(integrity,actual).passed)throw Error('Site changed since integrity recording');
+const lock=await readFile(join(evidence,'package-lock.json'));
+const current=await readFile('package-lock.json');
+if(!lock.equals(current))throw Error('Dependency lockfile differs from evidence');
+verifyLock(await json('package.json'),JSON.parse(lock));
+const knowledge=await readFile(join(workspace,'knowledge','manifest.json'));
+const report=assessPublication({context,integrity,acceptance:await json(join(workspace,'acceptance.json')),manifest:JSON.parse(knowledge),audit:await json(join(evidence,'link-audit.json')),browser:await json(join(evidence,'browser-report.json')),toolchain:await json('registry/toolchain.json'),lockfileSha256:sha(lock),knowledgeManifestSha256:sha(knowledge),verifiedSiteSha256:actual.sha256},'preview');
+await writeFile(join(evidence,'publication-readiness.json'),JSON.stringify(report,null,2)+'\n',{flag:'wx'});
+console.log(JSON.stringify(report));
+if(!report.passed)process.exitCode=1;

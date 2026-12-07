@@ -4,6 +4,7 @@ import { resolve, join, extname, relative } from 'node:path';
 import { chromium } from 'playwright';
 import { createRequire } from 'node:module';
 import assert from 'node:assert/strict';
+import { inventory } from './site-integrity.mjs';
 
 const require=createRequire(import.meta.url);
 const [workspace,reportPath,directory='dist']=process.argv.slice(2);
@@ -33,7 +34,7 @@ const server=createServer(async(req,res)=>{
 });
 await new Promise((ok,fail)=>{server.once('error',fail);server.listen(0,'127.0.0.1',ok)});
 const origin='http://127.0.0.1:'+server.address().port;
-const report={schemaVersion:'1.0',engine:'chromium',samples:[],checks:[],issues:[],passed:false};
+const report={schemaVersion:'1.0',siteSha256:(await inventory(root)).sha256,engine:'chromium',samples:[],checks:[],issues:[],passed:false};
 let browser;
 try{
   browser=await chromium.launch({headless:true});

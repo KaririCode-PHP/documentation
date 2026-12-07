@@ -19,7 +19,8 @@
     "site:integrity": "node scripts/site-integrity.mjs",
     "site:audit": "node scripts/audit-site.mjs",
     "site:browser": "node scripts/browser-acceptance.mjs",
-    "lock:verify": "node scripts/check-lockfile.mjs"
+    "lock:verify": "node scripts/check-lockfile.mjs",
+    "publication:check": "node scripts/publication-check.mjs"
   },
   "dependencies": {
     "astro": "7.4.13",
