@@ -1,7 +1,38 @@
 # KaririCode Engineering Portal
 
-Trust, where skill meets purpose.
+**Trust, where skill meets purpose.**
 
-The presentation and publication layer for the KaririCode PHP ecosystem. Component repositories remain the canonical sources; [KaririCode DevKit](https://github.com/KaririCode-PHP/devkit) provides extraction, verification and knowledge federation.
+Brazilian roots. Global engineering.
 
-This repository is being initialized. No production site has been deployed.
+The dedicated documentation presentation and publication layer for the KaririCode PHP ecosystem. Component repositories remain the canonical sources; [KaririCode DevKit](https://github.com/KaririCode-PHP/devkit) performs extraction, verification, provenance and federation. This portal consumes admitted, disclosure-reviewed artifacts rather than reimplementing PHP analysis.
+
+## Development
+
+Node.js 22.12+ is required. Generate each component's page bundle using the DevKit documentation commands from its own checkout. Write artifacts outside the inventoried paths.
+
+~~~sh
+kcode docs:export --release=v1.2.3 > /tmp/knowledge.json
+kcode docs:portal:content /tmp/knowledge.json > /tmp/pages.json
+~~~
+
+From this repository:
+
+~~~sh
+npm install
+npm test
+npm run prepare:docs -- /tmp/pages.json
+npm run build
+npm run preview
+~~~
+
+Preparation must run against a fresh generated-content directory. Unreleased bundles require the explicit preview option. Optional federation input must match the component artifact identities. See [architecture and publication contracts](docs/ARCHITECTURE.md).
+
+## Project status
+
+Initial application migrated from DevKit PR #29, source commit [69f53d5](https://github.com/KaririCode-PHP/devkit/commit/69f53d52157c4463f3cec0a97a4551b273a2d286). The required DevKit documentation commands are still in that pull request; do not assume an existing released version contains them.
+
+The preparation pipeline, data projections and isolated security checks have been tested in the original repository. Dependency installation, lockfile, full Astro build, browser acceptance, official visual identity and deployment remain outstanding. No production site is published.
+
+## License
+
+MIT. See [LICENSE](LICENSE).
