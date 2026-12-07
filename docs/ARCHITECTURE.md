@@ -21,6 +21,10 @@ The portal consumes schema 1.0 page bundles and optional federation schema 1.1 r
 
 The current application supports version-scoped navigation, API candidate and explicit API classification, engineering tables, interactive SVG declaration/namespace graphs, optional identity-matched federation, source-relative Markdown links and bounded raster assets. Locale variant links pair explicitly named English and Brazilian Portuguese documents; they are not machine translation.
 
+## Registry and acquisition
+
+The explicit registry pins Composer package identity, approved organization repository, exact commit and optional reviewed version tag. Preview is required for snapshots. Release acquisition verifies both the remote tag and fetched commit, and checks the local Composer package name. Acquisition does not execute component code or automatically select a latest release. See [REGISTRY.md](REGISTRY.md).
+
 ## Security boundaries
 
 - Accept trusted and disclosure-reviewed artifacts only.

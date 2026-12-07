@@ -40,6 +40,15 @@ node scripts/check-build.mjs
 
 The fixture is synthetic and must never be published as real documentation. The lockfile is still required for reproducible production builds.
 
+## Component registry
+
+See [registry and immutable acquisition](docs/REGISTRY.md). The initial registry is a preview-only pilot; no snapshot is automatically promoted to a release.
+
+~~~sh
+npm run registry:plan -- --preview registry/components.json
+npm run registry:acquire -- --preview registry/components.json /tmp/new-component-checkouts
+~~~
+
 ## Project status
 
 Initial application migrated from DevKit PR #29, source commit [69f53d5](https://github.com/KaririCode-PHP/devkit/commit/69f53d52157c4463f3cec0a97a4551b273a2d286). The required DevKit documentation commands are still in that pull request; do not assume an existing released version contains them.

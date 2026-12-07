@@ -1,4 +1,5 @@
 import { defineConfig } from 'astro/config';
+import { unified } from '@astrojs/markdown-remark';
 import starlight from '@astrojs/starlight';
 import { readFileSync } from 'node:fs';
 import { safeMarkdown } from './safe-markdown.mjs';
@@ -7,7 +8,7 @@ const contexts = JSON.parse(readFileSync(new URL('./generated-content-map.json',
 
 export default defineConfig({
   output: 'static',
-  markdown: { remarkPlugins: [[safeMarkdown, { contexts }]] },
+  markdown: { processor: unified({ remarkPlugins: [[safeMarkdown, { contexts }]] }) },
   integrations: [
     starlight({
       title: 'KaririCode Engineering Portal',
