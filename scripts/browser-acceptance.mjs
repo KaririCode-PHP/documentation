@@ -41,23 +41,46 @@ try{
     const context=await browser.newContext({viewport});
     // Never navigate or load off-site content during automated acceptance.
     await context.route('**/*',r=>r.request().url().startsWith(origin+'/')?r.continue():r.abort());
+    await context.addInitScript(()=>{
+      const lab={lcp:null,cls:0,windowValue:0,windowStart:0,lastShift:0};
+      globalThis.__portalLab=lab;
+      try{new PerformanceObserver(list=>{for(const e of list.getEntries())lab.lcp=e.startTime}).observe({type:'largest-contentful-paint',buffered:true})}catch{}
+      try{new PerformanceObserver(list=>{for(const e of list.getEntries()){
+        if(e.hadRecentInput)continue;
+        if(e.startTime-lab.lastShift<1000&&e.startTime-lab.windowStart<5000){lab.windowValue+=e.value}
+        else{lab.windowStart=e.startTime;lab.windowValue=e.value}
+        lab.lastShift=e.startTime;lab.cls=Math.max(lab.cls,lab.windowValue);
+      }}).observe({type:'layout-shift',buffered:true})}catch{}
+    });
     for(const path of [...new Set(sample)]){
-      const page=await context.newPage(),errors=[];
+      const page=await context.newPage(),errors=[],failedResources=[];
       page.on('pageerror',e=>errors.push(e.message));
+      page.on('response',r=>{if(r.url().startsWith(origin+'/')&&r.status()>=400)failedResources.push({url:r.url().slice(origin.length),status:r.status()})});
       const started=Date.now();
       try{
         const response=await page.goto(origin+path,{waitUntil:'domcontentloaded',timeout:budget.maxNavigationMilliseconds});
         assert.equal(response?.status(),200);
         await page.locator('h1').first().waitFor({state:'visible'});
+        await page.waitForLoadState('load',{timeout:budget.maxNavigationMilliseconds});
+        await page.evaluate(()=>new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve))));
         const navigationMs=Date.now()-started;
+        const lab=await page.evaluate(()=>{
+          const nav=performance.getEntriesByType('navigation')[0];
+          const resources=performance.getEntriesByType('resource');
+          const paint=performance.getEntriesByName('first-contentful-paint')[0];
+          return {ttfbMs:nav?.responseStart??null,fcpMs:paint?.startTime??null,lcpMs:globalThis.__portalLab?.lcp??null,
+            cls:globalThis.__portalLab?.cls??null,resourceCount:resources.length,
+            transferBytes:(nav?.transferSize??0)+resources.reduce((n,r)=>n+(r.transferSize??0),0)};
+        });
         const overflow=await page.evaluate(()=>Math.max(0,document.documentElement.scrollWidth-innerWidth));
         await page.addScriptTag({path:require.resolve('axe-core/axe.min.js')});
         const axe=await page.evaluate(async()=>await window.axe.run({runOnly:{type:'tag',values:['wcag2a','wcag2aa','wcag21a','wcag21aa']}}));
-        const violations=axe.violations.map(v=>({id:v.id,impact:v.impact,nodes:v.nodes.length}));
-        const row={path,viewport,navigationMs,overflow,violations,errors};
+        const violations=axe.violations.map(v=>({id:v.id,impact:v.impact,nodes:v.nodes.length,targets:v.nodes.slice(0,10).map(n=>n.target)}));
+        const row={path,viewport,navigationMs,overflow,lab,violations,errors,failedResources};
         report.samples.push(row);
         if(navigationMs>budget.maxNavigationMilliseconds)report.issues.push('Navigation budget: '+path);
         if(overflow>budget.maxHorizontalOverflowPixels)report.issues.push('Horizontal overflow: '+path+' @ '+viewport.width);
+        if(failedResources.length)report.issues.push('Failed local resources: '+path+' '+JSON.stringify(failedResources));
         if(errors.length)report.issues.push('JavaScript error: '+path+' '+errors.join('; '));
         // Initial WCAG inventory is diagnostic; severe findings must be remediated before release.
       }catch(e){report.issues.push(path+' @ '+viewport.width+': '+String(e.message??e))}

@@ -12,3 +12,7 @@ CI records the accepted real preview's inventory and build context, removes only
 The build evidence includes the effective npm lockfile candidate, its digest, the knowledge manifest digest and the portal revision. A tracked clean lockfile switches CI to npm ci. Until the candidate is reviewed and committed, installation remains unlocked and release mode is not approved. The release context validator requires an explicitly approved release, a released DevKit toolchain and a tracked lockfile; this structural policy is not authentication and is not yet connected to deployment. The evidence artifact contains no generated component content, only inventories and build metadata plus the lockfile candidate.
 
 No publication workflow is enabled. Browser, accessibility, performance, cross-machine reproducibility and explicit release admission remain required before production.
+
+## Lockfile closure
+
+The lock policy checks lockfile v3, exact direct versions, official HTTPS npm registry URLs and strong integrity metadata for every installed dependency entry. A committed lockfile is validated before npm ci. For the temporary bootstrap without a committed lockfile, the validated candidate is preserved as build evidence and emitted in ordered base64 records with its byte length, SHA-256 and Git blob identity, allowing exact transfer to the repository without granting the CI write permissions. Remove the transfer branch once the lockfile is committed. The policy checks metadata, not vulnerability status or package publisher trust.

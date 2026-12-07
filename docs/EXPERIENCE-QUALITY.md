@@ -17,3 +17,7 @@ No production deployment or automatic release approval follows from preview acce
 ## Navigation scaling and browser environment
 
 The initial full-site audit checked 303,526 distinct page/link pairs across 549 HTML files, with no broken routes or anchors. Global sidebar generation now includes only component/version entry points and engineering sections; each version overview and API index retains its full document links. This avoids repeating every declaration on every page. The size reduction must be measured by the next real build, not assumed. Tables and long identifiers use bounded overflow; explorer table regions have labels, keyboard focus and column headers. Chromium installation previously failed on ubuntu26.04-x64, so the single workflow is pinned to Ubuntu 24.04 for Playwright compatibility. Browser acceptance and axe findings remain pending.
+
+## Lab performance instrumentation
+
+Each sampled Chromium navigation now records local resource failures, TTFB, FCP, observed LCP, session-window CLS, resource count and transfer bytes after page load. Unavailable observations remain null; no INP or real-user Core Web Vitals are claimed. Axe findings now retain bounded target selectors for remediation. The current local navigation/overflow gate remains in place. The measurements are diagnostic until an approved performance budget is established. Workflow concurrency queues the next run instead of cancelling an active acceptance run.
