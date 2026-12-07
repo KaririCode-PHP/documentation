@@ -31,13 +31,8 @@ jobs:
         run: node scripts/check-knowledge.mjs
       - name: Install portal dependencies
         run: |
-          if [ -f package-lock.json ]; then
-            npm run lock:verify
-            npm ci --no-audit --no-fund
-          else
-            npm install --no-audit --no-fund
-            npm run lock:verify -- --candidate-transfer
-          fi
+          npm run lock:verify
+          npm ci --no-audit --no-fund
       - name: Prepare synthetic preview
         run: |
           node scripts/fixture.mjs /tmp/kariricode-fixture.json
