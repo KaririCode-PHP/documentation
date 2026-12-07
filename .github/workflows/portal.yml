@@ -23,6 +23,12 @@ jobs:
           node-version: '22'
       - name: Unit tests (no dependencies)
         run: npm test
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.4'
+          coverage: none
+      - name: Knowledge integration and incremental cache
+        run: node scripts/check-knowledge.mjs
       - name: Install portal dependencies
         run: npm install --no-audit --no-fund
       - name: Prepare synthetic preview

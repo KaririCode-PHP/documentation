@@ -16,4 +16,4 @@ After all components pass, federation binds exact export digests and the output 
 
 ## Validation
 
-The automated generator requires real acquired components and the pinned toolchain. The synthetic build workflow remains independent. Unit tests cover identity and cache policy; full Git/PHP integration with real repositories is a separate acceptance gate.
+The automated generator requires real acquired components and the pinned toolchain. The synthetic build workflow remains independent. Unit tests cover identity and cache policy. The portal verification workflow also fetches the pinned DevKit into a separate checkout and runs check-knowledge.mjs with a synthetic Git component, checking that executable project configuration is not loaded and a second generation reuses identical export bytes while rehydrating pages. Real component acquisition and admission remain separate acceptance gates.

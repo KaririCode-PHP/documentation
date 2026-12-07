@@ -49,6 +49,7 @@ for(const entry of expected.components){
   const cwd=join(checkouts,entry.directory);
   if(await realpath(cwd)!==cwd)throw Error('Noncanonical component checkout');
   clean(cwd,entry.revision,entry.url);
+  if(entry.tag!==null&&git(cwd,['rev-parse','--verify','refs/tags/'+entry.tag+'^{commit}'])!==entry.revision)throw Error('Local release tag mismatch: '+entry.package);
   const provenance=parse(run('provenance',cwd));
   if(provenance.revision!==entry.revision||provenance.issues?.length!==0)throw Error('Source provenance mismatch: '+entry.package);
   const key=cacheKey(entry,lock,runtime,mode,bridgeDigest);
