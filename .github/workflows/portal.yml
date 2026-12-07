@@ -1,0 +1,35 @@
+name: Portal verification
+
+on:
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: portal-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Unit tests (no dependencies)
+        run: npm test
+      - name: Install portal dependencies
+        run: npm install --no-audit --no-fund
+      - name: Prepare synthetic preview
+        run: |
+          node scripts/fixture.mjs /tmp/kariricode-fixture.json
+          npm run prepare:docs -- --preview /tmp/kariricode-fixture.json
+      - name: Build
+        run: npm run build
+      - name: Verify output
+        run: node scripts/check-build.mjs

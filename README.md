@@ -27,6 +27,19 @@ npm run preview
 
 Preparation must run against a fresh generated-content directory. Unreleased bundles require the explicit preview option. Optional federation input must match the component artifact identities. See [architecture and publication contracts](docs/ARCHITECTURE.md).
 
+## Independent build verification
+
+The Portal verification workflow runs one job: dependency-free Node tests, npm installation, synthetic preview preparation, full Astro build and static output smoke checks. It has no deployment permissions. To reproduce the preview locally in a clean checkout:
+
+~~~sh
+node scripts/fixture.mjs /tmp/kariricode-fixture.json
+npm run prepare:docs -- --preview /tmp/kariricode-fixture.json
+npm run build
+node scripts/check-build.mjs
+~~~
+
+The fixture is synthetic and must never be published as real documentation. The lockfile is still required for reproducible production builds.
+
 ## Project status
 
 Initial application migrated from DevKit PR #29, source commit [69f53d5](https://github.com/KaririCode-PHP/devkit/commit/69f53d52157c4463f3cec0a97a4551b273a2d286). The required DevKit documentation commands are still in that pull request; do not assume an existing released version contains them.
