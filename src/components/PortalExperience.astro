@@ -11,6 +11,13 @@ const sections = [
   {id:'engineering',number:'03',title:t('Engineering Center','Centro de engenharia'),desc:t('Connect source documentation, contracts, decisions and evidence.','Conecte documentação, contratos, decisões e evidências.'),icon:'⌑'},
   {id:'observatory',number:'04',title:t('Engineering Observatory','Observatório de engenharia'),desc:t('Inspect the measured knowledge inventory and its limitations.','Inspecione o inventário de conhecimento e seus limites.'),icon:'▥'},
 ];
+// Decorative biomimicry only: never substitutes for engineering data or navigation.
+const motifs: Record<string,{file:string; species:string; region:string}> = {
+  ecosystem:{file:'vitoria-regia',species:t('Vitória-régia','Vitória-régia'),region:t('Amazon waters','Águas amazônicas')},
+  architecture:{file:'mandacaru',species:'Mandacaru',region:t('Caatinga','Caatinga')},
+  engineering:{file:'onca-pintada',species:t('Jaguar','Onça-pintada'),region:t('Brazilian forests','Florestas brasileiras')},
+  observatory:{file:'arara-caninde',species:t('Blue-and-yellow macaw','Arara-canindé'),region:t('Cerrado and forests','Cerrado e florestas')},
+};
 const descriptors: Record<string,string> = {
   'kariricode/contract': t('Shared contracts and interoperability boundaries.','Contratos compartilhados e limites de interoperabilidade.'),
   'kariricode/devkit': t('Developer tooling and engineering verification.','Ferramentas de desenvolvimento e verificação de engenharia.'),
@@ -52,12 +59,13 @@ const versionLabel = (v:string) => /^[a-f0-9]{40}$/.test(v) ? 'Snapshot '+v.slic
     <section class="kc-section">
       <p class="kc-eyebrow">{t('ENGINEERING WORKSPACES','ESPAÇOS DE ENGENHARIA')}</p>
       <h2>{t('One ecosystem. Four perspectives.','Um ecossistema. Quatro perspectivas.')}</h2>
-      <div class="kc-centers">{sections.map(s=><a class="kc-center" href={'/centers/'+s.id+'/'}><div class="kc-card-top"><span class="kc-symbol"><WorkspaceIcon name={s.id}/></span><span>{s.number} / 04</span></div><h3>{s.title}</h3><p>{s.desc}</p><span class="kc-card-link">{t('Open workspace','Abrir espaço')} →</span></a>)}</div>
+      <div class="kc-centers">{sections.map(s=><a class="kc-center" href={'/centers/'+s.id+'/'}><div class="kc-card-top kc-bio-card-top"><div class="kc-card-index"><span class="kc-symbol"><WorkspaceIcon name={s.id}/></span><span>{s.number} / 04</span></div><img class="kc-bio-art" src={'/biomimicry/'+motifs[s.id].file+'.svg'} width="160" height="100" alt="" decoding="async" /></div><h3>{s.title}</h3><p>{s.desc}</p><span class="kc-card-link">{t('Open workspace','Abrir espaço')} →</span></a>)}</div>
     </section>
   </> : <section class="kc-section">
-    <p class="kc-eyebrow">WORKSPACE {details?.number} / 04</p>
+    <div class="kc-workspace-heading"><div><p class="kc-eyebrow">WORKSPACE {details?.number} / 04</p>
     <h2>{details?.title}</h2>
-    <p>{details?.desc}</p>
+    <p>{details?.desc}</p></div>
+    {motifs[center] && <figure class="kc-bio-signature"><img class="kc-bio-art" src={'/biomimicry/'+motifs[center].file+'.svg'} width="160" height="100" alt="" decoding="async" /><figcaption>{motifs[center].species} · {motifs[center].region}</figcaption></figure>}</div>
     {center==='architecture' && <div class="kc-callout"><div><h3>Interactive dependency explorer</h3><p>Inspect declaration, namespace and, when available, federated component graphs. These are static relationships, not runtime traces.</p></div><a class="kc-primary" href="/architecture-explorer/">Open graph explorer ↗</a></div>}
     {center==='architecture' && <section class="kc-analysis" aria-label="Declared dependency distribution"><div class="kc-section-heading"><div><p class="kc-eyebrow">STATIC ANALYSIS / SOURCE INVENTORY</p><h3>Dependency references by component</h3></div><span class="kc-version">{totals.edges} total references</span></div><div class="kc-bars">{model.components.map(c=><div class="kc-bar-row"><a href={c.architecture??c.overview}>{c.package.split('/')[1]}</a><div class="kc-bar-track" aria-hidden="true"><span style={'--kc-bar:'+((100*c.stats.edges)/maxRefs)+'%'}></span></div><strong>{c.stats.edges}</strong></div>)}</div><p class="kc-note">Counts include declared external and unresolved references. They are not runtime calls or a coupling score.</p></section>}
     {center==='engineering' && <div class="kc-callout"><div><h3>Evidence-driven engineering</h3><p>Traceability links and evidence source identities are recorded facts, not proof of test execution or contract compliance.</p></div><a href="https://github.com/KaririCode-PHP/devkit">DevKit source ↗</a></div>}
@@ -83,7 +91,7 @@ const versionLabel = (v:string) => /^[a-f0-9]{40}$/.test(v) ? 'Snapshot '+v.slic
       </article>)}
     </div>
   </section>
-  <footer class="kc-portal-footer"><div><strong>KaririCode</strong><p>Trust, where skill meets purpose.</p></div><a href="https://github.com/KaririCode-PHP">{t('Open source on GitHub','Código aberto no GitHub')} ↗</a></footer>
+  <footer class="kc-portal-footer"><div><strong>KaririCode</strong><p>Trust, where skill meets purpose.</p><p class="kc-bio-credit">{t('Inspired by Brazilian biodiversity. Built for software engineering.','Inspirado na biodiversidade brasileira. Criado para engenharia de software.')}</p></div><a href="https://github.com/KaririCode-PHP">{t('Open source on GitHub','Código aberto no GitHub')} ↗</a></footer>
 </div>
 <script>
   const filter = document.querySelector<HTMLInputElement>('[data-kc-filter]');

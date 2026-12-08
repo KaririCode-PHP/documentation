@@ -73,6 +73,14 @@ try{
             cls:globalThis.__portalLab?.cls??null,resourceCount:resources.length,
             transferBytes:(nav?.transferSize??0)+resources.reduce((n,r)=>n+(r.transferSize??0),0)};
         });
+        // Decorative art must stay in its own bounded slot and load locally.
+        const art=await page.locator('img.kc-bio-art:visible').evaluateAll(images=>images.map(img=>{
+          const rect=img.getBoundingClientRect();
+          const card=img.closest('.kc-bio-card-top');
+          const heading=card?.closest('.kc-center')?.querySelector('h3')?.getBoundingClientRect();
+          return {loaded:img.complete&&img.naturalWidth>0,decorative:img.getAttribute('alt')==='',bounded:rect.width<=145&&(!heading||rect.bottom<=heading.top+1)};
+        }));
+        if(art.some(a=>!a.loaded||!a.decorative||!a.bounded))report.issues.push('Biomimetic illustration layout: '+path+' @ '+viewport.width);
         const overflow=await page.evaluate(()=>Math.max(0,document.documentElement.scrollWidth-innerWidth));
         await page.addScriptTag({path:require.resolve('axe-core/axe.min.js')});
         const axe=await page.evaluate(async()=>await window.axe.run({runOnly:{type:'tag',values:['wcag2a','wcag2aa','wcag21a','wcag21aa']}}));
@@ -106,6 +114,8 @@ try{
     assert.equal(await page.locator('#nodes tr').count(),0);
     report.checks.push('Federation graph selection and filtering');
     await page.goto(origin+'/');
+    assert.equal(await page.locator('.kc-center img.kc-bio-art').count(),4);
+    assert.equal(await page.locator('.kc-center img.kc-bio-art').evaluateAll(images=>new Set(images.map(i=>i.getAttribute('src'))).size),4);
     const search=page.getByRole('button',{name:/search/i}).first();
     await search.click();
     const input=page.locator('input[type="search"], input[placeholder*="Search"]').first();
