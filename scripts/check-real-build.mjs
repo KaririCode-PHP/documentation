@@ -19,5 +19,5 @@ for(const component of manifest.components){
     routes++;
   }
 }
-for(const path of ['index.html','architecture-explorer/index.html'])assert.ok((await stat(join(dist,path))).isFile());
+for(const path of ['index.html','architecture-explorer/index.html','centers/ecosystem/index.html','centers/architecture/index.html','centers/engineering/index.html','centers/observatory/index.html','pt-br/index.html'])assert.ok((await stat(join(dist,path))).isFile());
 console.log('Verified '+routes+' real component routes and portal entry points.');

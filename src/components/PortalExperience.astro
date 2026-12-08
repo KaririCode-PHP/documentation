@@ -1,7 +1,6 @@
 ---
-import { readFileSync } from 'node:fs';
+import model from '../../generated-portal-model.json';
 const { center = 'home', locale = 'en' } = Astro.props;
-const model = JSON.parse(readFileSync(new URL('../../generated-portal-model.json', import.meta.url),'utf8'));
 const pt = locale === 'pt-BR';
 const t = (en: string, br: string) => pt ? br : en;
 const totals = model.totals;

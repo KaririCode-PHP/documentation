@@ -12,7 +12,7 @@ if(!workspace||!reportPath)throw Error('Usage: node scripts/browser-acceptance.m
 const root=resolve(directory);
 const budget=JSON.parse(await readFile(new URL('../registry/experience-budgets.json',import.meta.url),'utf8'));
 const manifest=JSON.parse(await readFile(join(workspace,'knowledge','manifest.json'),'utf8'));
-const sample=['/','/architecture-explorer/'];
+const sample=['/','/architecture-explorer/','/centers/ecosystem/','/centers/architecture/','/centers/engineering/','/centers/observatory/','/pt-br/'];
 for(const component of manifest.components){
   const bundle=JSON.parse(await readFile(join(workspace,'knowledge',component.pages),'utf8'));
   const routes=bundle.catalog.routes;
@@ -115,6 +115,20 @@ try{
     const href=await page.locator('.pagefind-ui__result-link').first().getAttribute('href');
     assert.ok(href,'search result must link to a page');
     report.checks.push('Pagefind search returns a real result');
+    await page.goto(origin+'/centers/ecosystem/');
+    const cards=page.locator('[data-kc-component]');
+    assert.equal(await cards.count(),manifest.components.length);
+    await page.locator('[data-kc-filter]').fill('parser');
+    assert.equal(await page.locator('[data-kc-component]:visible').count(),1);
+    await page.locator('[data-kc-filter]').fill('zz-no-match-zz');
+    assert.equal(await page.locator('[data-kc-component]:visible').count(),0);
+    await page.locator('[data-kc-filter]').fill('');
+    assert.equal(await page.locator('[data-kc-component]:visible').count(),manifest.components.length);
+    await page.goto(origin+'/pt-br/');
+    assert.ok(await page.locator('.kc-experience[lang="pt-BR"]').isVisible());
+    await page.goto(origin+'/centers/observatory/');
+    assert.ok(await page.locator('.kc-metrics').first().isVisible());
+    report.checks.push('Engineering workspaces, component filtering and Portuguese landing');
   }catch(e){report.issues.push('Interactive checks: '+String(e.message??e))}
   finally{await page.close()}
   report.passed=report.issues.length===0;

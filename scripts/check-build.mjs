@@ -9,6 +9,10 @@ for (const path of ['index.html',prefix+'index.html',prefix+'architecture/index.
   const html = await readFile(root+'/'+path,'utf8');
   assert.ok(html.includes('KaririCode') || html.includes('Architecture Explorer'),path);
 }
+const home = await readFile(root+'/index.html','utf8');
+assert.ok(home.includes('Born in Brazil. Open to the world.'),'institutional homepage');
+assert.ok(home.includes('Ecosystem Explorer'),'engineering workspace navigation');
+assert.ok(home.includes('kariricode/fixture'),'source-projected inventory');
 const guide = await readFile(root+'/'+prefix+'documents/'+sha('README.md')+'/index.html','utf8');
 assert.ok(guide.includes('Synthetic documentation'));
 assert.ok(guide.includes('/'+prefix+'documents/'+sha('README.pt-br.md')+'/'),'translation navigation');
