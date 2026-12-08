@@ -13,14 +13,17 @@ const home = await readFile(root+'/index.html','utf8');
 assert.ok(home.includes('KaririCode Framework')&&home.includes('Born in Brazil. Open to the world.'),'framework-first institutional homepage');
 assert.ok(home.includes('Ecosystem Explorer'),'engineering workspace navigation');
 assert.ok(home.includes('kariricode/fixture'),'source-projected inventory');
-assert.ok(home.includes('/biomimicry/brazil-panorama.svg'),'Brazilian panorama');
+assert.ok(home.includes('/biomimicry/brazil-panorama.svg')||home.includes('/biomimicry/stitch-panorama.webp'),'Brazilian panorama');
 assert.ok(home.includes('kc-knowledge-panel'),'knowledge pipeline panel');
-for(const name of ['vitoria-regia','brasilia','mandacaru','cariri','arara-caninde','onca-pintada']){
+for(const name of ['brasilia','mandacaru','cariri','arara-caninde','onca-pintada']){
  const path='/biomimicry/'+name+'.svg';
  assert.ok(home.includes(path),'retained editorial art '+name);
  const bytes=await readFile(root+path,'utf8');
  assert.ok(bytes.startsWith('<svg')&&!/<(?:script|foreignObject)\b|\bhref=/i.test(bytes),'local inert SVG '+name);
 }
+assert.ok(home.includes('/biomimicry/stitch-vitoria-regia.png'),'original Stitch water lily');
+const lily=await readFile(root+'/biomimicry/stitch-vitoria-regia.png');
+assert.equal(sha(lily),'8d32daf6c98402f3db77b16b71bc6fcc6d416f8cb96f21fd8e1189e69b00f3b9','exact original PNG');
 assert.ok(home.includes('kc-task-section'),'task-first navigation');
 assert.ok(home.includes('kc-mobile-navigation'),'native mobile navigation');
 assert.ok(home.includes('kc-secondary'),'real architecture action');
