@@ -22,6 +22,8 @@ for(const name of ['vitoria-regia','brasilia','mandacaru','cariri','arara-canind
  assert.ok(bytes.startsWith('<svg')&&!/<(?:script|foreignObject)\b|\bhref=/i.test(bytes),'local inert SVG '+name);
 }
 assert.ok(home.includes('kc-task-section'),'task-first navigation');
+assert.ok(home.includes('kc-mobile-navigation'),'native mobile navigation');
+assert.ok(home.includes('kc-secondary'),'real architecture action');
 assert.ok(home.indexOf('kc-task-section')<home.indexOf('id="components"')&&home.indexOf('id="components"')<home.indexOf('kc-inventory-summary'),'technical tasks and catalog precede inventory');
 const panorama=await readFile(root+'/biomimicry/brazil-panorama.svg','utf8');
 assert.ok(panorama.startsWith('<svg')&&panorama.length<24000,'bounded local panorama');

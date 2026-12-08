@@ -74,7 +74,7 @@ try{
             transferBytes:(nav?.transferSize??0)+resources.reduce((n,r)=>n+(r.transferSize??0),0)};
         });
         // Legacy decorative art must not leak into technical pages.
-        if(await page.locator('.kc-center img,.kc-bio-signature').count())report.issues.push('Decorative art in technical workspace: '+path);
+        if(path!=='/'&&path!=='/pt-br/'&&await page.locator('.kc-center img,.kc-bio-signature,.kc-footer-art img').count())report.issues.push('Decorative art in technical workspace: '+path);
         if(path==='/'||path==='/pt-br/'){
           const composition=await page.evaluate(()=>{
             const image=document.querySelector('.kc-brazil-panorama img');
@@ -179,6 +179,48 @@ try{
     report.checks.push('Engineering workspaces, component filtering and Portuguese landing');
   }catch(e){report.issues.push('Interactive checks: '+String(e.message??e))}
   finally{await page.close()}
+  // Targeted mobile interactions at small phone, standard phone and tablet widths.
+  for(const width of [320,390,768]){
+    const phone=await browser.newPage({viewport:{width,height:844},hasTouch:true});
+    await phone.route('**/*',r=>r.request().url().startsWith(origin+'/')?r.continue():r.abort());
+    try{
+      await phone.goto(origin+'/',{waitUntil:'load'});
+      const mobile=phone.locator('.kc-mobile-navigation');
+      const desktop=phone.locator('.kc-product-nav');
+      assert.equal(await mobile.isVisible(),width<=760);
+      assert.equal(await desktop.isVisible(),width>760);
+      if(width<=760){
+        const summary=mobile.locator('summary');
+        await summary.click();
+        assert.ok(await mobile.locator('nav').isVisible());
+        assert.equal(await mobile.getByRole('link',{name:'Framework documentation',exact:true}).getAttribute('href'),await phone.locator('.kc-intro .kc-primary').getAttribute('href'));
+        await summary.press('Escape');
+        assert.equal(await mobile.locator('nav').isVisible(),false);
+        assert.ok(await summary.evaluate(el=>el===document.activeElement));
+        const geometry=await phone.evaluate(()=>{
+          const cards=[...document.querySelectorAll('.kc-center')].map(el=>el.getBoundingClientRect());
+          const actions=[...document.querySelectorAll('.kc-intro .kc-actions a')].map(el=>el.getBoundingClientRect());
+          return {vertical:cards.every((r,i)=>i===0||r.top>=cards[i-1].bottom-1),touch:actions.every(r=>r.height>=44),overflow:document.documentElement.scrollWidth-innerWidth,art:document.querySelectorAll('.kc-workspace-art').length};
+        });
+        assert.ok(geometry.vertical&&geometry.touch&&geometry.overflow<=2&&geometry.art===4,JSON.stringify(geometry));
+      }
+      // Starlight remains the single search provider; do not add a mock search bar.
+      const search=phone.getByRole('button',{name:/search/i}).first();
+      await search.click();
+      const input=phone.locator('input[type="search"], input[placeholder*="Search"]').first();
+      await input.waitFor({state:'visible'});
+      await input.fill('parser');
+      await phone.locator('.pagefind-ui__result-link').first().waitFor({state:'visible',timeout:15000});
+      report.checks.push('Responsive navigation and real search at '+width+'px');
+      await phone.goto(origin+'/pt-br/');
+      if(width<=760) {
+        await phone.locator('.kc-mobile-navigation summary').click();
+        assert.ok(await phone.locator('.kc-mobile-navigation').getByRole('link',{name:'Documentação do framework',exact:true}).isVisible());
+      }
+      assert.ok(await phone.evaluate(()=>document.documentElement.scrollWidth-innerWidth<=2));
+    }catch(e){report.issues.push('Mobile interaction @ '+width+': '+String(e.message??e))}
+    finally{await phone.close()}
+  }
   report.passed=report.issues.length===0;
 }catch(e){report.issues.push(String(e.message??e))}
 finally{
