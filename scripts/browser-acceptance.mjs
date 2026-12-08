@@ -81,6 +81,18 @@ try{
           return {loaded:img.complete&&img.naturalWidth>0,decorative:img.getAttribute('alt')==='',bounded:rect.width<=145&&(!heading||rect.bottom<=heading.top+1)};
         }));
         if(art.some(a=>!a.loaded||!a.decorative||!a.bounded))report.issues.push('Biomimetic illustration layout: '+path+' @ '+viewport.width);
+        if(path==='/'||path==='/pt-br/'){
+          const composition=await page.evaluate(()=>{
+            const image=document.querySelector('.kc-brazil-panorama img');
+            const copy=document.querySelector('.kc-intro>div');
+            const intro=document.querySelector('.kc-intro');
+            const pipeline=document.querySelector('.kc-knowledge-panel');
+            if(!image||!copy||!intro||!pipeline)return null;
+            const a=image.getBoundingClientRect(),b=copy.getBoundingClientRect(),c=intro.getBoundingClientRect();
+            return {loaded:image.complete&&image.naturalWidth>0,decorative:image.getAttribute('alt')==='',separate:a.right<=b.left+1||a.left>=b.right-1||a.top>=b.bottom-1||a.bottom<=b.top+1,bounded:a.width<=c.width&&a.left>=c.left-1&&a.right<=c.right+1,pipeline:!!pipeline.querySelector('.kc-pipeline-node')};
+          });
+          if(!composition||Object.values(composition).some(v=>!v))report.issues.push('Brazilian home composition: '+path+' @ '+viewport.width);
+        }
         const overflow=await page.evaluate(()=>Math.max(0,document.documentElement.scrollWidth-innerWidth));
         await page.addScriptTag({path:require.resolve('axe-core/axe.min.js')});
         const axe=await page.evaluate(async()=>await window.axe.run({runOnly:{type:'tag',values:['wcag2a','wcag2aa','wcag21a','wcag21aa']}}));

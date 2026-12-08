@@ -31,7 +31,7 @@ const maxRefs = Math.max(1,...model.components.map(c=>c.stats.edges));
 const maxApi = Math.max(1,...model.components.map(c=>c.stats.api));
 const versionLabel = (v:string) => /^[a-f0-9]{40}$/.test(v) ? 'Snapshot '+v.slice(0,12) : v;
 ---
-<div class="kc-experience" lang={locale}>
+<div class:list={["kc-experience",center==="home"&&"kc-home"]} lang={locale}>
   <nav class="kc-product-nav" aria-label={t('Engineering portal navigation','Navegação do portal de engenharia')}>
     <a href={pt?'/pt-br/':'/'} aria-current={center==='home'?'page':undefined}>{t('Overview','Visão geral')}</a>
     {sections.map(s=><a href={'/centers/'+s.id+'/'} aria-current={center===s.id?'page':undefined}>{s.title}</a>)}
@@ -44,16 +44,10 @@ const versionLabel = (v:string) => /^[a-f0-9]{40}$/.test(v) ? 'Snapshot '+v.slic
         <p class="kc-eyebrow">{t('ARCHITECTURE-FIRST · OPEN SOURCE · PHP','ARQUITETURA · OPEN SOURCE · PHP')}</p>
         <h2>{t('Engineering you can explore.','Engenharia que você pode explorar.')}</h2>
         <p>{t('From public APIs to architectural decisions, explore the KaririCode ecosystem directly from its canonical sources.','Das APIs públicas às decisões arquiteturais, explore o ecossistema KaririCode diretamente de suas fontes canônicas.')}</p>
-        <div class="kc-actions"><a class="kc-primary" href="/centers/ecosystem/">{t('Explore the ecosystem','Explorar ecossistema')} ↗</a><a href="/centers/architecture/">{t('Architecture center','Centro de arquitetura')} →</a></div>
+        <div class="kc-actions"><a class="kc-primary" href="/centers/ecosystem/">{t('Explore the ecosystem','Explorar ecossistema')} ↗</a><a href="/architecture-explorer/">{t('Explore architecture','Explorar arquitetura')} →</a></div>
+        <nav class="kc-quick-links" aria-label={t('Technical resources','Recursos técnicos')}><a href="#components">{t('Documentation & APIs','Documentação e APIs')}</a><a href="/centers/engineering/">{t('Traceability','Rastreabilidade')}</a><a href="/centers/observatory/">{t('Knowledge metrics','Métricas de conhecimento')}</a></nav>
       </div>
-      <div class="kc-diagram" aria-label={t('Source-driven knowledge pipeline','Pipeline de conhecimento orientado a fontes')}>
-        <span class="kc-diagram-label">{t('KNOWLEDGE PIPELINE','PIPELINE DE CONHECIMENTO')}</span>
-        <div class="kc-pipeline-node"><span>01</span><strong>{t('Canonical sources','Fontes canônicas')}</strong><small>PHP · SPEC · ADR</small></div>
-        <div class="kc-connector" aria-hidden="true"></div>
-        <div class="kc-pipeline-node"><span>02</span><strong>KaririCode DevKit</strong><small>{t('Extract · verify · federate','Extrair · verificar · federar')}</small></div>
-        <div class="kc-connector" aria-hidden="true"></div>
-        <div class="kc-pipeline-node kc-pipeline-final"><span>03</span><strong>Engineering Portal</strong><small>{t('Explore · understand · trace','Explorar · entender · rastrear')}</small></div>
-      </div>
+      <figure class="kc-brazil-panorama" aria-hidden="true"><img src="/biomimicry/brazil-panorama.svg" width="720" height="292" alt="" decoding="async" fetchpriority="high" /></figure>
     </section>
     <section class="kc-metrics" aria-label={t('Knowledge inventory','Inventário de conhecimento')}>{stats.map(([value,label])=><div><strong>{value}</strong><span>{label}</span></div>)}</section>
     <section class="kc-section">
@@ -73,9 +67,10 @@ const versionLabel = (v:string) => /^[a-f0-9]{40}$/.test(v) ? 'Snapshot '+v.slic
     {center==='observatory' && <><div class="kc-metrics">{stats.map(([v,l])=><div><strong>{v}</strong><span>{l}</span></div>)}</div><div class="kc-metrics">{[[totals.documents,'Source documents'],[totals.traceLinks,'Declared trace links'],[totals.evidence,'Evidence source identities'],[totals.cycles,'Recorded dependency cycles']].map(([v,l])=><div><strong>{v}</strong><span>{l}</span></div>)}</div><p class="kc-note">Counts reflect admitted artifacts at build time. They do not represent test pass rates, runtime health, or compliance certification.</p></>}
     {center==='observatory' && <section class="kc-analysis" aria-label="API declaration distribution"><div class="kc-section-heading"><div><p class="kc-eyebrow">INVENTORY / PUBLIC SURFACE</p><h3>API declarations by component</h3></div><span class="kc-version">{totals.api} total declarations</span></div><div class="kc-bars">{model.components.map(c=><div class="kc-bar-row"><a href={c.api??c.overview}>{c.package.split('/')[1]}</a><div class="kc-bar-track" aria-hidden="true"><span style={'--kc-bar:'+((100*c.stats.api)/maxApi)+'%'}></span></div><strong>{c.stats.api}</strong></div>)}</div><p class="kc-note">Includes explicit API and candidate declarations. A count does not imply a stability or support guarantee.</p></section>}
   </section>}
+  <div class:list={["kc-catalog-layout",center==="home"&&"kc-catalog-home"]}>
   <section class="kc-section" id="components">
     <p class="kc-eyebrow">{t('CANONICAL COMPONENTS','COMPONENTES CANÔNICOS')}</p>
-    <h2>{t('Explore the component inventory','Explore o inventário de componentes')}</h2>
+    <div class="kc-section-heading"><h2>{t('Component catalog','Catálogo de componentes')}</h2>{center==='home'&&<a class="kc-all-components" href="/centers/ecosystem/">{t('View all components','Ver todos os componentes')} →</a>}</div>
     <label class="kc-filter">{t('Filter components','Filtrar componentes')}<input type="search" data-kc-filter placeholder={t('Search packages…','Buscar pacotes…')} /></label>
     <p class="kc-note" data-kc-count aria-live="polite">{model.components.length} {t('component versions','versões de componentes')}</p>
     <p class="kc-empty" data-kc-empty hidden>{t('No components match your search.','Nenhum componente corresponde à busca.')}</p>
@@ -91,7 +86,17 @@ const versionLabel = (v:string) => /^[a-f0-9]{40}$/.test(v) ? 'Snapshot '+v.slic
       </article>)}
     </div>
   </section>
+  {center==='home' && <aside class="kc-knowledge-panel" aria-label={t('Knowledge pipeline','Pipeline de conhecimento')}><p class="kc-eyebrow">{t('FROM SOURCE TO KNOWLEDGE','DA FONTE AO CONHECIMENTO')}</p><h2>{t('Knowledge pipeline','Pipeline de conhecimento')}</h2><p>{t('Pinned revisions. Verified artifacts. Traceable documentation.','Revisões fixadas. Artefatos verificados. Documentação rastreável.')}</p><div class="kc-diagram" aria-label={t('Source-driven knowledge pipeline','Pipeline de conhecimento orientado a fontes')}>
+        <span class="kc-diagram-label">{t('KNOWLEDGE PIPELINE','PIPELINE DE CONHECIMENTO')}</span>
+        <div class="kc-pipeline-node"><span>01</span><strong>{t('Canonical sources','Fontes canônicas')}</strong><small>PHP · SPEC · ADR</small></div>
+        <div class="kc-connector" aria-hidden="true"></div>
+        <div class="kc-pipeline-node"><span>02</span><strong>KaririCode DevKit</strong><small>{t('Extract · verify · federate','Extrair · verificar · federar')}</small></div>
+        <div class="kc-connector" aria-hidden="true"></div>
+        <div class="kc-pipeline-node kc-pipeline-final"><span>03</span><strong>Engineering Portal</strong><small>{t('Explore · understand · trace','Explorar · entender · rastrear')}</small></div>
+      </div><a class="kc-pipeline-link" href="/centers/engineering/">{t('Explore engineering evidence','Explorar evidências de engenharia')} →</a></aside>}
+  </div>
   <footer class="kc-portal-footer"><div><strong>KaririCode</strong><p>Trust, where skill meets purpose.</p><p class="kc-bio-credit">{t('Inspired by Brazilian biodiversity. Built for software engineering.','Inspirado na biodiversidade brasileira. Criado para engenharia de software.')}</p></div><a href="https://github.com/KaririCode-PHP">{t('Open source on GitHub','Código aberto no GitHub')} ↗</a></footer>
+  {center==="home" && <div class="kc-brazil-wave" aria-hidden="true"></div>}
 </div>
 <script>
   const filter = document.querySelector<HTMLInputElement>('[data-kc-filter]');
