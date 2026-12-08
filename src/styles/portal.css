@@ -136,3 +136,29 @@
 @media(max-width:1050px){.kc-centers{grid-template-columns:repeat(2,minmax(0,1fr))}.kc-component-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:760px){.kc-intro,.kc-workflow{grid-template-columns:1fr}.kc-component-grid{grid-template-columns:1fr}.kc-centers{grid-template-columns:repeat(2,minmax(0,1fr))}.kc-center{padding:.8rem}.kc-bar-row{grid-template-columns:minmax(6rem,1fr) minmax(0,1fr) 2.8rem;gap:.45rem}.kc-product-nav{font-size:.8rem}.kc-metrics>div{padding:.8rem}}
 @media(max-width:350px){.kc-centers{grid-template-columns:1fr}}
+
+
+/* Brazilian biomimicry — secondary illustration, never a content background. */
+.kc-bio-card-top { flex-wrap:nowrap; align-items:center; gap:.4rem; min-width:0; }
+.kc-card-index { display:flex; flex-direction:column; align-items:flex-start; gap:.35rem; flex:none; }
+.kc-card-index>span:last-child { font: .65rem ui-monospace,monospace; }
+.kc-bio-art { display:block; object-fit:contain; width:min(112px,55%); height:auto; aspect-ratio:8/5; flex:none; }
+.kc-bio-card-top .kc-bio-art { margin-inline-start:auto; }
+.kc-workspace-heading { display:grid; grid-template-columns:minmax(0,1fr) minmax(0,10rem); align-items:center; gap:1rem; margin-bottom:1rem; border-bottom:1px solid var(--kc-panel-border); padding-bottom:.85rem; }
+.kc-bio-signature { margin:0; text-align:center; min-width:0; }
+.kc-bio-signature .kc-bio-art { margin:auto; width:min(100%,144px); }
+.kc-bio-signature figcaption { font-size:.68rem; line-height:1.4; color:var(--kc-muted); overflow-wrap:anywhere; }
+.kc-bio-credit { font-size:.75rem; }
+@media(max-width:760px) {
+  .kc-bio-art { width:min(78px,52%); }
+  .kc-card-index { gap:.25rem; }
+  .kc-card-index .kc-symbol { width:2rem; height:2rem; }
+  .kc-card-index .kc-symbol svg { width:21px; height:21px; }
+  .kc-workspace-heading { grid-template-columns:minmax(0,1fr) minmax(0,5.5rem); gap:.5rem; }
+  .kc-bio-signature figcaption { font-size:.62rem; }
+}
+@media(max-width:350px) {
+  .kc-workspace-heading { grid-template-columns:minmax(0,1fr); }
+  .kc-bio-signature { display:none; }
+}
+@media print { .kc-bio-art,.kc-bio-signature,.kc-bio-credit { display:none; } }
