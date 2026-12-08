@@ -1,95 +1,260 @@
 # KaririCode Engineering Portal
 
-**Trust, where skill meets purpose.**
+[![CI](https://github.com/KaririCode-PHP/documentation/actions/workflows/portal.yml/badge.svg)](https://github.com/KaririCode-PHP/documentation/actions/workflows/portal.yml)
+[![Node.js](https://img.shields.io/badge/Node.js-%3E%3D22.12-339933)](package.json)
+[![PHP](https://img.shields.io/badge/PHP-8.4-777BB4)](registry/toolchain.json)
+[![License](https://img.shields.io/badge/license-MIT-green)](LICENSE)
 
-Brazilian roots. Global engineering.
+Source-driven documentation, architecture exploration and engineering evidence for the KaririCode PHP ecosystem.
 
-The dedicated documentation presentation and publication layer for the KaririCode PHP ecosystem. Component repositories remain the canonical sources; [KaririCode DevKit](https://github.com/KaririCode-PHP/devkit) performs extraction, verification, provenance and federation. This portal consumes admitted, disclosure-reviewed artifacts rather than reimplementing PHP analysis.
+The Engineering Portal presents versioned knowledge extracted from canonical
+component repositories by [KaririCode DevKit](https://github.com/KaririCode-PHP/devkit).
+It combines an institutional Astro experience with Starlight documentation,
+API references, architecture graphs and traceability. Component repositories
+remain the source of truth; the portal does not execute their application code.
 
-## Development
+[Português](README.pt-br.md)
 
-Node.js 22.12+ is required. Generate each component's page bundle using the DevKit documentation commands from its own checkout. Write artifacts outside the inventoried paths.
+## Contents
 
-~~~sh
-kcode docs:export --release=v1.2.3 > /tmp/knowledge.json
-kcode docs:portal:content /tmp/knowledge.json > /tmp/pages.json
-~~~
+- [Status](#status)
+- [Overview](#overview)
+- [Features](#features)
+- [Requirements](#requirements)
+- [Installation](#installation)
+- [Usage](#usage)
+- [Engineering workspaces](#engineering-workspaces)
+- [Component registry](#component-registry)
+- [Architecture](#architecture)
+- [Ecosystem](#ecosystem)
+- [Development](#development)
+- [Documentation](#documentation)
+- [Security](#security)
+- [Contributing](#contributing)
+- [License](#license)
 
-From this repository:
+## Status
 
-~~~sh
-npm install
-npm test
-npm run prepare:docs -- /tmp/pages.json
+The portal is in preview. The required documentation toolchain is pinned to an
+unreleased DevKit revision in [registry/toolchain.json](registry/toolchain.json).
+The initial registry contains reviewed source snapshots, not approved component
+releases. Preview acceptance does not authorize production publication.
+
+The dependency lockfile is committed. The verification workflow exercises the
+real component build, repeatability, static links, browser acceptance and local
+preview activation and rollback. The current workflow result is the source of
+truth for the latest candidate; historical results are not a guarantee of the
+current revision. Official brand approval, complete interface localization,
+released toolchain integration and remote production deployment remain outside
+the accepted preview scope.
+
+## Overview
+
+The portal separates knowledge extraction from its presentation. DevKit extracts
+and verifies structured artifacts; the portal admits those artifacts and
+renders a searchable, static, versioned knowledge base.
+
+Each component retains its canonical source paths, revision and content
+identities. Declared relationships and evidence identities are not a
+certification of runtime behavior, test execution or contractual compliance.
+
+## Features
+
+- **Versioned documentation**: canonical Markdown, API declarations and
+  component-specific language variants.
+- **Architecture exploration**: declaration and namespace dependency graphs,
+  cross-component federation, cycles and static metrics.
+- **Engineering traceability**: explicitly declared relationships among
+  specifications, implementations, tests and evidence sources.
+- **Engineering workspaces**: a filterable component catalog, architecture
+  center, engineering center and source-derived observatory.
+- **Knowledge automation**: immutable Git acquisition, provenance checks,
+  pinned PHP toolchain and independently admitted exports.
+- **Verified builds**: locked npm installation, SHA-256 inventories,
+  same-environment repeatability and static/browser acceptance.
+- **Preview deployment**: local POSIX staging, atomic pointer activation,
+  health-check failure restoration and explicit rollback.
+
+## Requirements
+
+- Node.js 22.12 or later and npm.
+- Git and network access for initial dependency installation and source acquisition.
+- PHP 8.4 for real knowledge generation through the pinned DevKit toolchain.
+- Chromium, provisioned by Playwright, for browser acceptance and visual evidence.
+- A POSIX filesystem supporting symbolic links for the local deployment adapter.
+
+Docker and Kubernetes are not required.
+
+## Installation
+
+```bash
+git clone https://github.com/KaririCode-PHP/documentation.git
+cd documentation
+npm run lock:verify
+npm ci
+```
+
+The repository is a static-site project, not a Composer or published npm package.
+The exact JavaScript dependency graph is in [package-lock.json](package-lock.json).
+
+## Usage
+
+Build and open the real component preview from a clean checkout:
+
+```bash
+workspace="$(mktemp -d)"
+npm run components:accept -- "$workspace/acceptance"
+npm run components:prepare -- "$workspace/acceptance"
 npm run build
 npm run preview
-~~~
+```
 
-Preparation must run against a fresh generated-content directory. Unreleased bundles require the explicit preview option. Optional federation input must match the component artifact identities. See [architecture and publication contracts](docs/ARCHITECTURE.md).
+Open the local URL printed by Astro. The acceptance command acquires the
+configured source revisions and pinned DevKit toolchain, checks the artifacts
+and federates the admitted components. Preparation requires a fresh generated
+content directory. Start a new clean checkout or remove only the documented
+generated outputs before preparing another build.
 
-## Independent build verification
+For a dependency-independent knowledge fixture (not real documentation):
 
-The Portal verification workflow runs one job: dependency-free Node tests, npm installation, synthetic preview preparation, full Astro build and static output smoke checks. It has no deployment permissions. To reproduce the preview locally in a clean checkout:
-
-~~~sh
-node scripts/fixture.mjs /tmp/kariricode-fixture.json
-npm run prepare:docs -- --preview /tmp/kariricode-fixture.json
+```bash
+workspace="$(mktemp -d)"
+node scripts/fixture.mjs "$workspace/fixture.json"
+npm run prepare:docs -- --preview "$workspace/fixture.json"
 npm run build
-node scripts/check-build.mjs
-~~~
+npm run preview
+```
 
-The fixture is synthetic and must never be published as real documentation. The lockfile is still required for reproducible production builds.
+Do not combine the two preparation examples in the same generated workspace.
+
+## Engineering workspaces
+
+| Workspace | Purpose |
+|---|---|
+| Ecosystem Explorer | Discover component versions, guides and API surfaces |
+| Architecture Center | Inspect declared dependencies, cycles and namespace metrics |
+| Engineering Center | Navigate specifications, contracts, traceability and evidence |
+| Engineering Observatory | Inspect observed knowledge inventory and its limitations |
+| API reference | Browse extracted declarations and their source identities |
+| Knowledge search | Search generated documentation through Pagefind |
+
+The English and Portuguese landing pages link to available language variants.
+The full documentation shell and engineering centers are not yet fully localized.
 
 ## Component registry
 
-See [registry and immutable acquisition](docs/REGISTRY.md). The initial registry is a preview-only pilot; no snapshot is automatically promoted to a release.
+[registry/components.json](registry/components.json) selects the pilot components
+and pins their exact Git revisions. An explicit preview flag is required for
+snapshots.
 
-~~~sh
+```bash
 npm run registry:plan -- --preview registry/components.json
-npm run registry:acquire -- --preview registry/components.json /tmp/new-component-checkouts
-~~~
+```
 
-## Knowledge automation
+Acquisition checks repository, revision, tag (when supplied) and Composer identity.
+It never chooses the latest tag automatically. See [Registry](docs/REGISTRY.md)
+and [Knowledge generation](docs/KNOWLEDGE.md) for the separate acquisition and
+export commands.
 
-See [automated knowledge generation](docs/KNOWLEDGE.md). The pinned DevKit toolchain is preview-only until a compatible release is approved. The generator verifies acquisition identity, scoped provenance, export admission, fresh page hydration and federation. A trusted local cache reuses exports without bypassing source checks.
+## Architecture
 
-## Real component preview
+```mermaid
+flowchart LR
+    R["Canonical repositories"] --> A["Pinned Git acquisition"]
+    A --> K["DevKit knowledge export"]
+    K --> V["Provenance and admission"]
+    V --> F["Knowledge federation"]
+    F --> P["Astro / Starlight"]
+    P --> Q["Build and experience gates"]
+    Q --> E["Verified preview artifact"]
+    E --> D["Local atomic activation"]
+```
 
-Run the real-component acceptance pipeline from a clean workspace with PHP 8.4, Git and Node. It attempts all five registry entries, reports failures without bypassing gates and builds only when the entire set is admitted.
+The cache reuses exports only; artifact admission and source hydration are
+repeated. Static output inventories bind relative paths, byte counts and SHA-256
+digests. Preview readiness binds the site to the accepted knowledge manifest,
+lockfile and quality evidence. Production remains a separate authorization
+boundary.
 
-~~~sh
-npm run components:accept -- /tmp/new-acceptance-workspace
-npm run components:prepare -- /tmp/new-acceptance-workspace
-npm run build
-node scripts/check-real-build.mjs /tmp/new-acceptance-workspace
-~~~
+## Ecosystem
 
-## Build integrity
+| Repository | Responsibility |
+|---|---|
+| [Contract](https://github.com/KaririCode-PHP/contract) | Shared contracts |
+| [DevKit](https://github.com/KaririCode-PHP/devkit) | Reusable extraction and verification mechanisms |
+| [Framework](https://github.com/KaririCode-PHP/framework) | Application kernel |
+| [Parser](https://github.com/KaririCode-PHP/parser) | PHP parsing and analysis infrastructure |
+| [Processor Pipeline](https://github.com/KaririCode-PHP/processor-pipeline) | Composable processing pipelines |
+| Documentation (this repository) | Knowledge presentation and publication infrastructure |
 
-The real preview workflow records the complete static output inventory, build context and npm lockfile candidate, then rebuilds and compares every byte. See [build integrity](docs/BUILD-INTEGRITY.md). No release publication is authorized by preview success.
+## Development
 
-## Experience quality
+```bash
+npm test
+npm run lock:verify
+npm ci
+node scripts/check-knowledge.mjs
+```
 
-Static link, budget and Chromium acceptance gates run against the admitted real preview. See [experience quality](docs/EXPERIENCE-QUALITY.md) for browser scope, provisional budgets and accessibility reporting limits.
+After preparing and building the real preview as shown in Usage, run:
 
-## Publication readiness
+```bash
+node scripts/check-real-build.mjs "$workspace/acceptance"
+npm run site:audit -- dist "$workspace/link-audit.json"
+npx playwright install chromium
+npm run site:browser -- "$workspace/acceptance" "$workspace/browser-report.json"
+```
 
-The preview pipeline verifies the evidence against the exact static output and records release blockers. See [publication policy](docs/PUBLICATION.md). No deployment is enabled.
+| Gate | Scope |
+|---|---|
+| Node tests | Model, registry, policy, integrity and deployment regressions |
+| Knowledge integration | Pinned PHP bridge, provenance, fresh hydration and cache reuse |
+| Static build | Synthetic and real component outputs, route existence and exact repeated build |
+| Experience | Internal links, byte budgets, Chromium interactions, sampled accessibility |
+| Publication | Evidence identity and preview readiness |
+| Deployment | Local filesystem staging, activation and rollback |
 
-## Local preview deployment
+The [Portal verification workflow](.github/workflows/portal.yml) is the complete
+acceptance sequence and preserves build reports and screenshots. Same-run byte
+repeatability is not a cross-machine reproducibility guarantee. Sampled Axe
+results do not certify WCAG compliance. Performance measurements are local
+laboratory observations, not real-user Core Web Vitals.
 
-A preview-only POSIX filesystem adapter supports staging, integrity verification, atomic symlink activation and explicit rollback. CI exercises the adapter against the accepted real site. See [publication and deployment](docs/PUBLICATION.md). This is not a remote hosting integration.
+## Documentation
 
-## Project status
+| Guide | Purpose |
+|---|---|
+| [Architecture](docs/ARCHITECTURE.md) | Boundaries and lifecycle |
+| [Registry](docs/REGISTRY.md) | Component selection and immutable acquisition |
+| [Knowledge generation](docs/KNOWLEDGE.md) | Toolchain, exports, cache and real acceptance |
+| [Build integrity](docs/BUILD-INTEGRITY.md) | Lockfile, inventories and repeatability |
+| [Engineering experience](docs/ENGINEERING-EXPERIENCE.md) | Institutional interface and workspaces |
+| [Experience quality](docs/EXPERIENCE-QUALITY.md) | Browser, links, accessibility and budgets |
+| [Publication](docs/PUBLICATION.md) | Readiness policy and local deployment |
+| [Migration](docs/MIGRATION.md) | Separation from DevKit |
+| [README standard](https://github.com/KaririCode-PHP/devkit/blob/main/docs/README-STANDARD.md) | KaririCode editorial conventions |
 
-Initial application migrated from DevKit PR #29, source commit [69f53d5](https://github.com/KaririCode-PHP/devkit/commit/69f53d52157c4463f3cec0a97a4551b273a2d286). The required DevKit documentation commands are still in that pull request; do not assume an existing released version contains them.
+## Security
 
-The preparation pipeline, data projections and isolated security checks have been tested in the original repository. Dependency installation, lockfile, full Astro build, browser acceptance, official visual identity and deployment remain outstanding. No production site is published.
+Use trusted source and toolchain checkouts, isolated workspaces and trusted local
+evidence. Component configuration and package scripts are not executed by the
+knowledge bridge. The filesystem preview adapter is not a remote deployment
+mechanism; hashes establish content identity, not publisher authenticity.
+
+Report vulnerabilities privately through
+[GitHub security advisories](https://github.com/KaririCode-PHP/documentation/security/advisories/new);
+please do not open a public issue.
+
+## Contributing
+
+Questions and bug reports go to
+[GitHub issues](https://github.com/KaririCode-PHP/documentation/issues).
+Use English prose and Conventional Commits, follow the linked README standard,
+and validate the exact candidate before submitting a pull request. Changes to
+canonical component knowledge belong in the component repository; reusable
+extraction mechanisms belong in DevKit. Pull requests must pass the applicable
+verification gates.
 
 ## License
 
-MIT. See [LICENSE](LICENSE).
-
-## Engineering experience
-
-The institutional Astro homepage and four engineering centers use a source-projected portal model, not synthetic quality metrics. The Starlight document layout, native search, pinned source routes and existing admission gates remain intact. A Portuguese landing page links to Portuguese component guides where available; the full interface and centers remain English. The geometric monogram and emerald/brass palette are provisional, pending approval of the official KaririCode identity. CI captures the actual new pages.
+[MIT](LICENSE) © Walmir Silva / KaririCode Framework
