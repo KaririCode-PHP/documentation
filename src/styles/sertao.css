@@ -1,0 +1,75 @@
+/* Sertão editorial theme. Neutral reading surfaces, one warm accent.
+ * Geographic inspiration is decorative; technical status colors stay semantic.
+ * Light mode retains the established palette.
+ */
+:root:not([data-theme='light']) {
+  --kc-night: #111821;
+  --kc-leather: #24201e;
+  --kc-sand: #f2e7d5;
+  --kc-clay: #ba7858;
+  --kc-straw: #c4b39c;
+  --kc-sun: #e7b76f;
+  --kc-cactus: #8eb99a;
+  --kc-accent: #b87c43;
+  --kc-accent-deep: #3c2c22;
+  --kc-accent-light: var(--kc-sun);
+  --kc-surface: var(--kc-night);
+  --kc-surface-raised: #19212a;
+  --kc-border: #65615c;
+  --kc-gold: var(--kc-sun);
+  --kc-ink: var(--kc-sand);
+  --kc-panel: #19212a;
+  --kc-panel-border: #555653;
+  --kc-muted: #c7bfb2;
+  --sl-color-white: #f5eee3;
+  --sl-color-gray-1: #e2d8c9;
+  --sl-color-gray-2: #c7bfb2;
+  --sl-color-gray-3: #a39d94;
+  --sl-color-gray-4: #77736e;
+  --sl-color-gray-5: #3b4147;
+  --sl-color-gray-6: #19212a;
+  --sl-color-black: #111821;
+  --sl-color-bg: var(--kc-surface);
+  --sl-color-bg-nav: var(--kc-surface-raised);
+  --sl-color-bg-sidebar: var(--kc-surface-raised);
+  --sl-color-text: var(--kc-ink);
+  --sl-color-text-accent: var(--kc-sun);
+  --sl-color-hairline: var(--kc-panel-border);
+  --sl-color-hairline-light: var(--kc-panel-border);
+  --sl-color-hairline-shade: var(--kc-panel-border);
+}
+:root:not([data-theme='light']) .kc-dot { background: var(--kc-cactus); }
+:root:not([data-theme='light']) .kc-experience a.kc-primary { color:#111821; background:var(--kc-sun); }
+:root:not([data-theme='light']) .kc-brazil-panorama img { filter:grayscale(.84) sepia(.25) saturate(.72); opacity:.86; }
+:root[data-theme='light'] .kc-brazil-panorama img { filter:grayscale(.75) sepia(.15); opacity:.92; }
+
+/* A documentation-led hierarchy, shared by both themes. */
+:root:has(.kc-home) .hero { padding:.9rem 0 .55rem; }
+:root:has(.kc-home) .hero h1 { font-size:clamp(2rem,4vw,3.15rem); letter-spacing:-.045em; }
+:root:has(.kc-home) .hero .tagline { font-size:1rem; }
+.kc-home .kc-intro { grid-template-columns:minmax(0,1.6fr) minmax(0,1fr); border-radius:.55rem; gap:1.5rem; }
+.kc-home .kc-intro h2 { font-size:clamp(1.4rem,2.3vw,1.95rem); }
+.kc-brazil-panorama { max-width:420px; justify-self:end; }
+.kc-brazil-panorama img { border-radius:.3rem; }
+.kc-home .kc-center { border:1px solid var(--kc-panel-border); border-radius:.45rem; }
+.kc-center,.kc-component,.kc-analysis,.kc-callout,.kc-metrics,.kc-knowledge-panel { border-radius:.45rem; }
+.kc-center .kc-symbol { border:none; width:1.7rem; height:1.7rem; border-radius:0; }
+.kc-center .kc-card-top { margin-bottom:.65rem; }
+.kc-center h3 { font-size:1.05rem; }
+.kc-center p { line-height:1.5; }
+.kc-metrics strong { color:var(--kc-ink); font-size:clamp(1.5rem,2.5vw,2.15rem); }
+.kc-component h3 a { color:var(--kc-ink); }
+.kc-component h3 a:hover { color:var(--sl-color-accent-high); }
+.kc-workspace-heading { display:block; }
+.kc-catalog-home { grid-template-columns:minmax(0,1fr) minmax(0,17rem); }
+.kc-knowledge-panel .kc-diagram { padding:.65rem; }
+.kc-pipeline-final { border-color:var(--kc-panel-border); }
+.kc-eyebrow { letter-spacing:.08em; }
+.kc-portal-footer { padding:1rem 0; }
+@media(max-width:900px) { .kc-catalog-home { grid-template-columns:1fr; } }
+@media(max-width:760px) {
+  .kc-home .kc-intro { grid-template-columns:1fr; gap:.9rem; }
+  .kc-brazil-panorama { justify-self:center; max-width:280px; }
+  .kc-home .kc-intro .kc-actions { gap:.7rem; }
+  .kc-home .kc-centers { grid-template-columns:1fr; }
+}

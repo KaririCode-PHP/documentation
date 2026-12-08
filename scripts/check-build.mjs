@@ -10,7 +10,7 @@ for (const path of ['index.html',prefix+'index.html',prefix+'architecture/index.
   assert.ok(html.includes('KaririCode') || html.includes('Architecture Explorer'),path);
 }
 const home = await readFile(root+'/index.html','utf8');
-assert.ok(home.includes('Born in Brazil. Open to the world.'),'institutional homepage');
+assert.ok(home.includes('KaririCode Framework')&&home.includes('Born in Brazil. Open to the world.'),'framework-first institutional homepage');
 assert.ok(home.includes('Ecosystem Explorer'),'engineering workspace navigation');
 assert.ok(home.includes('kariricode/fixture'),'source-projected inventory');
 assert.ok(home.includes('/biomimicry/brazil-panorama.svg'),'Brazilian panorama');

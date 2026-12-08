@@ -16,7 +16,7 @@ export default defineConfig({
       title: 'KaririCode Engineering Portal',
       logo: { src: './src/assets/kariri-mark.svg', alt: 'KaririCode' },
       description: 'Trust, where skill meets purpose. Source-driven engineering documentation.',
-      customCss: ['./src/styles/portal.css'],
+      customCss: ['./src/styles/portal.css', './src/styles/sertao.css'],
       head: [{ tag: 'script', attrs: { type: 'module', src: '/portal-scroll-accessibility.js' } }],
       sidebar: [...sidebar, { label: 'Engineering centers', items: [{ label: 'Ecosystem', link: '/centers/ecosystem/' }, { label: 'Architecture', link: '/centers/architecture/' }, { label: 'Engineering', link: '/centers/engineering/' }, { label: 'Observatory', link: '/centers/observatory/' }] }],
     }),
