@@ -1,0 +1,146 @@
+import { createServer } from 'node:http';
+import { readFile, stat, writeFile } from 'node:fs/promises';
+import { resolve, join, extname, relative } from 'node:path';
+import { chromium } from 'playwright';
+import { createRequire } from 'node:module';
+import assert from 'node:assert/strict';
+import { inventory } from './site-integrity.mjs';
+
+const require=createRequire(import.meta.url);
+const [workspace,reportPath,directory='dist']=process.argv.slice(2);
+if(!workspace||!reportPath)throw Error('Usage: node scripts/browser-acceptance.mjs ACCEPTANCE_WORKSPACE REPORT [DIST]');
+const root=resolve(directory);
+const budget=JSON.parse(await readFile(new URL('../registry/experience-budgets.json',import.meta.url),'utf8'));
+const manifest=JSON.parse(await readFile(join(workspace,'knowledge','manifest.json'),'utf8'));
+const sample=['/','/architecture-explorer/','/centers/ecosystem/','/centers/architecture/','/centers/engineering/','/centers/observatory/','/pt-br/'];
+for(const component of manifest.components){
+  const bundle=JSON.parse(await readFile(join(workspace,'knowledge',component.pages),'utf8'));
+  const routes=bundle.catalog.routes;
+  for(const r of [routes.find(r=>r.kind==='overview'&&r.source===null),routes.find(r=>r.kind==='architecture'),routes.find(r=>r.source==='README.md'),routes.find(r=>r.kind.startsWith('api-'))]){
+    if(r)sample.push(r.path);
+  }
+}
+const mime={'.html':'text/html; charset=utf-8','.js':'text/javascript','.mjs':'text/javascript','.css':'text/css','.json':'application/json','.png':'image/png','.jpg':'image/jpeg','.webp':'image/webp','.svg':'image/svg+xml','.wasm':'application/wasm','.woff2':'font/woff2'};
+const server=createServer(async(req,res)=>{
+  try{
+    const path=decodeURIComponent(new URL(req.url,'http://127.0.0.1').pathname);
+    let target=resolve(root,'.'+path);
+    const rel=relative(root,target);
+    if(rel==='..'||rel.startsWith('../')||rel.startsWith('..\\'))throw Error('Outside root');
+    if((await stat(target)).isDirectory())target=join(target,'index.html');
+    const bytes=await readFile(target);
+    res.writeHead(200,{'Content-Type':mime[extname(target)]??'application/octet-stream','X-Content-Type-Options':'nosniff'});res.end(bytes);
+  }catch{res.writeHead(404);res.end('Not found')}
+});
+await new Promise((ok,fail)=>{server.once('error',fail);server.listen(0,'127.0.0.1',ok)});
+const origin='http://127.0.0.1:'+server.address().port;
+const report={schemaVersion:'1.0',siteSha256:(await inventory(root)).sha256,engine:'chromium',samples:[],checks:[],issues:[],passed:false};
+let browser;
+try{
+  browser=await chromium.launch({headless:true});
+  for(const viewport of [{width:1440,height:900},{width:390,height:844}]){
+    const context=await browser.newContext({viewport});
+    // Never navigate or load off-site content during automated acceptance.
+    await context.route('**/*',r=>r.request().url().startsWith(origin+'/')?r.continue():r.abort());
+    await context.addInitScript(()=>{
+      const lab={lcp:null,cls:0,windowValue:0,windowStart:0,lastShift:0};
+      globalThis.__portalLab=lab;
+      try{new PerformanceObserver(list=>{for(const e of list.getEntries())lab.lcp=e.startTime}).observe({type:'largest-contentful-paint',buffered:true})}catch{}
+      try{new PerformanceObserver(list=>{for(const e of list.getEntries()){
+        if(e.hadRecentInput)continue;
+        if(e.startTime-lab.lastShift<1000&&e.startTime-lab.windowStart<5000){lab.windowValue+=e.value}
+        else{lab.windowStart=e.startTime;lab.windowValue=e.value}
+        lab.lastShift=e.startTime;lab.cls=Math.max(lab.cls,lab.windowValue);
+      }}).observe({type:'layout-shift',buffered:true})}catch{}
+    });
+    for(const path of [...new Set(sample)]){
+      const page=await context.newPage(),errors=[],failedResources=[];
+      page.on('pageerror',e=>errors.push(e.message));
+      page.on('response',r=>{if(r.url().startsWith(origin+'/')&&r.status()>=400)failedResources.push({url:r.url().slice(origin.length),status:r.status()})});
+      const started=Date.now();
+      try{
+        const response=await page.goto(origin+path,{waitUntil:'domcontentloaded',timeout:budget.maxNavigationMilliseconds});
+        assert.equal(response?.status(),200);
+        await page.locator('h1').first().waitFor({state:'visible'});
+        await page.waitForLoadState('load',{timeout:budget.maxNavigationMilliseconds});
+        await page.evaluate(()=>new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve))));
+        const navigationMs=Date.now()-started;
+        const lab=await page.evaluate(()=>{
+          const nav=performance.getEntriesByType('navigation')[0];
+          const resources=performance.getEntriesByType('resource');
+          const paint=performance.getEntriesByName('first-contentful-paint')[0];
+          return {ttfbMs:nav?.responseStart??null,fcpMs:paint?.startTime??null,lcpMs:globalThis.__portalLab?.lcp??null,
+            cls:globalThis.__portalLab?.cls??null,resourceCount:resources.length,
+            transferBytes:(nav?.transferSize??0)+resources.reduce((n,r)=>n+(r.transferSize??0),0)};
+        });
+        const overflow=await page.evaluate(()=>Math.max(0,document.documentElement.scrollWidth-innerWidth));
+        await page.addScriptTag({path:require.resolve('axe-core/axe.min.js')});
+        const axe=await page.evaluate(async()=>await window.axe.run({runOnly:{type:'tag',values:['wcag2a','wcag2aa','wcag21a','wcag21aa']}}));
+        const violations=axe.violations.map(v=>({id:v.id,impact:v.impact,nodes:v.nodes.length,targets:v.nodes.slice(0,10).map(n=>n.target)}));
+        const row={path,viewport,navigationMs,overflow,lab,violations,errors,failedResources};
+        report.samples.push(row);
+        if(navigationMs>budget.maxNavigationMilliseconds)report.issues.push('Navigation budget: '+path);
+        if(overflow>budget.maxHorizontalOverflowPixels)report.issues.push('Horizontal overflow: '+path+' @ '+viewport.width);
+        if(failedResources.length)report.issues.push('Failed local resources: '+path+' '+JSON.stringify(failedResources));
+        if(errors.length)report.issues.push('JavaScript error: '+path+' '+errors.join('; '));
+        // Regression gate for the observed keyboard-scroll accessibility defect.
+        if(violations.some(v=>v.id==='scrollable-region-focusable'))report.issues.push('Keyboard-inaccessible scroll region: '+path+' @ '+viewport.width);
+        // Other findings remain diagnostic until a reviewed release policy is adopted.
+      }catch(e){report.issues.push(path+' @ '+viewport.width+': '+String(e.message??e))}
+      finally{await page.close()}
+    }
+    await context.close();
+  }
+  const page=await browser.newPage({viewport:{width:1440,height:900}});
+  await page.route('**/*',r=>r.request().url().startsWith(origin+'/')?r.continue():r.abort());
+  try{
+    await page.goto(origin+'/architecture-explorer/');
+    const picker=page.locator('#graphs');
+    assert.ok(await picker.locator('option').count()>=11,'declaration, namespace and federation graphs');
+    await picker.selectOption('federation:component');
+    await page.locator('#nodes tr').first().waitFor({state:'visible'});
+    assert.equal(await page.locator('#nodes tr').count(),manifest.components.length);
+    await page.locator('#query').fill('parser');
+    assert.equal(await page.locator('#nodes tr').count(),1);
+    await page.locator('#query').fill('zz-no-match-zz');
+    assert.equal(await page.locator('#nodes tr').count(),0);
+    report.checks.push('Federation graph selection and filtering');
+    await page.goto(origin+'/');
+    const search=page.getByRole('button',{name:/search/i}).first();
+    await search.click();
+    const input=page.locator('input[type="search"], input[placeholder*="Search"]').first();
+    await input.waitFor({state:'visible'});
+    await input.fill('parser');
+    await page.locator('.pagefind-ui__result-link').first().waitFor({state:'visible',timeout:15000});
+    const href=await page.locator('.pagefind-ui__result-link').first().getAttribute('href');
+    assert.ok(href,'search result must link to a page');
+    report.checks.push('Pagefind search returns a real result');
+    await page.goto(origin+'/centers/ecosystem/');
+    const cards=page.locator('[data-kc-component]');
+    assert.equal(await cards.count(),manifest.components.length);
+    await page.locator('[data-kc-filter]').fill('parser');
+    assert.equal(await page.locator('[data-kc-component]:visible').count(),1);
+    await page.locator('[data-kc-filter]').fill('zz-no-match-zz');
+    assert.equal(await page.locator('[data-kc-component]:visible').count(),0);
+    assert.ok(await page.locator('[data-kc-empty]').isVisible());
+    await page.locator('[data-kc-filter]').fill('');
+    assert.equal(await page.locator('[data-kc-component]:visible').count(),manifest.components.length);
+    await page.goto(origin+'/pt-br/');
+    assert.ok(await page.locator('.kc-experience[lang="pt-BR"]').isVisible());
+    await page.goto(origin+'/centers/observatory/');
+    assert.ok(await page.locator('.kc-metrics').first().isVisible());
+    assert.equal(await page.locator('.kc-bar-row').count(),manifest.components.length);
+    await page.goto(origin+'/centers/architecture/');
+    assert.equal(await page.locator('.kc-bar-row').count(),manifest.components.length);
+    report.checks.push('Engineering workspaces, component filtering and Portuguese landing');
+  }catch(e){report.issues.push('Interactive checks: '+String(e.message??e))}
+  finally{await page.close()}
+  report.passed=report.issues.length===0;
+}catch(e){report.issues.push(String(e.message??e))}
+finally{
+  if(browser)await browser.close();
+  await new Promise(ok=>server.close(ok));
+  await writeFile(reportPath,JSON.stringify(report,null,2)+'\n',{flag:'wx'});
+  console.log(JSON.stringify({samples:report.samples.length,checks:report.checks,issues:report.issues,accessibilityFindings:report.samples.reduce((n,s)=>n+s.violations.length,0),passed:report.passed}));
+}
+if(!report.passed)process.exitCode=1;

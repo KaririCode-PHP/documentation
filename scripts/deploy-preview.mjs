@@ -1,0 +1,10 @@
+import { initialize, stage, activate, status } from './deployment.mjs';
+const [operation,root,...args]=process.argv.slice(2);
+if(!root)throw Error('Usage: node scripts/deploy-preview.mjs init|stage|activate|rollback|status ROOT [DIST EVIDENCE|ID]');
+let result;
+if(operation==='init'&&args.length===0)result={root:await initialize(root)};
+else if(operation==='stage'&&args.length===2)result=await stage(root,...args);
+else if((operation==='activate'||operation==='rollback')&&args.length===1)result=await activate(root,args[0]);
+else if(operation==='status'&&args.length===0)result=await status(root);
+else throw Error('Invalid deployment operation');
+console.log(JSON.stringify(result,null,2));

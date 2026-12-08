@@ -1,0 +1,99 @@
+name: Portal verification
+
+on:
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: portal-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  verify:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Unit tests (no dependencies)
+        run: npm test
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.4'
+          coverage: none
+      - name: Knowledge integration and incremental cache
+        run: node scripts/check-knowledge.mjs
+      - name: Install portal dependencies
+        run: |
+          npm run lock:verify
+          npm ci --no-audit --no-fund
+      - name: Prepare synthetic preview
+        run: |
+          node scripts/fixture.mjs /tmp/kariricode-fixture.json
+          npm run prepare:docs -- --preview /tmp/kariricode-fixture.json
+      - name: Build
+        run: npm run build
+      - name: Verify output
+        run: node scripts/check-build.mjs
+      - name: Real component acceptance
+        run: npm run components:accept -- "$RUNNER_TEMP/kariricode-real"
+      - name: Prepare accepted real preview
+        run: |
+          rm -rf src/content/docs public/architecture-explorer public/portal-assets .astro dist
+          rm -f generated-content-map.json generated-navigation.json generated-portal-model.json
+          npm run components:prepare -- "$RUNNER_TEMP/kariricode-real"
+      - name: Build real component preview
+        run: npm run build
+      - name: Verify real component routes
+        run: node scripts/check-real-build.mjs "$RUNNER_TEMP/kariricode-real"
+      - name: Record real preview integrity
+        run: |
+          mkdir "$RUNNER_TEMP/portal-evidence"
+          node scripts/site-integrity.mjs record dist "$RUNNER_TEMP/portal-evidence/site-integrity.json"
+          node scripts/record-build-context.mjs "$RUNNER_TEMP/kariricode-real" "$RUNNER_TEMP/portal-evidence/build-context.json"
+          cp package-lock.json "$RUNNER_TEMP/portal-evidence/package-lock.json"
+      - name: Rebuild identical input
+        run: |
+          rm -rf dist .astro
+          npm run build
+          node scripts/check-real-build.mjs "$RUNNER_TEMP/kariricode-real"
+          node scripts/site-integrity.mjs verify dist "$RUNNER_TEMP/portal-evidence/site-integrity.json"
+      - name: Static links and byte budgets
+        run: npm run site:audit -- dist "$RUNNER_TEMP/portal-evidence/link-audit.json"
+      - name: Install Chromium for experience acceptance
+        run: npx playwright install --with-deps chromium
+      - name: Capture real portal screenshots
+        run: node scripts/capture-portal.mjs "$RUNNER_TEMP/kariricode-real" "$RUNNER_TEMP/portal-screenshots"
+      - name: Preserve visual evidence
+        uses: actions/upload-artifact@v4
+        with:
+          name: portal-visual-preview
+          path: ${{ runner.temp }}/portal-screenshots/
+          if-no-files-found: error
+          retention-days: 7
+      - name: Browser, accessibility and interaction acceptance
+        run: npm run site:browser -- "$RUNNER_TEMP/kariricode-real" "$RUNNER_TEMP/portal-evidence/browser-report.json"
+      - name: Publication readiness (preview only)
+        run: npm run publication:check -- "$RUNNER_TEMP/kariricode-real" "$RUNNER_TEMP/portal-evidence"
+      - name: Local preview activation and rollback
+        run: node scripts/check-deployment.mjs "$RUNNER_TEMP/portal-evidence" "$RUNNER_TEMP/portal-preview-store"
+      - name: Preserve build evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: portal-build-evidence
+          path: ${{ runner.temp }}/portal-evidence/
+          if-no-files-found: ignore
+          retention-days: 7
+      - name: Acceptance summary
+        if: always()
+        run: |
+          if [ -f "$RUNNER_TEMP/kariricode-real/acceptance.json" ]; then
+            node -e 'const r=require(process.argv[1]); for(const c of r.components) console.log(c.package+": "+c.stage+" / "+c.passed); console.log("All accepted: "+r.passed)' "$RUNNER_TEMP/kariricode-real/acceptance.json" >> "$GITHUB_STEP_SUMMARY"
+          fi

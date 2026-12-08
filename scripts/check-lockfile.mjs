@@ -1,0 +1,10 @@
+import { readFile } from 'node:fs/promises';
+import { createHash } from 'node:crypto';
+import { verifyLock } from './lock-policy.mjs';
+const pkg=JSON.parse(await readFile('package.json','utf8'));
+const bytes=await readFile('package-lock.json');
+const lock=JSON.parse(bytes);
+const result=verifyLock(pkg,lock);
+const sha256=createHash('sha256').update(bytes).digest('hex');
+const gitBlob=createHash('sha1').update('blob '+bytes.length+'\0').update(bytes).digest('hex');
+console.log(JSON.stringify({...result,sha256,gitBlob,bytes:bytes.length}));

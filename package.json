@@ -1,0 +1,37 @@
+{
+  "name": "kariricode-engineering-portal",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=22.12.0"
+  },
+  "scripts": {
+    "prepare:docs": "node prepare.mjs",
+    "test": "node --test *.test.mjs scripts/*.test.mjs",
+    "dev": "astro dev",
+    "build": "astro build",
+    "preview": "astro preview",
+    "registry:plan": "node scripts/acquire.mjs --plan",
+    "registry:acquire": "node scripts/acquire.mjs",
+    "knowledge:generate": "node scripts/generate.mjs",
+    "components:accept": "node scripts/accept-components.mjs",
+    "components:prepare": "node scripts/prepare-accepted.mjs",
+    "site:integrity": "node scripts/site-integrity.mjs",
+    "site:audit": "node scripts/audit-site.mjs",
+    "site:browser": "node scripts/browser-acceptance.mjs",
+    "lock:verify": "node scripts/check-lockfile.mjs",
+    "publication:check": "node scripts/publication-check.mjs",
+    "deploy:preview": "node scripts/deploy-preview.mjs"
+  },
+  "dependencies": {
+    "astro": "7.4.13",
+    "@astrojs/starlight": "0.43.2",
+    "sharp": "0.35.6",
+    "@astrojs/markdown-remark": "7.3.10"
+  },
+  "devDependencies": {
+    "playwright": "1.56.1",
+    "axe-core": "4.10.3",
+    "parse5": "7.3.0"
+  }
+}

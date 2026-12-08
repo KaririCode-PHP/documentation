@@ -1,0 +1,7 @@
+{
+  "schemaVersion": "1.0",
+  "repository": "KaririCode-PHP/devkit",
+  "revision": "69f53d52157c4463f3cec0a97a4551b273a2d286",
+  "status": "preview",
+  "php": "8.4"
+}

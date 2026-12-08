@@ -1,0 +1,11 @@
+# Engineering experience and visual identity
+
+The institutional experience uses native Astro custom pages inside the Starlight shell, preserving Pagefind, theme selection, stable document routes and existing knowledge gates. The four workspaces are Ecosystem Explorer, Architecture Center, Engineering Center and Engineering Observatory. The homepage includes a source-driven pipeline, real inventory metrics and a component catalog; the filter is progressively enhanced with local JavaScript. The architecture center links to the actual graph explorer. The engineering center links to traceability and evidence routes. The observatory counts admitted declarations, source documents, declared references, cycles, trace links and evidence identities; none of these counts certifies runtime health, quality scores or test execution.
+
+English is canonical. The Portuguese institutional landing page links to localized component guides when present. Full center and shell localization is pending. The emerald and brass palette and original geometric SVG monogram are provisional visual choices; the official logo has not been recovered or approved.
+
+The pure model projection is tested; CI checks the institutional homepage in the synthetic build, verifies all center routes in the real build, audits links and measures desktop/mobile browser accessibility and interactions. Visual evidence includes ten real Chromium screenshots. The actual new build must pass before the visual change is accepted. No production deployment is authorized.
+
+## H.7.1 — Visual refinement
+
+Real Chromium screenshots revealed a tall introductory stack pushing the engineering workspaces below the first viewport. The refined design reduces hero height, widens the institutional reading area, gives the four workspaces a four-column desktop layout, introduces consistent original line icons and a three-column package catalog, and retains compact mobile breakpoints. Architecture and observatory workspaces include real per-component reference and API declaration distributions; the engineering workspace presents the knowledge-to-evidence workflow. The local filter has an explicit empty state. Portuguese landing copy has additional translations; center localization is not yet complete. The new build and visual acceptance must be verified before claiming the new layout is approved.
