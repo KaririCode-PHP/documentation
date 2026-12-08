@@ -1,0 +1,45 @@
+{
+  "schemaVersion": "1.0",
+  "components": [
+    {
+      "repository": "KaririCode-PHP/autoload",
+      "revision": "e2b11f3d6b00e20f6fa461eacda788ed9cdef7bd",
+      "package": "kariri/autoload",
+      "php": "^8.3",
+      "type": "library",
+      "composerBlob": "d644a9f468e8cce6df2c0eb23556e2765353a449"
+    },
+    {
+      "repository": "KaririCode-PHP/container",
+      "revision": "17aad4c685794f834d51c7b2c3cc51a104293281",
+      "package": "kariricode/modular-container",
+      "php": "^8.3",
+      "type": "library",
+      "composerBlob": "91f3c9048b0faffd52f3e57a28a8b20555ef865a"
+    },
+    {
+      "repository": "KaririCode-PHP/dependency-injection",
+      "revision": "509f986ecb7439e76e0d81d4a45c3537883e4adc",
+      "package": "kariricode/dependency-injection",
+      "php": "^8.4",
+      "type": "library",
+      "composerBlob": "362a22325b6583bca96232bc9b0e133120ba8ff8"
+    },
+    {
+      "repository": "KaririCode-PHP/configurator",
+      "revision": "3ce2a2b11ebabfe2bfd05e5c3d0bfde3b12ad679",
+      "package": "kariricode/configurator",
+      "php": "^8.4",
+      "type": "library",
+      "composerBlob": "765d18d4286b212545888888f24c6346559248ae"
+    },
+    {
+      "repository": "KaririCode-PHP/dotenv",
+      "revision": "d9eca2851db5de75e4cd4be7e176e99ded94dfee",
+      "package": "kariricode/dotenv",
+      "php": "^8.4",
+      "type": "library",
+      "composerBlob": "7916a3fae0381a376a7400cb475b03a7feebe39f"
+    }
+  ]
+}
