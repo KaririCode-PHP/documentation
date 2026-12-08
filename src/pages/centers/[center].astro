@@ -1,0 +1,11 @@
+---
+import StarlightPage from '@astrojs/starlight/components/StarlightPage.astro';
+import PortalExperience from '../../components/PortalExperience.astro';
+export function getStaticPaths(){
+ return [{id:'ecosystem',title:'Ecosystem Explorer'},{id:'architecture',title:'Architecture Center'},{id:'engineering',title:'Engineering Center'},{id:'observatory',title:'Engineering Observatory'}].map(({id,title})=>({params:{center:id},props:{id,title}}));
+}
+const {id,title}=Astro.props;
+---
+<StarlightPage frontmatter={{title,template:'splash'}}>
+  <PortalExperience center={id} />
+</StarlightPage>

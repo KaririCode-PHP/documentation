@@ -89,3 +89,7 @@ The preparation pipeline, data projections and isolated security checks have bee
 ## License
 
 MIT. See [LICENSE](LICENSE).
+
+## Engineering experience
+
+The institutional Astro homepage and four engineering centers use a source-projected portal model, not synthetic quality metrics. The Starlight document layout, native search, pinned source routes and existing admission gates remain intact. A Portuguese landing page links to Portuguese component guides where available; the full interface and centers remain English. The geometric monogram and emerald/brass palette are provisional, pending approval of the official KaririCode identity. CI captures the actual new pages.

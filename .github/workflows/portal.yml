@@ -46,7 +46,7 @@ jobs:
       - name: Prepare accepted real preview
         run: |
           rm -rf src/content/docs public/architecture-explorer public/portal-assets .astro dist
-          rm -f generated-content-map.json generated-navigation.json
+          rm -f generated-content-map.json generated-navigation.json generated-portal-model.json
           npm run components:prepare -- "$RUNNER_TEMP/kariricode-real"
       - name: Build real component preview
         run: npm run build

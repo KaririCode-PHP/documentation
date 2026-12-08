@@ -34,7 +34,7 @@ let browser;
 const shots=[];
 try{
  browser=await chromium.launch({headless:true});
- for(const row of [{name:'01-home-dark',path:'/',theme:'dark',width:1440,height:900},{name:'02-parser-guide',path:readme.path,theme:'dark',width:1440,height:900},{name:'03-parser-api',path:api.path,theme:'dark',width:1440,height:900},{name:'04-architecture-explorer',path:'/architecture-explorer/#federation%3Acomponent',theme:'dark',width:1440,height:900},{name:'05-home-mobile',path:'/',theme:'dark',width:390,height:844},{name:'06-home-light',path:'/',theme:'light',width:1440,height:900}]){
+ for(const row of [{name:'01-home-dark',path:'/',theme:'dark',width:1440,height:900},{name:'02-parser-guide',path:readme.path,theme:'dark',width:1440,height:900},{name:'03-parser-api',path:api.path,theme:'dark',width:1440,height:900},{name:'04-architecture-explorer',path:'/architecture-explorer/#federation%3Acomponent',theme:'dark',width:1440,height:900},{name:'05-home-mobile',path:'/',theme:'dark',width:390,height:844},{name:'06-home-light',path:'/',theme:'light',width:1440,height:900},{name:'07-ecosystem',path:'/centers/ecosystem/',theme:'dark',width:1440,height:900},{name:'08-architecture',path:'/centers/architecture/',theme:'dark',width:1440,height:900},{name:'09-observatory',path:'/centers/observatory/',theme:'dark',width:1440,height:900},{name:'10-portuguese',path:'/pt-br/',theme:'light',width:1440,height:900}]){
   const context=await browser.newContext({viewport:{width:row.width,height:row.height},colorScheme:row.theme,deviceScaleFactor:1});
   await context.route('**/*',r=>r.request().url().startsWith(origin+'/')?r.continue():r.abort());
   const page=await context.newPage();

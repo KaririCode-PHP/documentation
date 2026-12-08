@@ -6,3 +6,5 @@ public/architecture-explorer/
 public/portal-assets/
 generated-content-map.json
 generated-navigation.json
+
+generated-portal-model.json

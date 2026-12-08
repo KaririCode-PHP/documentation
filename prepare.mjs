@@ -5,6 +5,7 @@ import { createHash } from 'node:crypto';
 import { buildExplorer, explorerHtml } from './architecture-explorer.mjs';
 import { createContentMap } from './content-experience.mjs';
 import { buildNavigation } from './navigation.mjs';
+import { projectPortal } from './portal-model.mjs';
 
 const routePattern = /^\/components\/[a-z0-9][a-z0-9_.-]*\/[a-z0-9][a-z0-9_.-]*\/[a-zA-Z0-9][a-zA-Z0-9_.-]*(?:\/(?:api|architecture|traceability|evidence|documents)(?:\/[a-f0-9]{64})?)?\/$/;
 const safe = path => typeof path === 'string' && routePattern.test(path) && !path.split('/').some(s => s === '.' || s === '..');
@@ -93,7 +94,7 @@ export function prepare(bundles, preview = false, includeResources = false) {
   const files = new Map([['index.md',frontmatter('KaririCode Engineering Portal') + 'Brazilian roots. Global engineering.\n\n## Components\n\n'
     + pages.filter(p => p.route.kind === 'overview' && p.content.format === 'navigation').map(p => '- ' + link(p) + ' — ' + text(p.route.version)).join('\n') + '\n']]);
   for (const page of pages) files.set(page.route.path.slice(1,-1) + '.md', render(page,pages,resources.contexts));
-  return includeResources ? {files,resources,navigation:buildNavigation(pages)} : files;
+  return includeResources ? {files,resources,navigation:buildNavigation(pages),portal:projectPortal(pages,preview)} : files;
 }
 
 async function main(args) {
@@ -103,7 +104,7 @@ async function main(args) {
   if (args[0]?.startsWith('--federation=')) federation = JSON.parse(await readFile(args.shift().slice(13),'utf8'));
   if (!args.length) throw new Error('Usage: node prepare.mjs [--preview] [--federation=FILE] BUNDLE...');
   const bundles = await Promise.all(args.map(async path => JSON.parse(await readFile(path,'utf8'))));
-  const {files,resources,navigation} = prepare(bundles,preview,true);
+  const {files,resources,navigation,portal} = prepare(bundles,preview,true);
   const explorer = explorerHtml(buildExplorer(bundles,federation,preview));
   const root = fileURLToPath(new URL('./src/content/docs/',import.meta.url));
   await mkdir(dirname(root), { recursive: true });
@@ -117,8 +118,10 @@ async function main(args) {
   const mapPath = fileURLToPath(new URL('./generated-content-map.json',import.meta.url));
   await writeFile(mapPath,JSON.stringify(resources.contexts),{flag:'wx'});
   await writeFile(fileURLToPath(new URL('./generated-navigation.json',import.meta.url)),JSON.stringify(navigation),{flag:'wx'});
+  await writeFile(fileURLToPath(new URL('./generated-portal-model.json',import.meta.url)),JSON.stringify(portal),{flag:'wx'});
   await mkdir(root,{recursive:false}); // Fail if existing; never overwrite generated content.
   for (const [path,value] of files) {
+    if (path === 'index.md') continue; // Custom institutional Astro homepage owns this route.
     const target = resolve(root,path);
     await mkdir(dirname(target),{recursive:true});
     await writeFile(target,value,{flag:'wx'});
