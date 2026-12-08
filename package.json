@@ -21,7 +21,9 @@
     "site:browser": "node scripts/browser-acceptance.mjs",
     "lock:verify": "node scripts/check-lockfile.mjs",
     "publication:check": "node scripts/publication-check.mjs",
-    "deploy:preview": "node scripts/deploy-preview.mjs"
+    "deploy:preview": "node scripts/deploy-preview.mjs",
+    "ecosystem:discover": "node scripts/ecosystem-discovery.mjs --refresh",
+    "ecosystem:report": "node scripts/ecosystem-discovery.mjs --report"
   },
   "dependencies": {
     "astro": "7.4.13",

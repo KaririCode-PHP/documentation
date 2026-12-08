@@ -8,9 +8,12 @@ No generated content, credentials, production configuration or deployment assets
 
 ## Acceptance checklist
 
-- [ ] Validate the copied JavaScript test suite in this repository.
-- [ ] Resolve package versions and produce package-lock.json.
-- [ ] Run a real Astro build with an admitted component bundle.
-- [ ] Validate rendered links, images, API references, search and explorer in a browser.
+- [x] Validate the copied JavaScript test suite in this repository.
+- [x] Resolve package versions and produce package-lock.json.
+- [x] Run a real Astro build with an admitted component bundle.
+- [x] Validate rendered links, images, API references, search and explorer in a browser.
 - [ ] Approve visual identity and official logo.
-- [ ] Complete H.6 acquisition, publication and rollback.
+- [x] Complete preview acquisition, local publication acceptance and rollback.
+- [ ] Complete approved release publication and remote rollback.
+
+Evidence: portal PR #4, workflow 48017967977 (33 tests, 554 HTML pages, 22,105 valid internal links, 54 browser samples, zero automated Axe findings). Preview only.

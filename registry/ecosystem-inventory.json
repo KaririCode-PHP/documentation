@@ -1,0 +1,332 @@
+{
+  "schemaVersion": "1.0",
+  "organization": "KaririCode-PHP",
+  "observedOn": "2026-12-08",
+  "source": "GitHub repository metadata (connector)",
+  "repositories": [
+    {
+      "repository": "KaririCode-PHP/.github",
+      "defaultBranch": "main",
+      "archived": false,
+      "visibility": "public"
+    },
+    {
+      "repository": "KaririCode-PHP/async",
+      "defaultBranch": "main",
+      "archived": false,
+      "visibility": "public"
+    },
+    {
+      "repository": "KaririCode-PHP/async-primitives",
+      "defaultBranch": "main",
+      "archived": false,
+      "visibility": "public"
+    },
+    {
+      "repository": "KaririCode-PHP/authenticator",
+      "defaultBranch": "main",
+      "archived": false,
+      "visibility": "public"
+    },
+    {
+      "repository": "KaririCode-PHP/authorization",
+      "defaultBranch": "main",
+      "archived": false,
+      "visibility": "public"
+    },
+    {
+      "repository": "KaririCode-PHP/autoload",
+      "defaultBranch": "main",
+      "archived": false,
+      "visibility": "public"
+    },
+    {
+      "repository": "KaririCode-PHP/cache",
+      "defaultBranch": "main",
+      "archived": false,
+      "visibility": "public"
+    },
+    {
+      "repository": "KaririCode-PHP/circuit-breaker",
+      "defaultBranch": "main",
+      "archived": false,
+      "visibility": "public"
+    },
+    {
+      "repository": "KaririCode-PHP/class-discovery",
+      "defaultBranch": "main",
+      "archived": false,
+      "visibility": "public"
+    },
+    {
+      "repository": "KaririCode-PHP/cli",
+      "defaultBranch": "main",
+      "archived": false,
+      "visibility": "public"
+    },
+    {
+      "repository": "KaririCode-PHP/configurator",
+      "defaultBranch": "main",
+      "archived": false,
+      "visibility": "public"
+    },
+    {
+      "repository": "KaririCode-PHP/console",
+      "defaultBranch": "main",
+      "archived": false,
+      "visibility": "public"
+    },
+    {
+      "repository": "KaririCode-PHP/container",
+      "defaultBranch": "main",
+      "archived": false,
+      "visibility": "public"
+    },
+    {
+      "repository": "KaririCode-PHP/contract",
+      "defaultBranch": "main",
+      "archived": false,
+      "visibility": "public"
+    },
+    {
+      "repository": "KaririCode-PHP/data-structure",
+      "defaultBranch": "main",
+      "archived": false,
+      "visibility": "public"
+    },
+    {
+      "repository": "KaririCode-PHP/database",
+      "defaultBranch": "main",
+      "archived": false,
+      "visibility": "public"
+    },
+    {
+      "repository": "KaririCode-PHP/dataflow",
+      "defaultBranch": "main",
+      "archived": false,
+      "visibility": "public"
+    },
+    {
+      "repository": "KaririCode-PHP/dependency-injection",
+      "defaultBranch": "main",
+      "archived": false,
+      "visibility": "public"
+    },
+    {
+      "repository": "KaririCode-PHP/devkit",
+      "defaultBranch": "main",
+      "archived": false,
+      "visibility": "public"
+    },
+    {
+      "repository": "KaririCode-PHP/documentation",
+      "defaultBranch": "main",
+      "archived": false,
+      "visibility": "public"
+    },
+    {
+      "repository": "KaririCode-PHP/dotenv",
+      "defaultBranch": "main",
+      "archived": false,
+      "visibility": "public"
+    },
+    {
+      "repository": "KaririCode-PHP/event-dispatcher",
+      "defaultBranch": "main",
+      "archived": false,
+      "visibility": "public"
+    },
+    {
+      "repository": "KaririCode-PHP/eventloop",
+      "defaultBranch": "main",
+      "archived": false,
+      "visibility": "public"
+    },
+    {
+      "repository": "KaririCode-PHP/examples",
+      "defaultBranch": "main",
+      "archived": false,
+      "visibility": "public"
+    },
+    {
+      "repository": "KaririCode-PHP/exception",
+      "defaultBranch": "main",
+      "archived": false,
+      "visibility": "public"
+    },
+    {
+      "repository": "KaririCode-PHP/framework",
+      "defaultBranch": "main",
+      "archived": false,
+      "visibility": "public"
+    },
+    {
+      "repository": "KaririCode-PHP/graphql",
+      "defaultBranch": "main",
+      "archived": false,
+      "visibility": "public"
+    },
+    {
+      "repository": "KaririCode-PHP/grpc",
+      "defaultBranch": "main",
+      "archived": false,
+      "visibility": "public"
+    },
+    {
+      "repository": "KaririCode-PHP/http",
+      "defaultBranch": "main",
+      "archived": false,
+      "visibility": "public"
+    },
+    {
+      "repository": "KaririCode-PHP/i18n",
+      "defaultBranch": "main",
+      "archived": false,
+      "visibility": "public"
+    },
+    {
+      "repository": "KaririCode-PHP/logging",
+      "defaultBranch": "main",
+      "archived": false,
+      "visibility": "public"
+    },
+    {
+      "repository": "KaririCode-PHP/mapper",
+      "defaultBranch": "main",
+      "archived": false,
+      "visibility": "public"
+    },
+    {
+      "repository": "KaririCode-PHP/normalizer",
+      "defaultBranch": "main",
+      "archived": false,
+      "visibility": "public"
+    },
+    {
+      "repository": "KaririCode-PHP/nosql",
+      "defaultBranch": "main",
+      "archived": false,
+      "visibility": "public"
+    },
+    {
+      "repository": "KaririCode-PHP/observability",
+      "defaultBranch": "main",
+      "archived": false,
+      "visibility": "public"
+    },
+    {
+      "repository": "KaririCode-PHP/orm",
+      "defaultBranch": "main",
+      "archived": false,
+      "visibility": "public"
+    },
+    {
+      "repository": "KaririCode-PHP/parser",
+      "defaultBranch": "main",
+      "archived": false,
+      "visibility": "public"
+    },
+    {
+      "repository": "KaririCode-PHP/processor-pipeline",
+      "defaultBranch": "main",
+      "archived": false,
+      "visibility": "public"
+    },
+    {
+      "repository": "KaririCode-PHP/property-inspector",
+      "defaultBranch": "main",
+      "archived": false,
+      "visibility": "public"
+    },
+    {
+      "repository": "KaririCode-PHP/query",
+      "defaultBranch": "main",
+      "archived": true,
+      "visibility": "public"
+    },
+    {
+      "repository": "KaririCode-PHP/queue",
+      "defaultBranch": "main",
+      "archived": false,
+      "visibility": "public"
+    },
+    {
+      "repository": "KaririCode-PHP/ratelimiter",
+      "defaultBranch": "main",
+      "archived": false,
+      "visibility": "public"
+    },
+    {
+      "repository": "KaririCode-PHP/router",
+      "defaultBranch": "main",
+      "archived": false,
+      "visibility": "public"
+    },
+    {
+      "repository": "KaririCode-PHP/runtime",
+      "defaultBranch": "main",
+      "archived": false,
+      "visibility": "public"
+    },
+    {
+      "repository": "KaririCode-PHP/sanitizer",
+      "defaultBranch": "main",
+      "archived": false,
+      "visibility": "public"
+    },
+    {
+      "repository": "KaririCode-PHP/serializer",
+      "defaultBranch": "main",
+      "archived": false,
+      "visibility": "public"
+    },
+    {
+      "repository": "KaririCode-PHP/service-client",
+      "defaultBranch": "main",
+      "archived": false,
+      "visibility": "public"
+    },
+    {
+      "repository": "KaririCode-PHP/sse",
+      "defaultBranch": "main",
+      "archived": false,
+      "visibility": "public"
+    },
+    {
+      "repository": "KaririCode-PHP/template",
+      "defaultBranch": "main",
+      "archived": false,
+      "visibility": "public"
+    },
+    {
+      "repository": "KaririCode-PHP/tenancy",
+      "defaultBranch": "main",
+      "archived": false,
+      "visibility": "public"
+    },
+    {
+      "repository": "KaririCode-PHP/transformer",
+      "defaultBranch": "main",
+      "archived": false,
+      "visibility": "public"
+    },
+    {
+      "repository": "KaririCode-PHP/validation",
+      "defaultBranch": "main",
+      "archived": false,
+      "visibility": "public"
+    },
+    {
+      "repository": "KaririCode-PHP/validator",
+      "defaultBranch": "main",
+      "archived": false,
+      "visibility": "public"
+    },
+    {
+      "repository": "KaririCode-PHP/websocket",
+      "defaultBranch": "main",
+      "archived": false,
+      "visibility": "public"
+    }
+  ]
+}

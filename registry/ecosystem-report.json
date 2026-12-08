@@ -1,0 +1,266 @@
+{
+  "schemaVersion": "1.0",
+  "organization": "KaririCode-PHP",
+  "observedOn": "2026-12-08",
+  "totals": {
+    "admitted": 5,
+    "archived": 1,
+    "candidate": 4,
+    "namespace-review": 1,
+    "non-component": 3,
+    "requires-inspection": 40
+  },
+  "repositories": [
+    {
+      "repository": "KaririCode-PHP/.github",
+      "status": "non-component"
+    },
+    {
+      "repository": "KaririCode-PHP/async",
+      "status": "requires-inspection"
+    },
+    {
+      "repository": "KaririCode-PHP/async-primitives",
+      "status": "requires-inspection"
+    },
+    {
+      "repository": "KaririCode-PHP/authenticator",
+      "status": "requires-inspection"
+    },
+    {
+      "repository": "KaririCode-PHP/authorization",
+      "status": "requires-inspection"
+    },
+    {
+      "repository": "KaririCode-PHP/autoload",
+      "status": "namespace-review",
+      "package": "kariri/autoload",
+      "revision": "e2b11f3d6b00e20f6fa461eacda788ed9cdef7bd",
+      "composerBlob": "d644a9f468e8cce6df2c0eb23556e2765353a449",
+      "php": "^8.3"
+    },
+    {
+      "repository": "KaririCode-PHP/cache",
+      "status": "requires-inspection"
+    },
+    {
+      "repository": "KaririCode-PHP/circuit-breaker",
+      "status": "requires-inspection"
+    },
+    {
+      "repository": "KaririCode-PHP/class-discovery",
+      "status": "requires-inspection"
+    },
+    {
+      "repository": "KaririCode-PHP/cli",
+      "status": "requires-inspection"
+    },
+    {
+      "repository": "KaririCode-PHP/configurator",
+      "status": "candidate",
+      "package": "kariricode/configurator",
+      "revision": "3ce2a2b11ebabfe2bfd05e5c3d0bfde3b12ad679",
+      "composerBlob": "765d18d4286b212545888888f24c6346559248ae",
+      "php": "^8.4"
+    },
+    {
+      "repository": "KaririCode-PHP/console",
+      "status": "requires-inspection"
+    },
+    {
+      "repository": "KaririCode-PHP/container",
+      "status": "candidate",
+      "package": "kariricode/modular-container",
+      "revision": "17aad4c685794f834d51c7b2c3cc51a104293281",
+      "composerBlob": "91f3c9048b0faffd52f3e57a28a8b20555ef865a",
+      "php": "^8.3"
+    },
+    {
+      "repository": "KaririCode-PHP/contract",
+      "status": "admitted",
+      "package": "kariricode/contract",
+      "revision": "de1903f65d512a5d090c7f42dd0cb70f062de99c",
+      "tag": null
+    },
+    {
+      "repository": "KaririCode-PHP/data-structure",
+      "status": "requires-inspection"
+    },
+    {
+      "repository": "KaririCode-PHP/database",
+      "status": "requires-inspection"
+    },
+    {
+      "repository": "KaririCode-PHP/dataflow",
+      "status": "requires-inspection"
+    },
+    {
+      "repository": "KaririCode-PHP/dependency-injection",
+      "status": "candidate",
+      "package": "kariricode/dependency-injection",
+      "revision": "509f986ecb7439e76e0d81d4a45c3537883e4adc",
+      "composerBlob": "362a22325b6583bca96232bc9b0e133120ba8ff8",
+      "php": "^8.4"
+    },
+    {
+      "repository": "KaririCode-PHP/devkit",
+      "status": "admitted",
+      "package": "kariricode/devkit",
+      "revision": "60646a8e7583fbc7b43be61f524b56ddef2fc6f8",
+      "tag": null
+    },
+    {
+      "repository": "KaririCode-PHP/documentation",
+      "status": "non-component"
+    },
+    {
+      "repository": "KaririCode-PHP/dotenv",
+      "status": "candidate",
+      "package": "kariricode/dotenv",
+      "revision": "d9eca2851db5de75e4cd4be7e176e99ded94dfee",
+      "composerBlob": "7916a3fae0381a376a7400cb475b03a7feebe39f",
+      "php": "^8.4"
+    },
+    {
+      "repository": "KaririCode-PHP/event-dispatcher",
+      "status": "requires-inspection"
+    },
+    {
+      "repository": "KaririCode-PHP/eventloop",
+      "status": "requires-inspection"
+    },
+    {
+      "repository": "KaririCode-PHP/examples",
+      "status": "non-component"
+    },
+    {
+      "repository": "KaririCode-PHP/exception",
+      "status": "requires-inspection"
+    },
+    {
+      "repository": "KaririCode-PHP/framework",
+      "status": "admitted",
+      "package": "kariricode/framework",
+      "revision": "283dcf75b00addd6282f9bf15e314acdc7866154",
+      "tag": null
+    },
+    {
+      "repository": "KaririCode-PHP/graphql",
+      "status": "requires-inspection"
+    },
+    {
+      "repository": "KaririCode-PHP/grpc",
+      "status": "requires-inspection"
+    },
+    {
+      "repository": "KaririCode-PHP/http",
+      "status": "requires-inspection"
+    },
+    {
+      "repository": "KaririCode-PHP/i18n",
+      "status": "requires-inspection"
+    },
+    {
+      "repository": "KaririCode-PHP/logging",
+      "status": "requires-inspection"
+    },
+    {
+      "repository": "KaririCode-PHP/mapper",
+      "status": "requires-inspection"
+    },
+    {
+      "repository": "KaririCode-PHP/normalizer",
+      "status": "requires-inspection"
+    },
+    {
+      "repository": "KaririCode-PHP/nosql",
+      "status": "requires-inspection"
+    },
+    {
+      "repository": "KaririCode-PHP/observability",
+      "status": "requires-inspection"
+    },
+    {
+      "repository": "KaririCode-PHP/orm",
+      "status": "requires-inspection"
+    },
+    {
+      "repository": "KaririCode-PHP/parser",
+      "status": "admitted",
+      "package": "kariricode/parser",
+      "revision": "87c9d353b82bae6e87dc707d0ba39d77f5b71dff",
+      "tag": null
+    },
+    {
+      "repository": "KaririCode-PHP/processor-pipeline",
+      "status": "admitted",
+      "package": "kariricode/processor-pipeline",
+      "revision": "56c4fcff446ef44bcc58b555e3156456f7486116",
+      "tag": null
+    },
+    {
+      "repository": "KaririCode-PHP/property-inspector",
+      "status": "requires-inspection"
+    },
+    {
+      "repository": "KaririCode-PHP/query",
+      "status": "archived"
+    },
+    {
+      "repository": "KaririCode-PHP/queue",
+      "status": "requires-inspection"
+    },
+    {
+      "repository": "KaririCode-PHP/ratelimiter",
+      "status": "requires-inspection"
+    },
+    {
+      "repository": "KaririCode-PHP/router",
+      "status": "requires-inspection"
+    },
+    {
+      "repository": "KaririCode-PHP/runtime",
+      "status": "requires-inspection"
+    },
+    {
+      "repository": "KaririCode-PHP/sanitizer",
+      "status": "requires-inspection"
+    },
+    {
+      "repository": "KaririCode-PHP/serializer",
+      "status": "requires-inspection"
+    },
+    {
+      "repository": "KaririCode-PHP/service-client",
+      "status": "requires-inspection"
+    },
+    {
+      "repository": "KaririCode-PHP/sse",
+      "status": "requires-inspection"
+    },
+    {
+      "repository": "KaririCode-PHP/template",
+      "status": "requires-inspection"
+    },
+    {
+      "repository": "KaririCode-PHP/tenancy",
+      "status": "requires-inspection"
+    },
+    {
+      "repository": "KaririCode-PHP/transformer",
+      "status": "requires-inspection"
+    },
+    {
+      "repository": "KaririCode-PHP/validation",
+      "status": "requires-inspection"
+    },
+    {
+      "repository": "KaririCode-PHP/validator",
+      "status": "requires-inspection"
+    },
+    {
+      "repository": "KaririCode-PHP/websocket",
+      "status": "requires-inspection"
+    }
+  ]
+}
