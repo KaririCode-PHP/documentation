@@ -47,3 +47,7 @@ The second export includes five independent JPEG illustrations: hero panorama, w
 ## H.7.10 — KaririCode-owned asset namespace
 
 The public asset directory is flat: `public/brand/brazil-panorama.webp`, `vitoria-regia.webp`, `brasilia.webp`, `mandacaru.webp`, `cariri.webp`. The existing original PNG is retained byte-for-byte as `public/brand/vitoria-regia-fallback.png`. All brand classes and the resolver use neutral KaririCode names. The source tool is recorded only as provenance, not in public asset URLs. An unrelated brand asset does not activate bundle validation; any expected WebP activates verification of the complete five-file set. No aspect-ratio cropping is used for the original pillar illustrations. The optimized binary bundle is prepared separately and must be committed before original-art acceptance. Existing CI and preview behavior are retained.
+
+## H.7.11 — Original brand assets committed
+
+The complete optimized WebP bundle and manifest are now tracked directly under `public/brand/`. All six Git blob identities were verified against the locally prepared archive. The resolver validates the five original assets before selecting them. The fallback remains for historical compatibility. Full CI and visual review of the newly activated assets are required.
