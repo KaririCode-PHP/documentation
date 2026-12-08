@@ -12,6 +12,7 @@ const sections = [
   {id:'engineering',number:'03',title:t('Engineering Center','Centro de engenharia'),desc:t('Connect source documentation, contracts, decisions and evidence.','Conecte documentação, contratos, decisões e evidências.'),icon:'⌑'},
   {id:'observatory',number:'04',title:t('Engineering Observatory','Observatório de engenharia'),desc:t('Inspect the measured knowledge inventory and its limitations.','Inspecione o inventário de conhecimento e seus limites.'),icon:'▥'},
 ];
+const workspaceArt: Record<string,string> = {ecosystem:'vitoria-regia',architecture:'brasilia',engineering:'mandacaru',observatory:'cariri'};
 const framework = model.components.find(c=>c.package==='kariricode/framework');
 const entry = frameworkEntryPoints(model.components,locale);
 const descriptors: Record<string,string> = {
@@ -56,7 +57,7 @@ const versionLabel = (v:string) => /^[a-f0-9]{40}$/.test(v) ? 'Snapshot '+v.slic
     </section>
     <section class="kc-section">
         <h2>{t('Engineering workspaces','Centros de engenharia')}</h2>
-      <div class="kc-centers">{sections.map(s=><a class="kc-center" href={'/centers/'+s.id+'/'}><div class="kc-card-top"><span class="kc-symbol"><WorkspaceIcon name={s.id}/></span><span>{s.number} / 04</span></div><h3>{s.title}</h3><p>{s.desc}</p><span class="kc-card-link">{t('Open workspace','Abrir espaço')} →</span></a>)}</div>
+      <div class="kc-centers">{sections.map(s=><a class="kc-center" href={'/centers/'+s.id+'/'}><div class="kc-card-top"><span class="kc-symbol"><WorkspaceIcon name={s.id}/></span><span>{s.number} / 04</span></div><h3>{s.title}</h3><div class="kc-center-content"><p>{s.desc}</p><img class="kc-workspace-art" src={'/biomimicry/'+workspaceArt[s.id]+'.svg'} alt="" width="160" height="100" decoding="async" /></div><span class="kc-card-link">{t('Open workspace','Abrir espaço')} →</span></a>)}</div>
     </section>
   </> : <section class="kc-section">
     <div class="kc-workspace-heading"><div><p class="kc-eyebrow">WORKSPACE {details?.number} / 04</p>
@@ -99,7 +100,7 @@ const versionLabel = (v:string) => /^[a-f0-9]{40}$/.test(v) ? 'Snapshot '+v.slic
       </div><a class="kc-pipeline-link" href="/centers/engineering/">{t('Explore engineering evidence','Explorar evidências de engenharia')} →</a></aside>}
   </div>
   {center==='home'&&<section class="kc-inventory-summary" aria-labelledby="kc-inventory-title"><div class="kc-section-heading"><h2 id="kc-inventory-title">{t('Knowledge inventory','Inventário de conhecimento')}</h2><a href="/centers/observatory/">{t('Open observatory','Abrir observatório')} →</a></div><p>{t('Observed counts from admitted source snapshots, not quality scores.','Contagens observadas nos snapshots admitidos, não índices de qualidade.')}</p><section class="kc-metrics" aria-label={t('Knowledge inventory','Inventário de conhecimento')}>{stats.map(([value,label])=><div><strong>{value}</strong><span>{label}</span></div>)}</section></section>}
-  <footer class="kc-portal-footer"><div><strong>KaririCode</strong><p>Trust, where skill meets purpose.</p><p class="kc-bio-credit">{t('Brazilian roots. Open-source engineering.','Raízes brasileiras. Engenharia de código aberto.')}</p></div><a href="https://github.com/KaririCode-PHP">{t('Open source on GitHub','Código aberto no GitHub')} ↗</a></footer>
+  <footer class="kc-portal-footer"><div><strong>KaririCode</strong><p>Trust, where skill meets purpose.</p><p class="kc-bio-credit">{t('Brazilian roots. Open-source engineering.','Raízes brasileiras. Engenharia de código aberto.')}</p></div><div class="kc-footer-end"><a href="https://github.com/KaririCode-PHP">{t('Open source on GitHub','Código aberto no GitHub')} ↗</a>{center==='home'&&<div class="kc-footer-art" aria-hidden="true"><img src="/biomimicry/arara-caninde.svg" alt="" width="160" height="100" decoding="async" /><img src="/biomimicry/onca-pintada.svg" alt="" width="160" height="100" decoding="async" /></div>}</div></footer>
 </div>
 <script>
   const filter = document.querySelector<HTMLInputElement>('[data-kc-filter]');

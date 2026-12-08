@@ -87,6 +87,12 @@ try{
           });
           if(!composition||Object.values(composition).some(v=>!v))report.issues.push('Brazilian home composition: '+path+' @ '+viewport.width);
         }
+        const visualSlots=await page.locator('.kc-workspace-art:visible,.kc-footer-art img:visible').evaluateAll(images=>images.map(img=>{
+          const a=img.getBoundingClientRect(),card=img.closest('.kc-center'),copy=card?.querySelector('.kc-center-content p')?.getBoundingClientRect();
+          const parent=img.parentElement.getBoundingClientRect();
+          return img.complete&&img.naturalWidth>0&&img.getAttribute('alt')===''&&a.width<=parent.width+1&&(!copy||a.left>=copy.right-1||a.right<=copy.left+1||a.top>=copy.bottom-1||a.bottom<=copy.top+1);
+        }));
+        if(visualSlots.some(ok=>!ok))report.issues.push('Editorial illustration slot: '+path+' @ '+viewport.width);
         const overflow=await page.evaluate(()=>Math.max(0,document.documentElement.scrollWidth-innerWidth));
         await page.addScriptTag({path:require.resolve('axe-core/axe.min.js')});
         const axe=await page.evaluate(async()=>await window.axe.run({runOnly:{type:'tag',values:['wcag2a','wcag2aa','wcag21a','wcag21aa']}}));
@@ -120,7 +126,9 @@ try{
     assert.equal(await page.locator('#nodes tr').count(),0);
     report.checks.push('Federation graph selection and filtering');
     await page.goto(origin+'/');
-    assert.equal(await page.locator('.kc-center img').count(),0,'technical workspace cards must be illustration-free');
+    assert.equal(await page.locator('.kc-center img.kc-workspace-art').count(),4,'preserve illustrated workspace cards');
+    assert.equal(await page.locator('.kc-footer-art img').count(),2,'preserve footer biodiversity');
+    assert.equal(await page.locator('.kc-center img.kc-workspace-art').evaluateAll(images=>new Set(images.map(i=>i.getAttribute('src'))).size),4,'distinct workspace motifs');
     assert.equal(await page.locator('.kc-brazil-panorama img').count(),1);
     assert.equal(await page.locator('.kc-center').count(),4);
     const framework=manifest.components.find(c=>c.package==='kariricode/framework');

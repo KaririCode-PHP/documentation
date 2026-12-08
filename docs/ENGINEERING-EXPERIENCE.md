@@ -27,3 +27,7 @@ The heading now identifies KaririCode Framework and retains the Brazilian origin
 ## H.7.5 — Evidence-informed task hierarchy
 
 See [Design research](DESIGN-RESEARCH.md) for the literature, benchmark, design requirements and evaluation protocol. Canonical framework guide/reference/architecture/traceability shortcuts precede the workspaces. The catalog and pipeline precede the secondary inventory. The panorama is retained at a smaller size and lower saturation. No documentation taxonomy or user-study outcome is fabricated.
+
+## H.7.6 — Rich but balanced editorial identity
+
+The H.7.4 illustration-free institutional card decision is superseded by user direction. Restore the four illustrated workspace cards and a larger, moderately saturated hero, with Brazilian flora, fauna and landmarks preserved. Reuse local SVGs; add Brasília and Cariri vector motifs matching the supplied HTML design reference. Keep footer biodiversity decorative and separate from links. Technical reading pages remain illustration-free. The existing functional portal is retained, not replaced by the prototype HTML or its mock data. See DESIGN-RESEARCH.md for limitations and acceptance.

@@ -15,6 +15,12 @@ assert.ok(home.includes('Ecosystem Explorer'),'engineering workspace navigation'
 assert.ok(home.includes('kariricode/fixture'),'source-projected inventory');
 assert.ok(home.includes('/biomimicry/brazil-panorama.svg'),'Brazilian panorama');
 assert.ok(home.includes('kc-knowledge-panel'),'knowledge pipeline panel');
+for(const name of ['vitoria-regia','brasilia','mandacaru','cariri','arara-caninde','onca-pintada']){
+ const path='/biomimicry/'+name+'.svg';
+ assert.ok(home.includes(path),'retained editorial art '+name);
+ const bytes=await readFile(root+path,'utf8');
+ assert.ok(bytes.startsWith('<svg')&&!/<(?:script|foreignObject)\b|\bhref=/i.test(bytes),'local inert SVG '+name);
+}
 assert.ok(home.includes('kc-task-section'),'task-first navigation');
 assert.ok(home.indexOf('kc-task-section')<home.indexOf('id="components"')&&home.indexOf('id="components"')<home.indexOf('kc-inventory-summary'),'technical tasks and catalog precede inventory');
 const panorama=await readFile(root+'/biomimicry/brazil-panorama.svg','utf8');
