@@ -129,7 +129,19 @@ try{
       const routes=bundle.catalog.routes;
       const guide=routes.find(r=>r.source==='README.md')??routes.find(r=>r.kind==='overview'&&r.source===null);
       assert.equal(await page.locator('.kc-intro .kc-primary').getAttribute('href'),guide.path,'primary action opens canonical framework documentation');
+      assert.equal(await page.locator('[data-task="guide"]').getAttribute('href'),guide.path);
+      const api=routes.find(r=>r.kind==='api'&&r.source==null);
+      if(api)assert.equal(await page.locator('[data-task="api"]').getAttribute('href'),api.path);
+      const architecture=routes.find(r=>r.kind==='architecture'&&r.source==null);
+      if(architecture)assert.equal(await page.locator('[data-task="architecture"]').getAttribute('href'),architecture.path);
+      const trace=routes.find(r=>r.kind==='traceability'&&r.source==null);
+      if(trace)assert.equal(await page.locator('[data-task="traceability"]').getAttribute('href'),trace.path);
     }
+    assert.ok(await page.locator('.kc-task-section').isVisible());
+    assert.ok(await page.evaluate(()=>{
+      const tasks=document.querySelector('.kc-task-section'),inventory=document.querySelector('.kc-inventory-summary'),catalog=document.querySelector('#components');
+      return tasks&&inventory&&catalog&&Boolean(tasks.compareDocumentPosition(catalog)&Node.DOCUMENT_POSITION_FOLLOWING)&&Boolean(catalog.compareDocumentPosition(inventory)&Node.DOCUMENT_POSITION_FOLLOWING);
+    }),'technical tasks and catalog precede secondary inventory metrics');
     const search=page.getByRole('button',{name:/search/i}).first();
     await search.click();
     const input=page.locator('input[type="search"], input[placeholder*="Search"]').first();

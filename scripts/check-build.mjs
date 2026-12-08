@@ -15,6 +15,8 @@ assert.ok(home.includes('Ecosystem Explorer'),'engineering workspace navigation'
 assert.ok(home.includes('kariricode/fixture'),'source-projected inventory');
 assert.ok(home.includes('/biomimicry/brazil-panorama.svg'),'Brazilian panorama');
 assert.ok(home.includes('kc-knowledge-panel'),'knowledge pipeline panel');
+assert.ok(home.includes('kc-task-section'),'task-first navigation');
+assert.ok(home.indexOf('kc-task-section')<home.indexOf('id="components"')&&home.indexOf('id="components"')<home.indexOf('kc-inventory-summary'),'technical tasks and catalog precede inventory');
 const panorama=await readFile(root+'/biomimicry/brazil-panorama.svg','utf8');
 assert.ok(panorama.startsWith('<svg')&&panorama.length<24000,'bounded local panorama');
 assert.ok(!/<(?:script|foreignObject)\b|\bhref=/i.test(panorama),'no executable or externally linked art');

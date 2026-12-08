@@ -1,6 +1,7 @@
 ---
 import model from '../../generated-portal-model.json';
 import WorkspaceIcon from './WorkspaceIcon.astro';
+import { frameworkEntryPoints } from '../../portal-model.mjs';
 const { center = 'home', locale = 'en' } = Astro.props;
 const pt = locale === 'pt-BR';
 const t = (en: string, br: string) => pt ? br : en;
@@ -12,6 +13,7 @@ const sections = [
   {id:'observatory',number:'04',title:t('Engineering Observatory','Observatório de engenharia'),desc:t('Inspect the measured knowledge inventory and its limitations.','Inspecione o inventário de conhecimento e seus limites.'),icon:'▥'},
 ];
 const framework = model.components.find(c=>c.package==='kariricode/framework');
+const entry = frameworkEntryPoints(model.components,locale);
 const descriptors: Record<string,string> = {
   'kariricode/contract': t('Shared contracts and interoperability boundaries.','Contratos compartilhados e limites de interoperabilidade.'),
   'kariricode/devkit': t('Developer tooling and engineering verification.','Ferramentas de desenvolvimento e verificação de engenharia.'),
@@ -38,12 +40,20 @@ const versionLabel = (v:string) => /^[a-f0-9]{40}$/.test(v) ? 'Snapshot '+v.slic
         <p class="kc-eyebrow">{t('ARCHITECTURE-FIRST · OPEN SOURCE · PHP','ARQUITETURA · OPEN SOURCE · PHP')}</p>
         <h2>{t('Build with KaririCode.','Desenvolva com KaririCode.')}</h2>
         <p>{t('Explore the PHP framework, its components, API contracts and architectural decisions, directly from their canonical sources.','Explore o framework PHP, seus componentes, contratos de API e decisões arquiteturais diretamente de suas fontes canônicas.')}</p>
-        <div class="kc-actions"><a class="kc-primary" href={framework?(pt&&framework.ptGuide?framework.ptGuide:framework.guide??framework.overview):'/centers/ecosystem/'}>{framework?t('Framework documentation','Documentação do framework'):t('Explore documentation','Explorar documentação')} →</a><a href="/architecture-explorer/">{t('Explore architecture','Explorar arquitetura')} →</a></div>
-        <nav class="kc-quick-links" aria-label={t('Technical resources','Recursos técnicos')}><a href="#components">{t('Documentation & APIs','Documentação e APIs')}</a><a href="/centers/engineering/">{t('Traceability','Rastreabilidade')}</a><a href="/centers/observatory/">{t('Knowledge metrics','Métricas de conhecimento')}</a></nav>
+        <div class="kc-actions"><a class="kc-primary" href={entry.guide}>{framework?t('Framework documentation','Documentação do framework'):t('Explore documentation','Explorar documentação')} →</a><a href="https://github.com/KaririCode-PHP/framework">{t('Framework source','Código-fonte do framework')} ↗</a></div>
+        <nav class="kc-quick-links" aria-label={t('Technical resources','Recursos técnicos')}><a href="#components">{t('Components','Componentes')}</a><a href="/architecture-explorer/">{t('Dependency explorer','Explorador de dependências')}</a><a href="/centers/engineering/">{t('Engineering evidence','Evidências de engenharia')}</a></nav>
       </div>
       <figure class="kc-brazil-panorama" aria-hidden="true"><img src="/biomimicry/brazil-panorama.svg" width="720" height="292" alt="" decoding="async" fetchpriority="high" /></figure>
     </section>
-    <section class="kc-metrics" aria-label={t('Knowledge inventory','Inventário de conhecimento')}>{stats.map(([value,label])=><div><strong>{value}</strong><span>{label}</span></div>)}</section>
+    <section class="kc-task-section" aria-labelledby="kc-task-title">
+      <h2 id="kc-task-title">{t('Find what you need','Encontre o que precisa')}</h2>
+      <div class="kc-task-grid">
+        <a class="kc-task" data-task="guide" href={entry.guide}><strong>{t('Get started','Começar')}</strong><span>{t('Read the canonical guide','Leia o guia canônico')}</span></a>
+        {entry.api&&<a class="kc-task" data-task="api" href={entry.api}><strong>{t('API reference','Referência de API')}</strong><span>{t('Inspect declarations and contracts','Consulte declarações e contratos')}</span></a>}
+        <a class="kc-task" data-task="architecture" href={entry.architecture}><strong>{t('Understand architecture','Entender a arquitetura')}</strong><span>{t('Explore structure and dependencies','Explore estrutura e dependências')}</span></a>
+        <a class="kc-task" data-task="traceability" href={entry.traceability}><strong>{t('Trace engineering evidence','Rastrear evidências')}</strong><span>{t('Follow documented relationships','Siga relações documentadas')}</span></a>
+      </div>
+    </section>
     <section class="kc-section">
         <h2>{t('Engineering workspaces','Centros de engenharia')}</h2>
       <div class="kc-centers">{sections.map(s=><a class="kc-center" href={'/centers/'+s.id+'/'}><div class="kc-card-top"><span class="kc-symbol"><WorkspaceIcon name={s.id}/></span><span>{s.number} / 04</span></div><h3>{s.title}</h3><p>{s.desc}</p><span class="kc-card-link">{t('Open workspace','Abrir espaço')} →</span></a>)}</div>
@@ -88,6 +98,7 @@ const versionLabel = (v:string) => /^[a-f0-9]{40}$/.test(v) ? 'Snapshot '+v.slic
         <div class="kc-pipeline-node kc-pipeline-final"><span>03</span><strong>Engineering Portal</strong><small>{t('Explore · understand · trace','Explorar · entender · rastrear')}</small></div>
       </div><a class="kc-pipeline-link" href="/centers/engineering/">{t('Explore engineering evidence','Explorar evidências de engenharia')} →</a></aside>}
   </div>
+  {center==='home'&&<section class="kc-inventory-summary" aria-labelledby="kc-inventory-title"><div class="kc-section-heading"><h2 id="kc-inventory-title">{t('Knowledge inventory','Inventário de conhecimento')}</h2><a href="/centers/observatory/">{t('Open observatory','Abrir observatório')} →</a></div><p>{t('Observed counts from admitted source snapshots, not quality scores.','Contagens observadas nos snapshots admitidos, não índices de qualidade.')}</p><section class="kc-metrics" aria-label={t('Knowledge inventory','Inventário de conhecimento')}>{stats.map(([value,label])=><div><strong>{value}</strong><span>{label}</span></div>)}</section></section>}
   <footer class="kc-portal-footer"><div><strong>KaririCode</strong><p>Trust, where skill meets purpose.</p><p class="kc-bio-credit">{t('Brazilian roots. Open-source engineering.','Raízes brasileiras. Engenharia de código aberto.')}</p></div><a href="https://github.com/KaririCode-PHP">{t('Open source on GitHub','Código aberto no GitHub')} ↗</a></footer>
 </div>
 <script>

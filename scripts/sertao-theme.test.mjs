@@ -11,7 +11,7 @@ function luminance(hex){
   return .2126*r+.7152*g+.0722*b;
 }
 test('Sertão dark palette core text and action pairs meet 4.5:1',()=>{
-  for(const [a,b] of [['sand','night'],['sand','surface-raised'],['sun','night'],['sun','surface-raised'],['cactus','surface-raised']]){
+  for(const [a,b] of [['sand','night'],['sand','surface-raised'],['sun','night'],['sun','surface-raised'],['cactus','surface-raised'],['straw','surface-raised'],['sand','leather'],['sun','leather'],['muted','surface-raised']]){
     const x=luminance(token(a)),y=luminance(token(b));
     assert.ok((Math.max(x,y)+.05)/(Math.min(x,y)+.05)>=4.5,a+' / '+b);
   }
