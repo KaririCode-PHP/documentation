@@ -122,12 +122,16 @@ try{
     assert.equal(await page.locator('[data-kc-component]:visible').count(),1);
     await page.locator('[data-kc-filter]').fill('zz-no-match-zz');
     assert.equal(await page.locator('[data-kc-component]:visible').count(),0);
+    assert.ok(await page.locator('[data-kc-empty]').isVisible());
     await page.locator('[data-kc-filter]').fill('');
     assert.equal(await page.locator('[data-kc-component]:visible').count(),manifest.components.length);
     await page.goto(origin+'/pt-br/');
     assert.ok(await page.locator('.kc-experience[lang="pt-BR"]').isVisible());
     await page.goto(origin+'/centers/observatory/');
     assert.ok(await page.locator('.kc-metrics').first().isVisible());
+    assert.equal(await page.locator('.kc-bar-row').count(),manifest.components.length);
+    await page.goto(origin+'/centers/architecture/');
+    assert.equal(await page.locator('.kc-bar-row').count(),manifest.components.length);
     report.checks.push('Engineering workspaces, component filtering and Portuguese landing');
   }catch(e){report.issues.push('Interactive checks: '+String(e.message??e))}
   finally{await page.close()}
