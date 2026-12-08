@@ -36,14 +36,14 @@ are available. No Google Fonts or Tailwind CDN is introduced.
 ## Artwork
 
 The embedded water lily is identical in both HTML prototypes. Its original
-PNG bytes are committed at public/biomimicry/stitch-vitoria-regia.png
+PNG bytes are committed at public/brand/vitoria-regia-fallback.png
 (SHA-256 8d32daf6c98402f3db77b16b71bc6fcc6d416f8cb96f21fd8e1189e69b00f3b9).
 The other four images reference remote Google-hosted URLs unavailable in
 the editing environment. Existing local vectors remain the fallback.
 A standalone panorama can be derived from the screenshot by cropping
 pixels (620, 122) to (1595, 366) from the exact 1600 × 900 reference,
 without UI text or controls. Place the recovered 975 × 244 WebP at
-public/biomimicry/stitch-panorama.webp to select it at build time.
+`public/brand/` as a complete, hash-verified set of five original optimized WebP images (see H.7.10). The earlier recovered crop is superseded.
 The crop is not the original remote hero source and is not yet committed.
 Keep the existing panorama SVG and other vectors for provenance and fallback.
 

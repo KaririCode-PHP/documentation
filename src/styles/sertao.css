@@ -237,8 +237,8 @@
 @media(prefers-reduced-motion:reduce){ .kc-center,.kc-component{transition:none} }
 
 /* H.7.9 — original Stitch art; bounded editorial slots, no text overlays. */
-.kc-stitch-panorama img { aspect-ratio:auto; object-fit:contain; border-radius:8px; }
-:root:not([data-theme='light']) .kc-stitch-panorama img,:root[data-theme='light'] .kc-stitch-panorama img { filter:none; opacity:1; }
-.kc-workspace-art.kc-stitch-pillar { aspect-ratio:4/3; object-fit:cover; object-position:right center; border-radius:6px; filter:none; opacity:1; }
-@media screen and (min-width:1051px) { .kc-home .kc-center-content:has(.kc-stitch-pillar) { grid-template-columns:minmax(0,1fr) minmax(0,36%); } }
-@media screen and (max-width:760px) { .kc-home .kc-center-content:has(.kc-stitch-pillar) { grid-template-columns:minmax(0,1fr) minmax(0,34%); } }
+.kc-brand-panorama img { aspect-ratio:auto; object-fit:contain; border-radius:8px; }
+:root:not([data-theme='light']) .kc-brand-panorama img,:root[data-theme='light'] .kc-brand-panorama img { filter:none; opacity:1; }
+.kc-workspace-art.kc-brand-pillar { aspect-ratio:640/478; object-fit:contain; object-position:center; border-radius:6px; filter:none; opacity:1; }
+@media screen and (min-width:1051px) { .kc-home .kc-center-content:has(.kc-brand-pillar) { grid-template-columns:minmax(0,1fr) minmax(0,36%); } }
+@media screen and (max-width:760px) { .kc-home .kc-center-content:has(.kc-brand-pillar) { grid-template-columns:minmax(0,1fr) minmax(0,34%); } }

@@ -24,8 +24,8 @@ for(const name of ['brasilia','mandacaru','cariri','arara-caninde','onca-pintada
  const bytes=await readFile(root+path,'utf8');
  assert.ok(bytes.startsWith('<svg')&&!/<(?:script|foreignObject)\b|\bhref=/i.test(bytes),'local inert SVG '+name);
 }
-if(brand.mode==='fallback')assert.ok(home.includes('/biomimicry/stitch-vitoria-regia.png'),'original Stitch water lily fallback');
-const lily=await readFile(root+'/biomimicry/stitch-vitoria-regia.png');
+if(brand.mode==='fallback')assert.ok(home.includes('/brand/vitoria-regia-fallback.png'),'original Stitch water lily fallback');
+const lily=await readFile(root+'/brand/vitoria-regia-fallback.png');
 assert.equal(sha(lily),'8d32daf6c98402f3db77b16b71bc6fcc6d416f8cb96f21fd8e1189e69b00f3b9','exact original PNG');
 assert.ok(home.includes('kc-task-section'),'task-first navigation');
 assert.ok(home.includes('kc-mobile-navigation'),'native mobile navigation');

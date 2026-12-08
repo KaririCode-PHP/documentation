@@ -59,7 +59,7 @@ const versionLabel = (v:string) => /^[a-f0-9]{40}$/.test(v) ? 'Snapshot '+v.slic
         <div class="kc-actions"><a class="kc-primary" href={entry.guide}>{framework?t('Framework documentation','Documentação do framework'):t('Explore documentation','Explorar documentação')} →</a><a class="kc-secondary" href={entry.architecture}>{t('Architecture & design docs','Arquitetura e documentação de design')} →</a></div>
         <nav class="kc-quick-links" aria-label={t('Technical resources','Recursos técnicos')}><a href="https://github.com/KaririCode-PHP/framework">{t('Framework source','Código-fonte do framework')} ↗</a><a href="#components">{t('Components','Componentes')}</a><a href="/architecture-explorer/">{t('Dependency explorer','Explorador de dependências')}</a><a href="/centers/engineering/">{t('Engineering evidence','Evidências de engenharia')}</a></nav>
       </div>
-      <figure class:list={["kc-brazil-panorama",brand.mode==="stitch"&&"kc-stitch-panorama"]} aria-hidden="true"><img src={panorama.src} width={panorama.width} height={panorama.height} alt="" decoding="async" fetchpriority="high" /></figure>
+      <figure class:list={["kc-brazil-panorama",brand.mode==="original"&&"kc-brand-panorama"]} aria-hidden="true"><img src={panorama.src} width={panorama.width} height={panorama.height} alt="" decoding="async" fetchpriority="high" /></figure>
     </section>
     <section class="kc-task-section" aria-labelledby="kc-task-title">
       <h2 id="kc-task-title">{t('Find what you need','Encontre o que precisa')}</h2>
@@ -72,7 +72,7 @@ const versionLabel = (v:string) => /^[a-f0-9]{40}$/.test(v) ? 'Snapshot '+v.slic
     </section>
     <section class="kc-section">
         <h2>{t('Engineering workspaces','Centros de engenharia')}</h2>
-      <div class="kc-centers">{sections.map(s=><a class="kc-center" href={'/centers/'+s.id+'/'}><div class="kc-card-top"><span class="kc-symbol"><WorkspaceIcon name={s.id}/></span><span>{s.number} / 04</span></div><h3>{s.title}</h3><div class="kc-center-content"><p>{s.desc}</p><img class:list={["kc-workspace-art",workspaceArt[s.id].raster&&"kc-workspace-art-raster",brand.mode==="stitch"&&"kc-stitch-pillar"]} src={workspaceArt[s.id].src} alt="" width={workspaceArt[s.id].width} height={workspaceArt[s.id].height} decoding="async" /></div><span class="kc-card-link">{t('Open workspace','Abrir espaço')} →</span></a>)}</div>
+      <div class="kc-centers">{sections.map(s=><a class="kc-center" href={'/centers/'+s.id+'/'}><div class="kc-card-top"><span class="kc-symbol"><WorkspaceIcon name={s.id}/></span><span>{s.number} / 04</span></div><h3>{s.title}</h3><div class="kc-center-content"><p>{s.desc}</p><img class:list={["kc-workspace-art",workspaceArt[s.id].raster&&"kc-workspace-art-raster",brand.mode==="original"&&"kc-brand-pillar"]} src={workspaceArt[s.id].src} alt="" width={workspaceArt[s.id].width} height={workspaceArt[s.id].height} decoding="async" /></div><span class="kc-card-link">{t('Open workspace','Abrir espaço')} →</span></a>)}</div>
     </section>
   </> : <section class="kc-section">
     <div class="kc-workspace-heading"><div><p class="kc-eyebrow">WORKSPACE {details?.number} / 04</p>
