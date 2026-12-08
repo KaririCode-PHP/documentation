@@ -34,7 +34,7 @@ let browser;
 const shots=[];
 try{
  browser=await chromium.launch({headless:true});
- for(const row of [{name:'01-home-dark',path:'/',theme:'dark',width:1440,height:900},{name:'02-parser-guide',path:readme.path,theme:'dark',width:1440,height:900},{name:'03-parser-api',path:api.path,theme:'dark',width:1440,height:900},{name:'04-architecture-explorer',path:'/architecture-explorer/#federation%3Acomponent',theme:'dark',width:1440,height:900},{name:'05-home-mobile',path:'/',theme:'dark',width:390,height:844},{name:'06-home-light',path:'/',theme:'light',width:1440,height:900},{name:'07-ecosystem',path:'/centers/ecosystem/',theme:'dark',width:1440,height:900},{name:'08-architecture',path:'/centers/architecture/',theme:'dark',width:1440,height:900},{name:'09-observatory',path:'/centers/observatory/',theme:'dark',width:1440,height:900},{name:'10-portuguese',path:'/pt-br/',theme:'light',width:1440,height:900},{name:'11-engineering',path:'/centers/engineering/',theme:'dark',width:1440,height:900}]){
+ for(const row of [{name:'01-home-dark',path:'/',theme:'dark',width:1440,height:900},{name:'02-parser-guide',path:readme.path,theme:'dark',width:1440,height:900},{name:'03-parser-api',path:api.path,theme:'dark',width:1440,height:900},{name:'04-architecture-explorer',path:'/architecture-explorer/#federation%3Acomponent',theme:'dark',width:1440,height:900},{name:'05-home-mobile',path:'/',theme:'dark',width:390,height:844},{name:'06-home-light',path:'/',theme:'light',width:1440,height:900},{name:'07-ecosystem',path:'/centers/ecosystem/',theme:'dark',width:1440,height:900},{name:'08-architecture',path:'/centers/architecture/',theme:'dark',width:1440,height:900},{name:'09-observatory',path:'/centers/observatory/',theme:'dark',width:1440,height:900},{name:'10-portuguese',path:'/pt-br/',theme:'light',width:1440,height:900},{name:'11-engineering',path:'/centers/engineering/',theme:'dark',width:1440,height:900},{name:'12-home-full',path:'/',theme:'dark',width:1440,height:900,fullPage:true},{name:'13-mobile-full',path:'/',theme:'dark',width:390,height:844,fullPage:true},{name:'14-mobile-menu',path:'/',theme:'dark',width:390,height:844,menu:true},{name:'15-mobile-small',path:'/',theme:'dark',width:320,height:700,fullPage:true},{name:'16-mobile-portuguese-light',path:'/pt-br/',theme:'light',width:390,height:844,fullPage:true},{name:'17-tablet',path:'/',theme:'dark',width:768,height:1024,fullPage:true}]){
   const context=await browser.newContext({viewport:{width:row.width,height:row.height},colorScheme:row.theme,deviceScaleFactor:1});
   await context.route('**/*',r=>r.request().url().startsWith(origin+'/')?r.continue():r.abort());
   const page=await context.newPage();
@@ -42,8 +42,9 @@ try{
   assert.equal(response?.status(),200);
   await page.locator('h1').first().waitFor({state:'visible'});
   await page.evaluate(async()=>{await document.fonts.ready;await new Promise(ok=>requestAnimationFrame(()=>requestAnimationFrame(ok)))});
+  if(row.menu)await page.locator('.kc-mobile-navigation summary').click();
   const file=row.name+'.png';
-  await page.screenshot({path:join(output,file),animations:'disabled'});
+  await page.screenshot({path:join(output,file),animations:'disabled',fullPage:row.fullPage??false});
   shots.push({...row,file});
   await context.close();
  }

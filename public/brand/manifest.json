@@ -1,0 +1,47 @@
+{
+  "hero-brazil": {
+    "file": "brazil-panorama.webp",
+    "source": "stitch_kariricode_framework_documentation_portal/hero_brazil_tech_panorama/screen.jpeg",
+    "source_sha256": "b418b0cc0f7a8f205d94f35a67dc2de104dc05bdcd90bea2f344f74423ceccb5",
+    "sha256": "72d41d147d1b2d1429e7dcdae75fc118a1e97665e6afacb590fe5c69e1070599",
+    "width": 1200,
+    "height": 670,
+    "bytes": 88026
+  },
+  "ecosystem": {
+    "file": "vitoria-regia.webp",
+    "source": "stitch_kariricode_framework_documentation_portal/pillar_ecosystem_explorer_water_lily/screen.jpeg",
+    "source_sha256": "64f71d6484e973b20e1351064cac0c5c8080d02616aeeeed82dcf6ccbc076685",
+    "sha256": "4b28c6b55321e31bece43f11244eddd8b3ee9f5657b7d5866aecd36eaf606cb0",
+    "width": 640,
+    "height": 478,
+    "bytes": 9606
+  },
+  "architecture": {
+    "file": "brasilia.webp",
+    "source": "stitch_kariricode_framework_documentation_portal/pillar_architecture_center_bras_lia_cathedral/screen.jpeg",
+    "source_sha256": "9d2dd81e2d7dcc64c26f4c749ef516adf6e643d7dbcbd2aab18ec12120c68e31",
+    "sha256": "1a0776f6b02c105528ed81cd4522e3d6638dc7847ddff6369f393ac33ec488e7",
+    "width": 640,
+    "height": 478,
+    "bytes": 13770
+  },
+  "engineering": {
+    "file": "mandacaru.webp",
+    "source": "stitch_kariricode_framework_documentation_portal/pillar_engineering_center_mandacaru_cactus/screen.jpeg",
+    "source_sha256": "25abec8a1fa3395bf4317c68fe97b8598d227e4dae60b61f475b590fbb53029a",
+    "sha256": "f0a43f7a52bb0d992bff30706758741758471d981043ae6d562c555e27c46ec1",
+    "width": 640,
+    "height": 478,
+    "bytes": 15516
+  },
+  "observatory": {
+    "file": "cariri.webp",
+    "source": "stitch_kariricode_framework_documentation_portal/pillar_engineering_observatory_cariri_horizon/screen.jpeg",
+    "source_sha256": "48212d180ed2be36916836edbe9c97b120e08587b871151077b908239809f664",
+    "sha256": "a004592c4c80392c5553032d9caa81d4ae3a8763f8ce21ad9932da700f9c5ae6",
+    "width": 640,
+    "height": 478,
+    "bytes": 20128
+  }
+}

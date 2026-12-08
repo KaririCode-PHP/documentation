@@ -19,3 +19,10 @@ export function projectPortal(pages,preview) {
   if(!components.length)throw Error('No component overviews');
   return {schemaVersion:'1.0',mode:preview?'preview':'release',components,totals};
 }
+
+/** Resolve task shortcuts only to admitted routes, never invented tutorial URLs. */
+export function frameworkEntryPoints(components,locale='en'){
+  const framework=components.find(c=>c.package==='kariricode/framework');
+  const guide=framework?(locale==='pt-BR'&&framework.ptGuide?framework.ptGuide:framework.guide??framework.overview):'/centers/ecosystem/';
+  return {guide,api:framework?.api??null,architecture:framework?.architecture??'/architecture-explorer/',traceability:framework?.traceability??'/centers/engineering/'};
+}

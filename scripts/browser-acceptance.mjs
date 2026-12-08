@@ -73,14 +73,26 @@ try{
             cls:globalThis.__portalLab?.cls??null,resourceCount:resources.length,
             transferBytes:(nav?.transferSize??0)+resources.reduce((n,r)=>n+(r.transferSize??0),0)};
         });
-        // Decorative art must stay in its own bounded slot and load locally.
-        const art=await page.locator('img.kc-bio-art:visible').evaluateAll(images=>images.map(img=>{
-          const rect=img.getBoundingClientRect();
-          const card=img.closest('.kc-bio-card-top');
-          const heading=card?.closest('.kc-center')?.querySelector('h3')?.getBoundingClientRect();
-          return {loaded:img.complete&&img.naturalWidth>0,decorative:img.getAttribute('alt')==='',bounded:rect.width<=145&&(!heading||rect.bottom<=heading.top+1)};
+        // Legacy decorative art must not leak into technical pages.
+        if(path!=='/'&&path!=='/pt-br/'&&await page.locator('.kc-center img,.kc-bio-signature,.kc-footer-art img').count())report.issues.push('Decorative art in technical workspace: '+path);
+        if(path==='/'||path==='/pt-br/'){
+          const composition=await page.evaluate(()=>{
+            const image=document.querySelector('.kc-brazil-panorama img');
+            const copy=document.querySelector('.kc-intro>div');
+            const intro=document.querySelector('.kc-intro');
+            const pipeline=document.querySelector('.kc-knowledge-panel');
+            if(!image||!copy||!intro||!pipeline)return null;
+            const a=image.getBoundingClientRect(),b=copy.getBoundingClientRect(),c=intro.getBoundingClientRect();
+            return {loaded:image.complete&&image.naturalWidth>0,decorative:image.getAttribute('alt')==='',separate:a.right<=b.left+1||a.left>=b.right-1||a.top>=b.bottom-1||a.bottom<=b.top+1,bounded:a.width<=c.width&&a.left>=c.left-1&&a.right<=c.right+1,pipeline:!!pipeline.querySelector('.kc-pipeline-node')};
+          });
+          if(!composition||Object.values(composition).some(v=>!v))report.issues.push('Brazilian home composition: '+path+' @ '+viewport.width);
+        }
+        const visualSlots=await page.locator('.kc-workspace-art:visible,.kc-footer-art img:visible').evaluateAll(images=>images.map(img=>{
+          const a=img.getBoundingClientRect(),card=img.closest('.kc-center'),copy=card?.querySelector('.kc-center-content p')?.getBoundingClientRect();
+          const parent=img.parentElement.getBoundingClientRect();
+          return img.complete&&img.naturalWidth>0&&img.getAttribute('alt')===''&&a.width<=parent.width+1&&(!copy||a.left>=copy.right-1||a.right<=copy.left+1||a.top>=copy.bottom-1||a.bottom<=copy.top+1);
         }));
-        if(art.some(a=>!a.loaded||!a.decorative||!a.bounded))report.issues.push('Biomimetic illustration layout: '+path+' @ '+viewport.width);
+        if(visualSlots.some(ok=>!ok))report.issues.push('Editorial illustration slot: '+path+' @ '+viewport.width);
         const overflow=await page.evaluate(()=>Math.max(0,document.documentElement.scrollWidth-innerWidth));
         await page.addScriptTag({path:require.resolve('axe-core/axe.min.js')});
         const axe=await page.evaluate(async()=>await window.axe.run({runOnly:{type:'tag',values:['wcag2a','wcag2aa','wcag21a','wcag21aa']}}));
@@ -114,8 +126,30 @@ try{
     assert.equal(await page.locator('#nodes tr').count(),0);
     report.checks.push('Federation graph selection and filtering');
     await page.goto(origin+'/');
-    assert.equal(await page.locator('.kc-center img.kc-bio-art').count(),4);
-    assert.equal(await page.locator('.kc-center img.kc-bio-art').evaluateAll(images=>new Set(images.map(i=>i.getAttribute('src'))).size),4);
+    assert.equal(await page.locator('.kc-center img.kc-workspace-art').count(),4,'preserve illustrated workspace cards');
+    assert.equal(await page.locator('.kc-footer-art img').count(),2,'preserve footer biodiversity');
+    assert.equal(await page.locator('.kc-center img.kc-workspace-art').evaluateAll(images=>new Set(images.map(i=>i.getAttribute('src'))).size),4,'distinct workspace motifs');
+    assert.equal(await page.locator('.kc-brazil-panorama img').count(),1);
+    assert.equal(await page.locator('.kc-center').count(),4);
+    const framework=manifest.components.find(c=>c.package==='kariricode/framework');
+    if(framework){
+      const bundle=JSON.parse(await readFile(join(workspace,'knowledge',framework.pages),'utf8'));
+      const routes=bundle.catalog.routes;
+      const guide=routes.find(r=>r.source==='README.md')??routes.find(r=>r.kind==='overview'&&r.source===null);
+      assert.equal(await page.locator('.kc-intro .kc-primary').getAttribute('href'),guide.path,'primary action opens canonical framework documentation');
+      assert.equal(await page.locator('[data-task="guide"]').getAttribute('href'),guide.path);
+      const api=routes.find(r=>r.kind==='api'&&r.source==null);
+      if(api)assert.equal(await page.locator('[data-task="api"]').getAttribute('href'),api.path);
+      const architecture=routes.find(r=>r.kind==='architecture'&&r.source==null);
+      if(architecture)assert.equal(await page.locator('[data-task="architecture"]').getAttribute('href'),architecture.path);
+      const trace=routes.find(r=>r.kind==='traceability'&&r.source==null);
+      if(trace)assert.equal(await page.locator('[data-task="traceability"]').getAttribute('href'),trace.path);
+    }
+    assert.ok(await page.locator('.kc-task-section').isVisible());
+    assert.ok(await page.evaluate(()=>{
+      const tasks=document.querySelector('.kc-task-section'),inventory=document.querySelector('.kc-inventory-summary'),catalog=document.querySelector('#components');
+      return tasks&&inventory&&catalog&&Boolean(tasks.compareDocumentPosition(catalog)&Node.DOCUMENT_POSITION_FOLLOWING)&&Boolean(catalog.compareDocumentPosition(inventory)&Node.DOCUMENT_POSITION_FOLLOWING);
+    }),'technical tasks and catalog precede secondary inventory metrics');
     const search=page.getByRole('button',{name:/search/i}).first();
     await search.click();
     const input=page.locator('input[type="search"], input[placeholder*="Search"]').first();
@@ -145,6 +179,48 @@ try{
     report.checks.push('Engineering workspaces, component filtering and Portuguese landing');
   }catch(e){report.issues.push('Interactive checks: '+String(e.message??e))}
   finally{await page.close()}
+  // Targeted mobile interactions at small phone, standard phone and tablet widths.
+  for(const width of [320,390,768]){
+    const phone=await browser.newPage({viewport:{width,height:844},hasTouch:true});
+    await phone.route('**/*',r=>r.request().url().startsWith(origin+'/')?r.continue():r.abort());
+    try{
+      await phone.goto(origin+'/',{waitUntil:'load'});
+      const mobile=phone.locator('.kc-mobile-navigation');
+      const desktop=phone.locator('.kc-product-nav');
+      assert.equal(await mobile.isVisible(),width<=760);
+      assert.equal(await desktop.isVisible(),width>760);
+      if(width<=760){
+        const summary=mobile.locator('summary');
+        await summary.click();
+        assert.ok(await mobile.locator('nav').isVisible());
+        assert.equal(await mobile.getByRole('link',{name:'Framework documentation',exact:true}).getAttribute('href'),await phone.locator('.kc-intro .kc-primary').getAttribute('href'));
+        await summary.press('Escape');
+        assert.equal(await mobile.locator('nav').isVisible(),false);
+        assert.ok(await summary.evaluate(el=>el===document.activeElement));
+        const geometry=await phone.evaluate(()=>{
+          const cards=[...document.querySelectorAll('.kc-center')].map(el=>el.getBoundingClientRect());
+          const actions=[...document.querySelectorAll('.kc-intro .kc-actions a')].map(el=>el.getBoundingClientRect());
+          return {vertical:cards.every((r,i)=>i===0||r.top>=cards[i-1].bottom-1),touch:actions.every(r=>r.height>=44),overflow:document.documentElement.scrollWidth-innerWidth,art:document.querySelectorAll('.kc-workspace-art').length};
+        });
+        assert.ok(geometry.vertical&&geometry.touch&&geometry.overflow<=2&&geometry.art===4,JSON.stringify(geometry));
+      }
+      // Starlight remains the single search provider; do not add a mock search bar.
+      const search=phone.getByRole('button',{name:/search/i}).first();
+      await search.click();
+      const input=phone.locator('input[type="search"], input[placeholder*="Search"]').first();
+      await input.waitFor({state:'visible'});
+      await input.fill('parser');
+      await phone.locator('.pagefind-ui__result-link').first().waitFor({state:'visible',timeout:15000});
+      report.checks.push('Responsive navigation and real search at '+width+'px');
+      await phone.goto(origin+'/pt-br/');
+      if(width<=760) {
+        await phone.locator('.kc-mobile-navigation summary').click();
+        assert.ok(await phone.locator('.kc-mobile-navigation').getByRole('link',{name:'Documentação do framework',exact:true}).isVisible());
+      }
+      assert.ok(await phone.evaluate(()=>document.documentElement.scrollWidth-innerWidth<=2));
+    }catch(e){report.issues.push('Mobile interaction @ '+width+': '+String(e.message??e))}
+    finally{await phone.close()}
+  }
   report.passed=report.issues.length===0;
 }catch(e){report.issues.push(String(e.message??e))}
 finally{
