@@ -42,9 +42,11 @@ snapshots de código-fonte, não releases aprovadas.
 
 O lockfile está versionado. O workflow verifica componentes reais, repetibilidade
 do build, links, navegador e ativação e rollback locais. Consulte o resultado
-do workflow para a revisão atual. A marca oficial, localização integral,
-toolchain lançada e publicação remota ainda não foram concluídas. Aprovação de
-preview não autoriza publicação em produção.
+do workflow para a revisão atual. O logo e o favicon oficiais do KaririCode estão
+aplicados. O portal está publicado em https://kariricode.org a partir de um build
+estático enviado manualmente; localização integral, toolchain lançada e
+publicação remota automatizada com rollback ainda não foram concluídas.
+Aprovação de preview não autoriza publicação em produção.
 
 ## Visão geral
 

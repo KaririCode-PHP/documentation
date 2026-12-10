@@ -45,6 +45,13 @@ test('checked-in original artwork is verified if installed',()=>{
   assert.ok(Object.values(result.workspaces).every(a=>a.src.startsWith('/brand/')));
  }
 });
+test('header logo variants are AVIF without embedded metadata',()=>{
+ for(const name of ['kariricode-logo-dark.avif','kariricode-logo-light.avif']){
+  const data=readFileSync(fileURLToPath(new URL('./src/assets/'+name,import.meta.url)));
+  assert.equal(data.subarray(4,12).toString('latin1'),'ftypavif',name);
+  for(const marker of ['c2pa','jumb','Exif','xmpmeta','trainedAlgorithmicMedia'])assert.ok(!data.includes(marker),name+' contains '+marker);
+ }
+});
 test('checked-in brand images are AVIF without embedded metadata',()=>{
  const dir=fileURLToPath(new URL('./public/brand/',import.meta.url));
  const images=readdirSync(dir).filter(name=>name!=='manifest.json');

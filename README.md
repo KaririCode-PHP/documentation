@@ -44,9 +44,11 @@ The dependency lockfile is committed. The verification workflow exercises the
 real component build, repeatability, static links, browser acceptance and local
 preview activation and rollback. The current workflow result is the source of
 truth for the latest candidate; historical results are not a guarantee of the
-current revision. Official brand approval, complete interface localization,
-released toolchain integration and remote production deployment remain outside
-the accepted preview scope.
+current revision. The official KaririCode logo and favicon are applied. The
+portal is published at https://kariricode.org from a static build uploaded
+manually; complete interface localization, released toolchain integration and
+automated remote deployment with rollback remain outside the accepted preview
+scope.
 
 ## Overview
 
