@@ -15,7 +15,7 @@ const bundle=JSON.parse(await readFile(join(workspace,'knowledge',component.page
 const readme=bundle.catalog.routes.find(r=>r.source==='README.md');
 const api=bundle.catalog.routes.find(r=>r.kind.startsWith('api-'));
 if(!readme||!api)throw Error('Missing parser documentation routes');
-const mime={'.html':'text/html; charset=utf-8','.js':'text/javascript','.mjs':'text/javascript','.css':'text/css','.json':'application/json','.png':'image/png','.jpg':'image/jpeg','.webp':'image/webp','.svg':'image/svg+xml','.wasm':'application/wasm','.woff2':'font/woff2'};
+const mime={'.html':'text/html; charset=utf-8','.js':'text/javascript','.mjs':'text/javascript','.css':'text/css','.json':'application/json','.png':'image/png','.jpg':'image/jpeg','.webp':'image/webp','.avif':'image/avif','.svg':'image/svg+xml','.wasm':'application/wasm','.woff2':'font/woff2'};
 const server=createServer(async(req,res)=>{
  try{
   const path=decodeURIComponent(new URL(req.url,'http://127.0.0.1').pathname);
