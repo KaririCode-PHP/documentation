@@ -1,0 +1,113 @@
+---
+/* Starlight Header override: the Stitch top bar on every route.
+   Search (Pagefind) and theme selection remain Starlight's own controls. */
+import Search from '@astrojs/starlight/components/Search.astro';
+import ThemeSelect from '@astrojs/starlight/components/ThemeSelect.astro';
+import { Icon } from '@astrojs/starlight/components';
+import StitchIcon from './StitchIcon.astro';
+import model from '../../generated-portal-model.json';
+import { frameworkEntryPoints } from '../../portal-model.mjs';
+import logoDark from '../assets/kariricode-logo-dark.avif';
+import logoLight from '../assets/kariricode-logo-light.avif';
+
+const route = Astro.locals.starlightRoute;
+const path = Astro.url.pathname;
+const pt = path === '/pt-br/' || path.startsWith('/pt-br/');
+const t = (en: string, br: string) => (pt ? br : en);
+const home = pt ? '/pt-br/' : '/';
+const onHome = path === '/' || path === '/pt-br/';
+const anchor = (id: string) => (onHome ? '' : home) + '#' + id;
+const entry = frameworkEntryPoints(model.components, pt ? 'pt-BR' : 'en');
+const framework = model.components.find((c: any) => c.package === 'kariricode/framework');
+type Item = { label: string; href: string; hreflang?: string };
+type Menu = { id: string; icon: string; label: string; href?: string; items?: Item[] };
+const clean = (items: Array<Item | false | null | undefined>) => items.filter(Boolean) as Item[];
+const menus: Menu[] = [
+  { id: 'home', icon: 'home', label: t('Home', 'Início'), href: home },
+  { id: 'documentation', icon: 'layers', label: t('Documentation', 'Documentação'), items: clean([
+    { label: t('Framework documentation', 'Documentação do framework'), href: entry.guide },
+    !!entry.api && { label: t('API reference', 'Referência de API'), href: entry.api as string },
+    { label: t('Getting started', 'Primeiros passos'), href: anchor('getting-started') },
+    { label: t('Guides', 'Guias'), href: anchor('guides') },
+    { label: pt ? 'English' : 'Português', href: pt ? '/' : '/pt-br/', hreflang: pt ? 'en' : 'pt-BR' },
+  ]) },
+  { id: 'ecosystem', icon: 'hub', label: t('Ecosystem', 'Ecossistema'), items: [
+    { label: t('Ecosystem Explorer', 'Explorador do ecossistema'), href: '/centers/ecosystem/' },
+    { label: t('Component catalog', 'Catálogo de componentes'), href: anchor('catalog') },
+    { label: t('Component index', 'Índice de componentes'), href: anchor('component-index') },
+  ] },
+  { id: 'architecture', icon: 'account_tree', label: t('Architecture', 'Arquitetura'), items: [
+    { label: t('Architecture Center', 'Centro de arquitetura'), href: '/centers/architecture/' },
+    { label: t('Dependency explorer', 'Explorador de dependências'), href: '/architecture-explorer/' },
+    { label: t('Decision records', 'Registros de decisão'), href: anchor('decisions') },
+  ] },
+  { id: 'engineering', icon: 'code', label: t('Engineering', 'Engenharia'), items: clean([
+    { label: t('Engineering Center', 'Centro de engenharia'), href: '/centers/engineering/' },
+    !!framework?.traceability && { label: t('Traceability', 'Rastreabilidade'), href: framework.traceability },
+    !!framework?.evidence && { label: t('Evidence', 'Evidências'), href: framework.evidence },
+  ]) },
+  { id: 'observatory', icon: 'biotech', label: t('Observatory', 'Observatório'), href: '/centers/observatory/' },
+];
+const current = onHome ? 'home'
+  : path.startsWith('/centers/ecosystem') ? 'ecosystem'
+  : path.startsWith('/centers/architecture') || path.startsWith('/architecture-explorer') ? 'architecture'
+  : path.startsWith('/centers/engineering') ? 'engineering'
+  : path.startsWith('/centers/observatory') ? 'observatory'
+  : path.startsWith('/components/') ? 'documentation' : null;
+---
+<div class="kc-header">
+  <a class="kc-brand" href={home}>
+    <img class="kc-brand-dark" src={logoDark.src} width={logoDark.width} height={logoDark.height} alt="KaririCode" />
+    <img class="kc-brand-light" src={logoLight.src} width={logoLight.width} height={logoLight.height} alt="KaririCode" />
+    <span class="kc-brand-sub">Engineering Portal</span>
+  </a>
+  <nav class="kc-nav" aria-label={t('Primary portal navigation', 'Navegação principal do portal')}>
+    {menus.map((m) => m.items ? (
+      <details class="kc-nav-menu" data-current={current === m.id ? '' : undefined}>
+        <summary><StitchIcon name={m.icon} size={16} /><span>{m.label}</span><StitchIcon name="expand_more" size={14} class="kc-chevron" /></summary>
+        <div class="kc-nav-panel">
+          {m.items.map((item) => <a href={item.href} hreflang={item.hreflang}>{item.label}</a>)}
+        </div>
+      </details>
+    ) : (
+      <a class="kc-nav-link" href={m.href} aria-current={current === m.id ? 'page' : undefined}><StitchIcon name={m.icon} size={16} /><span>{m.label}</span></a>
+    ))}
+  </nav>
+  <div class="kc-header-actions">
+    <Search />
+    <a class="kc-icon-button kc-wide-only" href={entry.guide} aria-label={t('Help: framework documentation', 'Ajuda: documentação do framework')}><StitchIcon name="help" size={18} /></a>
+    <div class="kc-theme"><ThemeSelect /></div>
+    <a class="kc-icon-button kc-github kc-wide-only" href="https://github.com/KaririCode-PHP" aria-label={t('KaririCode on GitHub', 'KaririCode no GitHub')}><Icon name="github" size="1.1rem" /></a>
+    {!route.hasSidebar && (
+      <details class="kc-mobile-navigation">
+        <summary class="kc-icon-button" aria-label={t('Toggle navigation menu', 'Abrir ou fechar o menu')}><StitchIcon name="menu" size={18} /></summary>
+        <nav class="kc-mobile-panel" aria-label={t('Mobile portal navigation', 'Navegação mobile do portal')}>
+          {menus.map((m) => m.items ? (
+            <>
+              <span class="kc-mobile-group">{m.label}</span>
+              {m.items.map((item) => <a href={item.href} hreflang={item.hreflang}>{item.label}</a>)}
+            </>
+          ) : (
+            <a href={m.href} aria-current={current === m.id ? 'page' : undefined}><StitchIcon name={m.icon} size={16} /><span>{m.label}</span></a>
+          ))}
+          <a href="https://github.com/KaririCode-PHP"><Icon name="github" size="1rem" /><span>{t('Open source on GitHub', 'Código aberto no GitHub')}</span></a>
+        </nav>
+      </details>
+    )}
+  </div>
+</div>
+
+<script>
+  // One open menu at a time; Escape closes it and returns focus; links close the mobile menu.
+  const menus = [...document.querySelectorAll<HTMLDetailsElement>('.kc-nav-menu, .kc-mobile-navigation')];
+  for (const menu of menus) {
+    menu.addEventListener('toggle', () => { if (menu.open) for (const other of menus) if (other !== menu) other.open = false; });
+    menu.addEventListener('keydown', (event) => {
+      if (event.key === 'Escape' && menu.open) { menu.open = false; menu.querySelector('summary')?.focus(); }
+    });
+    menu.querySelectorAll('a').forEach((link) => link.addEventListener('click', () => { menu.open = false; }));
+  }
+  document.addEventListener('click', (event) => {
+    for (const menu of menus) if (menu.open && !menu.contains(event.target as Node)) menu.open = false;
+  });
+</script>

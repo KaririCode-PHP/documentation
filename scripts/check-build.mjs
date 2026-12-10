@@ -17,10 +17,10 @@ assert.ok(home.includes('kariricode/fixture'),'source-projected inventory');
 const brand=resolveBrandAssets(root);
 assert.ok(home.includes(brand.panorama.src),'verified Brazilian panorama');
 for(const art of Object.values(brand.workspaces))assert.ok(home.includes(art.src),'admitted workspace art '+art.src);
-assert.ok(home.includes('kc-knowledge-panel'),'knowledge pipeline panel');
+assert.ok(home.includes('kc-knowledge-panel')&&home.includes('id="pipeline"'),'knowledge pipeline panel');
 for(const name of ['brasilia','mandacaru','cariri','arara-caninde','onca-pintada']){
  const path='/biomimicry/'+name+'.svg';
- if(brand.mode==='fallback'||['arara-caninde','onca-pintada'].includes(name))assert.ok(home.includes(path),'retained editorial art '+name);
+ if(brand.mode==='fallback'&&!['arara-caninde','onca-pintada'].includes(name))assert.ok(home.includes(path),'retained editorial art '+name);
  const bytes=await readFile(root+path,'utf8');
  assert.ok(bytes.startsWith('<svg')&&!/<(?:script|foreignObject)\b|\bhref=/i.test(bytes),'local inert SVG '+name);
 }
@@ -32,10 +32,12 @@ for(const name of (await readdir(root+'/brand')).filter(n=>n!=='manifest.json'))
  assert.ok(name.endsWith('.avif')&&bytes.subarray(4,12).toString('latin1')==='ftypavif','AVIF brand image '+name);
  assert.ok(!['c2pa','jumb','Exif','xmpmeta','trainedAlgorithmicMedia'].some(m=>bytes.includes(m)),'no embedded metadata in '+name);
 }
-assert.ok(home.includes('kc-task-section'),'task-first navigation');
-assert.ok(home.includes('kc-mobile-navigation'),'native mobile navigation');
+assert.ok(home.includes('kc-nav')&&home.includes('kc-mobile-navigation'),'desktop and mobile portal navigation');
+assert.ok(home.includes('<site-search'),'Starlight search in the portal header');
 assert.ok(home.includes('kc-secondary'),'real architecture action');
-assert.ok(home.indexOf('kc-task-section')<home.indexOf('id="components"')&&home.indexOf('id="components"')<home.indexOf('kc-inventory-summary'),'technical tasks and catalog precede inventory');
+const order=['class="kc-hero','class="kc-pillars"','id="catalog"','id="pipeline"','id="component-index"','class="kc-site-footer"'].map(m=>home.indexOf(m));
+assert.ok(order.every((at,i)=>at>=0&&(i===0||at>order[i-1])),'Stitch section order: hero, pillars, catalog, pipeline, index, footer');
+assert.ok(!/fonts\.googleapis|cdn\.tailwindcss|lh3\.googleusercontent/.test(home),'no external fonts, CDN styles or remote artwork');
 const panorama=await readFile(root+'/biomimicry/brazil-panorama.svg','utf8');
 assert.ok(panorama.startsWith('<svg')&&panorama.length<24000,'bounded local panorama');
 assert.ok(!/<(?:script|foreignObject)\b|\bhref=/i.test(panorama),'no executable or externally linked art');
@@ -50,7 +52,7 @@ assert.ok(home.includes('href="/favicon.ico"')&&home.includes('href="/apple-touc
 for(const icon of ['favicon.ico','favicon-32x32.png','apple-touch-icon.png'])assert.ok((await readFile(root+'/'+icon)).length>0,'favicon file '+icon);
 assert.ok((await readFile(root+'/robots.txt','utf8')).includes('Sitemap: https://kariricode.org/sitemap-index.xml'),'robots sitemap reference');
 assert.ok((await readFile(root+'/sitemap-index.xml','utf8')).includes('https://kariricode.org/sitemap-0.xml'),'sitemap index');
-const logos=[...home.matchAll(/<img class="(?:light|dark):sl-hidden[^"]*" alt(?:="")? src="(\/_astro\/kariricode-logo-(?:dark|light)\.[\w-]+\.avif)"/g)].map(m=>m[1]);
+const logos=[...home.matchAll(/<img class="kc-brand-(?:dark|light)" src="(\/_astro\/kariricode-logo-(?:dark|light)\.[\w-]+\.avif)"[^>]* alt="KaririCode"/g)].map(m=>m[1]);
 assert.equal(logos.length,2,'official light and dark header logos');
 for(const src of logos){
  const bytes=await readFile(root+src);
