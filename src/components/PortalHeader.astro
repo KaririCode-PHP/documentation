@@ -2,7 +2,6 @@
 /* Starlight Header override: the Stitch top bar on every route.
    Search (Pagefind) and theme selection remain Starlight's own controls. */
 import Search from '@astrojs/starlight/components/Search.astro';
-import ThemeSelect from '@astrojs/starlight/components/ThemeSelect.astro';
 import { Icon } from '@astrojs/starlight/components';
 import StitchIcon from './StitchIcon.astro';
 import model from '../../generated-portal-model.json';
@@ -76,7 +75,13 @@ const current = onHome ? 'home'
   <div class="kc-header-actions">
     <Search />
     <a class="kc-icon-button kc-wide-only" href={entry.guide} aria-label={t('Help: framework documentation', 'Ajuda: documentação do framework')}><StitchIcon name="help" size={18} /></a>
-    <div class="kc-theme"><ThemeSelect /></div>
+    <button type="button" class="kc-theme-switch" role="switch" aria-checked="true" aria-label={t('Dark theme', 'Tema escuro')} title={t('Switch between light and dark theme', 'Alternar entre tema claro e escuro')} data-kc-theme-switch>
+      <span class="kc-theme-track" aria-hidden="true">
+        <span class="kc-theme-knob"></span>
+        <StitchIcon name="light_mode" size={16} class="kc-theme-sun" />
+        <StitchIcon name="dark_mode" size={16} class="kc-theme-moon" />
+      </span>
+    </button>
     <a class="kc-icon-button kc-github kc-wide-only" href="https://github.com/KaririCode-PHP" aria-label={t('KaririCode on GitHub', 'KaririCode no GitHub')}><Icon name="github" size="1.1rem" /></a>
     {!route.hasSidebar && (
       <details class="kc-mobile-navigation">
@@ -98,6 +103,27 @@ const current = onHome ? 'home'
 </div>
 
 <script>
+  // Light/dark switch. Uses Starlight's stored preference ('light', 'dark', or '' for the system theme).
+  const storageKey = 'starlight-theme';
+  const root = document.documentElement;
+  const switches = [...document.querySelectorAll<HTMLButtonElement>('[data-kc-theme-switch]')];
+  const stored = () => { try { return localStorage.getItem(storageKey); } catch { return null; } };
+  const syncSwitches = () => { for (const s of switches) s.setAttribute('aria-checked', String(root.dataset.theme !== 'light')); };
+  for (const s of switches) s.addEventListener('click', () => {
+    const next = root.dataset.theme === 'light' ? 'dark' : 'light';
+    root.dataset.theme = next;
+    try { localStorage.setItem(storageKey, next); } catch {}
+    document.querySelectorAll<HTMLSelectElement>('starlight-theme-select select').forEach((select) => { select.value = next; });
+    syncSwitches();
+  });
+  matchMedia('(prefers-color-scheme: light)').addEventListener('change', (event) => {
+    const choice = stored();
+    if (choice !== 'light' && choice !== 'dark') root.dataset.theme = event.matches ? 'light' : 'dark';
+    syncSwitches();
+  });
+  new MutationObserver(syncSwitches).observe(root, { attributes: true, attributeFilter: ['data-theme'] });
+  syncSwitches();
+
   // One open menu at a time; Escape closes it and returns focus; links close the mobile menu.
   const menus = [...document.querySelectorAll<HTMLDetailsElement>('.kc-nav-menu, .kc-mobile-navigation')];
   for (const menu of menus) {

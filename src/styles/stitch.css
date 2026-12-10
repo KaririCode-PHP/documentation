@@ -180,15 +180,15 @@ body { -webkit-font-smoothing: antialiased; -moz-osx-font-smoothing: grayscale; 
 .kc-header site-search button[data-open-modal] { display: flex; align-items: center; justify-content: center; width: 36px; height: 36px; padding: 0; border: 1px solid var(--kc-outline-variant); border-radius: 999px; background: var(--kc-surface-container); color: var(--kc-on-surface-variant); }
 .kc-header site-search button[data-open-modal] > svg { width: 18px; height: 18px; color: var(--kc-on-surface-variant); }
 .kc-header site-search button[data-open-modal]:hover { color: var(--kc-on-surface); border-color: var(--kc-gold); }
-/* Theme selection keeps Starlight's control, presented as a round icon button. */
-.kc-theme starlight-theme-select { display: block; }
-.kc-theme label { position: relative; display: grid; place-items: center; width: 36px; height: 36px; border-radius: 999px; border: 1px solid var(--kc-outline-variant); background: var(--kc-surface-container); color: var(--kc-on-surface-variant); }
-.kc-theme label:hover { color: var(--kc-on-surface); background: var(--kc-surface-high); }
-.kc-theme label:focus-within { outline: 2px solid var(--kc-gold); outline-offset: 2px; }
-.kc-theme .label-icon { position: static; display: grid; place-items: center; inset: auto; margin: 0; }
-.kc-theme .label-icon svg { width: 18px; height: 18px; }
-.kc-theme select { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; cursor: pointer; padding: 0; margin: 0; }
-.kc-theme .caret { display: none; }
+/* Light/dark switch: sun and moon in a track, the gold knob marks the active theme. */
+.kc-theme-switch { appearance: none; flex: none; display: inline-flex; padding: 0; margin: 0; border: 0; border-radius: 999px; background: none; color: inherit; cursor: pointer; }
+.kc-theme-track { position: relative; display: flex; align-items: center; justify-content: space-between; width: 60px; height: 32px; padding: 0 7px; border: 1px solid var(--kc-outline-variant); border-radius: 999px; background: var(--kc-surface-container); transition: border-color var(--kc-state), background-color var(--kc-state); }
+.kc-theme-knob { position: absolute; top: 3px; left: 3px; width: 24px; height: 24px; border-radius: 50%; background: var(--kc-primary-container); box-shadow: 0 1px 3px rgb(0 0 0 / 0.35); transition: transform var(--kc-state); }
+:root:not([data-theme='light']) .kc-theme-knob { transform: translateX(28px); }
+.kc-theme-track .kc-icon { position: relative; z-index: 1; color: var(--kc-on-surface-variant); transition: color var(--kc-state); }
+:root[data-theme='light'] .kc-theme-sun, :root:not([data-theme='light']) .kc-theme-moon { color: var(--kc-on-primary-container); }
+.kc-theme-switch:hover .kc-theme-track { border-color: var(--kc-gold); }
+.kc-theme-switch:focus-visible { outline: 2px solid var(--kc-gold); outline-offset: 2px; }
 .kc-mobile-navigation { position: static; }
 .kc-mobile-navigation > summary::-webkit-details-marker { display: none; }
 .kc-mobile-panel { position: fixed; top: var(--sl-nav-height); left: 0; right: 0; z-index: 40; display: flex; flex-direction: column; gap: 4px; max-height: calc(100vh - var(--sl-nav-height)); overflow-y: auto; padding: 8px 16px 16px; border-top: 1px solid var(--kc-outline-variant); border-bottom: 1px solid var(--kc-outline-variant); background: var(--kc-surface-lowest); }
@@ -197,7 +197,7 @@ body { -webkit-font-smoothing: antialiased; -moz-osx-font-smoothing: grayscale; 
 .kc-mobile-panel a[aria-current='page'] .kc-icon { color: var(--kc-primary); }
 .kc-mobile-panel .kc-mobile-group { padding: 10px 12px 2px; font: 600 11px/14px var(--kc-font-body); letter-spacing: 0.5px; text-transform: uppercase; color: var(--kc-primary); }
 @media (min-width: 50rem) {
-  .kc-header site-search button[data-open-modal] { justify-content: flex-start; gap: 8px; width: 15rem; height: 36px; padding: 8px 12px; border-radius: var(--kc-radius); }
+  .kc-header site-search button[data-open-modal] { justify-content: flex-start; gap: 8px; width: 14rem; height: 36px; padding: 8px 12px; border-radius: var(--kc-radius); }
   .kc-header site-search button[data-open-modal] > span { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font: 400 12px/18px var(--kc-font-body); color: var(--kc-on-surface-variant); }
   .kc-header site-search button[data-open-modal] kbd { margin-inline-start: auto; padding: 2px 4px; border-radius: var(--kc-radius-sm); background: var(--kc-surface-high); color: var(--kc-on-surface-variant); font: 500 11px/14px var(--kc-font-mono); border: 0; }
 }

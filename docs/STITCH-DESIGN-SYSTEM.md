@@ -15,7 +15,7 @@ mobile, in native Astro inside the Starlight shell:
 
 | Stitch section | Portal implementation | Data source |
 |---|---|---|
-| Top bar (brand, menus, search, actions) | Starlight `Header` override (`PortalHeader.astro`) on every route | Official logo; admitted routes; Pagefind search and theme selection stay Starlight's |
+| Top bar (brand, menus, search, actions) | Starlight `Header` override (`PortalHeader.astro`) on every route | Official logo; admitted routes; Pagefind search stays Starlight's; a sun and moon switch sets Starlight's stored theme |
 | Hero over the Brazilian panorama | Starlight `Hero` override (`PortalHero.astro`) | Panorama from `public/brand/`; actions open the framework guide and architecture route |
 | Four pillar cards | Cards with the pillar art as background | Engineering workspaces at `/centers/*` |
 | Component Catalog with filters | First four cards under "All", every match under a category | Admitted components; descriptions and keywords summarized from each package's `composer.json` |
@@ -30,7 +30,7 @@ mobile, in native Astro inside the Starlight shell:
 `portal-highlights.mjs` projects the API, guide, decision and installation data
 from the admitted knowledge pages at build time; a section with no data is not
 rendered. Mock notifications, the profile button and the "new release" badge are
-not implemented: the action buttons are help (framework guide), theme selection
+not implemented: the action buttons are help (framework guide), a light/dark switch
 and the GitHub organization.
 
 ## Tokens
