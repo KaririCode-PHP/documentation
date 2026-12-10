@@ -1,4 +1,25 @@
 // Presentation projection only: do not infer dependencies or certify metrics.
+import { absolute, fitTitle, jsonLdGraph, jsonLdText, socialTags } from './site-identity.mjs';
+
+const EXPLORER_PATH = '/architecture-explorer/';
+const attribute = value => String(value).replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;');
+
+/** Search and sharing head of the explorer, the same tags the Starlight pages carry. */
+export function explorerHead(graphCount) {
+  const title = fitTitle(['Architecture Explorer: dependency graphs', 'Architecture Explorer']);
+  const description = `Interactive dependency graphs of the KaririCode PHP components: ${graphCount} declaration, namespace and component graphs with node metrics and recorded cycles.`;
+  const tags = socialTags({ canonical: absolute(EXPLORER_PATH), title, description, lang: 'en', type: 'website' })
+    .map(([attr, key, content]) => '<meta ' + attr + '="' + key + '" content="' + attribute(content) + '">').join('');
+  const graph = jsonLdGraph({ path: EXPLORER_PATH, lang: 'en', heading: 'Architecture Explorer', description, crumbs: [{ name: 'Home', path: '/' }, { name: 'Architecture Explorer', path: EXPLORER_PATH }] });
+  return '<title>' + attribute(title) + '</title>'
+    + '<meta name="description" content="' + attribute(description) + '">'
+    + '<meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1">'
+    + '<link rel="canonical" href="' + absolute(EXPLORER_PATH) + '">'
+    + '<link rel="icon" href="/favicon.ico" sizes="16x16 32x32 48x48"><link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png"><link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png">'
+    + '<meta name="color-scheme" content="dark"><meta name="theme-color" content="#101719"><meta name="referrer" content="strict-origin-when-cross-origin">'
+    + tags
+    + '<script type="application/ld+json">' + jsonLdText(graph) + '</script>';
+}
 const list = value => Array.isArray(value) ? value : [];
 const string = value => typeof value === 'string' ? value : '';
 const number = value => typeof value === 'number' && Number.isFinite(value) ? value : null;
@@ -96,14 +117,15 @@ export function selectGraph(graph, query='', limit=60) {
 export function explorerHtml(data) {
   // JSON is inert, and less-than is escaped to prevent closing the script tag.
   const payload = JSON.stringify(data).replace(/</g,'\\u003c').replace(/\u2028/g,'\\u2028').replace(/\u2029/g,'\\u2029');
-  return '<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">'
-    + '<title>Architecture Explorer | KaririCode</title><style>'
-    + 'body{font:16px/1.5 system-ui;color:#e9eef0;background:#101719;margin:0}main{max-width:90rem;margin:auto;padding:1.5rem}a{color:#a3e2d3}label{display:block;margin:.6rem 0}select,input{font:inherit;color:inherit;background:#182427;border:1px solid #536568;padding:.5rem;max-width:100%;box-sizing:border-box}svg{width:100%;height:auto;background:#182427;border:1px solid #536568}table{width:100%;border-collapse:collapse}th,td{padding:.5rem;text-align:left;border-bottom:1px solid #536568;overflow-wrap:anywhere}.scroll{overflow:auto;max-width:100%}.scroll:focus-visible{outline:2px solid #a3e2d3;outline-offset:2px}main{min-width:0;overflow-wrap:anywhere}svg{box-sizing:border-box}button{overflow-wrap:anywhere;max-width:100%}button{font:inherit;color:inherit;background:transparent;border:1px solid #536568;padding:.3rem}a:focus,button:focus,input:focus,select:focus{outline:2px solid #a3e2d3}#status{color:#a3e2d3}svg text{font:12px system-ui;fill:#e9eef0}svg circle{fill:#25816d;stroke:#a3e2d3;stroke-width:1.5}svg circle.cycle{stroke:#f6bc68;stroke-width:3}svg line{stroke:#91adb1;stroke-width:1.5}</style>'
-    + '<main><a href="/">Documentation home</a><h1>Architecture Explorer</h1><p>Declared dependencies only. Cycles and metrics are diagnostic, not runtime guarantees.</p>'
+  return '<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">'
+    + explorerHead(list(data?.graphs).length) + '<style>'
+    + 'body{font:16px/1.5 system-ui;color:#e9eef0;background:#101719;margin:0}main{max-width:90rem;margin:auto;padding:1.5rem}a{color:#a3e2d3}label{display:block;margin:.6rem 0}select,input{font:inherit;color:inherit;background:#182427;border:1px solid #536568;padding:.5rem;max-width:100%;box-sizing:border-box}svg{width:100%;height:auto;background:#182427;border:1px solid #536568}table{width:100%;border-collapse:collapse}th,td{padding:.5rem;text-align:left;border-bottom:1px solid #536568;overflow-wrap:anywhere}.scroll{overflow:auto;max-width:100%}.scroll:focus-visible{outline:2px solid #a3e2d3;outline-offset:2px}main{min-width:0;overflow-wrap:anywhere}svg{box-sizing:border-box}button{overflow-wrap:anywhere;max-width:100%}button{font:inherit;color:inherit;background:transparent;border:1px solid #536568;padding:.3rem}a:focus,button:focus,input:focus,select:focus{outline:2px solid #a3e2d3}#status{color:#a3e2d3}svg text{font:12px system-ui;fill:#e9eef0}svg circle{fill:#25816d;stroke:#a3e2d3;stroke-width:1.5}svg circle.cycle{stroke:#f6bc68;stroke-width:3}svg line{stroke:#91adb1;stroke-width:1.5}.crumbs ol,.help{display:flex;flex-wrap:wrap;gap:.25rem 1rem;list-style:none;padding:0;margin:0}.crumbs a,.help a{display:inline-block;min-height:24px;line-height:24px}footer{max-width:90rem;margin:auto;padding:0 1.5rem 2rem;border-top:1px solid #536568}</style></head><body>'
+    + '<main><nav class="crumbs" aria-label="Breadcrumb"><ol><li><a href="/">Home</a></li><li><span aria-current="page">Architecture Explorer</span></li></ol></nav><h1>Architecture Explorer</h1><p class="kc-lede">The Architecture Explorer draws the declared dependencies of the KaririCode PHP components as interactive graphs of declarations, namespaces and components, with node metrics and recorded cycles. They are static relationships from the source: cycles and metrics are diagnostic, not runtime guarantees.</p>'
     + '<label>Graph <select id="graphs"></select></label><label>Filter by name <input id="query" type="search"></label><p id="status" role="status"></p>'
     + '<svg id="graph" viewBox="0 0 1000 720" role="img" aria-label="Filtered dependency graph"></svg><h2>Node metrics</h2><div class="scroll" role="region" aria-label="Node metrics table" tabindex="0"><table><thead><tr><th scope="col">Name</th><th scope="col">Incoming</th><th scope="col">Outgoing</th><th scope="col">I</th><th scope="col">A</th><th scope="col">D</th><th scope="col">Cycle</th></tr></thead><tbody id="nodes"></tbody></table></div>'
-    + '<h2>Dependency references</h2><p id="reference-status" role="status"></p><button id="more" type="button">Show more references</button><div class="scroll" role="region" aria-label="Dependency references table" tabindex="0"><table><thead><tr><th scope="col">From</th><th scope="col">To</th><th scope="col">Relation</th><th scope="col">Status</th><th scope="col">Source</th><th scope="col">Count</th></tr></thead><tbody id="edges"></tbody></table></div></main>'
-    + '<script type="application/json" id="data">'+payload+'</script><script>('+browser.toString()+')();</script></html>';
+    + '<h2>Dependency references</h2><p id="reference-status" role="status"></p><button id="more" type="button">Show more references</button><div class="scroll" role="region" aria-label="Dependency references table" tabindex="0"><table><thead><tr><th scope="col">From</th><th scope="col">To</th><th scope="col">Relation</th><th scope="col">Status</th><th scope="col">Source</th><th scope="col">Count</th></tr></thead><tbody id="edges"></tbody></table></div><p>The same dependencies are published as tables on the architecture page of each component.</p></main>'
+    + '<footer><nav class="help" aria-label="Help"><a href="https://github.com/KaririCode-PHP">Open source on GitHub</a><a href="/accessibility/">Accessibility</a><a href="https://github.com/KaririCode-PHP/documentation/issues">Report an issue</a></nav></footer>'
+    + '<script type="application/json" id="data">'+payload+'</script><script>('+browser.toString()+')();</script></body></html>';
 }
 
 function browser() {

@@ -1,0 +1,21 @@
+---
+/* Visible breadcrumb trail. It is the same trail the BreadcrumbList in the
+   JSON-LD declares (src/route-seo.ts), so the structured data only describes
+   what the reader sees. Rendered when the page has more than one level. */
+import { portalPage } from '../../portal-pages.mjs';
+
+const route = Astro.locals.starlightRoute;
+const path = Astro.url.pathname.endsWith('/') ? Astro.url.pathname : Astro.url.pathname + '/';
+const data = route.entry.data as { kc?: { crumbs: { name: string; path: string }[] } };
+const crumbs = data.kc?.crumbs ?? portalPage(path)?.crumbs ?? null;
+const pt = route.lang === 'pt-BR';
+---
+{crumbs && crumbs.length > 1 && (
+  <nav class="kc-crumbs" aria-label={pt ? 'Trilha de navegação' : 'Breadcrumb'}>
+    <ol>
+      {crumbs.map((crumb, index) => (
+        <li>{index < crumbs.length - 1 ? <a href={crumb.path}>{crumb.name}</a> : <span aria-current="page">{crumb.name}</span>}</li>
+      ))}
+    </ol>
+  </nav>
+)}

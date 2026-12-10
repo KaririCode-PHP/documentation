@@ -380,7 +380,7 @@ body { -webkit-font-smoothing: antialiased; -moz-osx-font-smoothing: grayscale; 
 
 /* ---------- Home: component index ---------- */
 .kc-filter-field { display: flex; align-items: center; gap: 8px; padding: 8px 12px; border: 1px solid var(--kc-outline-variant); border-radius: var(--kc-radius); background: var(--kc-surface-container); color: var(--kc-on-surface-variant); transition: border-color var(--kc-state); }
-.kc-filter-field:focus-within { border-color: var(--kc-gold); }
+.kc-filter-field:focus-within { border-color: var(--kc-gold); outline: 2px solid var(--kc-gold); outline-offset: 2px; }
 .kc-filter-field input { width: 100%; min-width: 0; border: 0; padding: 0; margin: 0; background: transparent; color: var(--kc-on-surface); font: 400 12px/18px var(--kc-font-body); }
 .kc-filter-field input::placeholder { color: var(--kc-on-surface-variant); }
 .kc-filter-field input:focus { outline: none; }
@@ -457,7 +457,7 @@ body { -webkit-font-smoothing: antialiased; -moz-osx-font-smoothing: grayscale; 
 .kc-workspace { gap: 24px; }
 .kc-callout { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 16px; padding: 16px; }
 .kc-callout > div { flex: 1 1 16rem; display: flex; flex-direction: column; gap: 4px; }
-.kc-callout h3, .kc-analysis h3 { font: 700 18px/24px var(--kc-font-display); color: var(--kc-on-surface); }
+.kc-callout :is(h2, h3), .kc-analysis :is(h2, h3) { font: 700 18px/24px var(--kc-font-display); color: var(--kc-on-surface); }
 .kc-callout p, .kc-analysis p, .kc-note { font: 400 12px/18px var(--kc-font-body); letter-spacing: 0.1px; color: var(--kc-on-surface-variant); }
 .kc-eyebrow { font: 500 11px/14px var(--kc-font-body); letter-spacing: 0.1em; text-transform: uppercase; color: var(--kc-primary); }
 .kc-metrics { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); overflow: hidden; border: 1px solid var(--kc-outline-variant); border-radius: var(--kc-radius-md); background: var(--kc-surface-container); }
@@ -485,7 +485,7 @@ body { -webkit-font-smoothing: antialiased; -moz-osx-font-smoothing: grayscale; 
 .kc-component-stats { display: flex; flex-wrap: wrap; gap: 8px 16px; padding: 8px 0; border-top: 1px solid var(--kc-outline-variant); border-bottom: 1px solid var(--kc-outline-variant); font: 400 12px/18px var(--kc-font-body); color: var(--kc-on-surface-variant); margin-top: auto; }
 .kc-component-stats strong { color: var(--kc-primary); font-weight: 600; }
 .kc-component-links { display: flex; flex-wrap: wrap; gap: 6px 14px; font: 500 12px/16px var(--kc-font-body); }
-.kc-component-links a { color: var(--kc-primary); }
+.kc-component-links a { display: inline-block; min-height: 24px; line-height: 24px; color: var(--kc-primary); }
 .kc-component-links a:hover { text-decoration: underline; text-underline-offset: 0.2em; }
 .kc-filter-label { display: flex; flex-direction: column; gap: 6px; font: 500 12px/16px var(--kc-font-body); color: var(--kc-on-surface-variant); }
 .kc-empty { padding: 16px; border: 1px dashed var(--kc-outline-variant); border-radius: var(--kc-radius); font: 400 12px/18px var(--kc-font-body); color: var(--kc-on-surface-variant); }
@@ -506,4 +506,27 @@ body { -webkit-font-smoothing: antialiased; -moz-osx-font-smoothing: grayscale; 
 }
 @media print {
   .kc-hero-art, .kc-pillar img, .kc-pillar-fade, .kc-header-actions, .kc-nav { display: none !important; }
+}
+
+/* ---------- Breadcrumbs, help links and statement lead ---------- */
+/* The trail is the same one the BreadcrumbList declares (src/route-seo.ts). Targets keep 24 px (WCAG 2.5.8). */
+.kc-crumbs ol { display: flex; flex-wrap: wrap; align-items: center; gap: 0 4px; margin: 0; padding: 0; list-style: none; font: 500 13px/24px var(--kc-font-body); color: var(--kc-on-surface-variant); }
+.kc-crumbs li { display: inline-flex; align-items: center; min-width: 0; overflow-wrap: anywhere; }
+.kc-crumbs li + li::before { content: '/'; margin-inline-end: 4px; color: var(--kc-outline); }
+.kc-crumbs a { display: inline-block; min-height: 24px; color: var(--kc-on-surface-variant); text-decoration: underline; text-underline-offset: 3px; }
+.kc-crumbs a:hover { color: var(--kc-primary); }
+.kc-crumbs [aria-current='page'] { color: var(--kc-on-surface); }
+.kc-hero-workspace .kc-crumbs { margin-bottom: 12px; }
+.kc-help-links { display: flex; flex-wrap: wrap; gap: 4px 24px; margin-top: 32px; padding-top: 16px; border-top: 1px solid var(--kc-outline-variant); font: 500 13px/24px var(--kc-font-body); }
+.kc-help-links a { display: inline-block; min-height: 24px; color: var(--kc-on-surface-variant); }
+.kc-help-links a:hover { color: var(--kc-primary); }
+.sl-markdown-content .kc-lede { font-size: var(--sl-text-lg); line-height: 1.6; color: var(--sl-color-white); }
+
+/* Buttons keep their own text color inside pages whose links inherit (.kc-page a): measured 1.6:1 on the gold button. */
+.kc-page a.kc-button-primary, .kc-hero a.kc-button-primary { color: var(--kc-on-primary-container); }
+
+/* Forced colors (Windows high contrast): box-shadow and colored borders are erased there, so every focus gets an outline. */
+@media (forced-colors: active) {
+  :where(a, button, input, select, textarea, summary, [tabindex]):focus-visible { outline: 2px solid Highlight; outline-offset: 2px; }
+  .kc-filter-field:focus-within { outline: 2px solid Highlight; }
 }

@@ -15,10 +15,12 @@ const t = (en: string, br: string) => (pt ? br : en);
       <span><img class="kc-flag-sm" src="/flags/brazil.svg" width="20" height="14" alt="" />{t('Built in Brazil', 'Feito no Brasil')}</span>
       <span><StitchIcon name="hub" size={16} class="kc-v2" />{t('Open and extensible', 'Aberto e extensível')}</span>
       <span><StitchIcon name="verified_user" size={16} class="kc-v3" />{t('Documentation-first', 'Documentação em primeiro lugar')}</span>
-      <span><StitchIcon name="account_tree" size={16} class="kc-v4" />{t('Fully traceable', 'Totalmente rastreável')}</span>
+      <span><StitchIcon name="account_tree" size={16} class="kc-v4" />{t('Linked to the source', 'Ligado ao código-fonte')}</span>
     </div>
     <nav class="kc-footer-links" aria-label={t('Footer', 'Rodapé')}>
       <a href="https://github.com/KaririCode-PHP">{t('Open source on GitHub', 'Código aberto no GitHub')} ↗</a>
+      <a href={pt ? '/pt-br/acessibilidade/' : '/accessibility/'}>{t('Accessibility', 'Acessibilidade')}</a>
+      <a href="https://github.com/KaririCode-PHP/documentation/issues">{t('Report an issue', 'Relatar um problema')} ↗</a>
       <a href={pt ? '/' : '/pt-br/'} hreflang={pt ? 'en' : 'pt-BR'}>{pt ? 'English' : 'Português'}</a>
     </nav>
   </div>

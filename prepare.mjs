@@ -6,6 +6,7 @@ import { buildExplorer, explorerHtml } from './architecture-explorer.mjs';
 import { createContentMap } from './content-experience.mjs';
 import { buildNavigation } from './navigation.mjs';
 import { projectPortal } from './portal-model.mjs';
+import { pageMetadata, withoutLeadingHeading } from './seo-pages.mjs';
 
 const routePattern = /^\/components\/[a-z0-9][a-z0-9_.-]*\/[a-z0-9][a-z0-9_.-]*\/[a-zA-Z0-9][a-zA-Z0-9_.-]*(?:\/(?:api|architecture|traceability|evidence|documents)(?:\/[a-f0-9]{64})?)?\/$/;
 const safe = path => typeof path === 'string' && routePattern.test(path) && !path.split('/').some(s => s === '.' || s === '..');
@@ -13,6 +14,12 @@ const list = value => Array.isArray(value) ? value : [];
 const text = value => String(value ?? '').replace(/[\r\n]+/g, ' ').replace(/[\\\x60*_[\]{}<>#!|~]/g, '\\$&');
 const digest = value => createHash('sha256').update(value, 'utf8').digest('hex');
 const frontmatter = title => '---\ntitle: ' + JSON.stringify(String(title)) + '\n---\n\n';
+// Page frontmatter: the visible heading, the meta description and the search
+// metadata read by the route middleware (src/route-seo.ts). JSON is valid YAML.
+const pageFrontmatter = meta => '---\ntitle: ' + JSON.stringify(meta.heading)
+  + '\ndescription: ' + JSON.stringify(meta.description)
+  + '\nkc: ' + JSON.stringify({ title: meta.title, kind: meta.kind, format: meta.format, package: meta.package, version: meta.version, lang: meta.lang, crumbs: meta.crumbs })
+  + '\n---\n\n';
 const link = page => '[' + text(page.route.title) + '](' + page.route.path + ')';
 function code(value, language = '') {
   const body = String(value ?? '');
@@ -25,7 +32,7 @@ function rows(headers, records) {
     + records.map(row => '| ' + row.map(text).join(' | ') + ' |').join('\n') + '\n';
 }
 
-function render(page, pages, contexts) {
+function render(page, pages, contexts, meta, allMeta = new Map()) {
   const { route, content } = page;
   const metadata = '**Component:** ' + text(route.package) + ' · **Version:** ' + text(route.version)
     + (route.locale ? ' · **Locale:** ' + text(route.locale) : '')
@@ -39,7 +46,7 @@ function render(page, pages, contexts) {
   switch (content.format) {
     case 'markdown':
       if (typeof content.text !== 'string' || digest(content.text) !== route.sha256) throw new Error('Markdown digest mismatch: ' + route.path);
-      body = content.text;
+      body = withoutLeadingHeading(content.text);
       break;
     case 'api-reference':
       body = 'Declared API classification: ' + text(route.kind) + '. Candidates are not a support guarantee.\n\n'
@@ -60,11 +67,16 @@ function render(page, pages, contexts) {
       break;
     case 'navigation':
       body = pages.filter(p => p.route.package === route.package && p.route.version === route.version && p.route.path !== route.path)
-        .map(p => '- ' + link(p)).join('\n');
+        .map(p => '- [' + text(allMeta.get(p.route.path)?.heading ?? p.route.title) + '](' + p.route.path + ')').join('\n');
       break;
     default: throw new Error('Unsupported content format');
   }
-  return frontmatter(route.title) + metadata + navigation + languages + body + '\n';
+  // The answer comes first (the generated lead), then the content; the
+  // provenance (component, revision, source, digest, versions, translations)
+  // closes the page.
+  const lead = meta?.lead ? text(meta.lead) + '\n\n' : '';
+  const head = meta ? pageFrontmatter(meta) : frontmatter(route.title);
+  return head + lead + body.replace(/\s+$/, '') + '\n\n## Provenance\n\n' + metadata + navigation + languages;
 }
 
 export function prepare(bundles, preview = false, includeResources = false) {
@@ -91,9 +103,10 @@ export function prepare(bundles, preview = false, includeResources = false) {
   if (!pages.length) throw new Error('No admitted pages');
   pages.sort((a,b) => a.route.path < b.route.path ? -1 : a.route.path > b.route.path ? 1 : 0);
   const resources = createContentMap(bundles,pages);
+  const metadataByPath = pageMetadata(pages);
   const files = new Map([['index.md',frontmatter('KaririCode Engineering Portal') + 'Brazilian roots. Global engineering.\n\n## Components\n\n'
     + pages.filter(p => p.route.kind === 'overview' && p.content.format === 'navigation').map(p => '- ' + link(p) + ' — ' + text(p.route.version)).join('\n') + '\n']]);
-  for (const page of pages) files.set(page.route.path.slice(1,-1) + '.md', render(page,pages,resources.contexts));
+  for (const page of pages) files.set(page.route.path.slice(1,-1) + '.md', render(page,pages,resources.contexts,metadataByPath.get(page.route.path),metadataByPath));
   return includeResources ? {files,resources,navigation:buildNavigation(pages),portal:projectPortal(pages,preview)} : files;
 }
 
