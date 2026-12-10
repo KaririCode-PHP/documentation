@@ -103,6 +103,10 @@ test('build step: inline script hashes, the CSP meta, headers and the search hin
   assert.ok(searchShortcutHint(html).includes('<kbd aria-hidden="true" class="sl-hidden md:sl-flex">'));
   const server = htaccess(policy);
   for (const part of ['RewriteCond %{HTTP_HOST} ^www\\.kariricode\\.org$ [NC]', 'X-Frame-Options "DENY"', 'no-transform', 'AddType text/markdown .md']) assert.ok(server.includes(part), part);
+  // Hashed names get a year, and that rule comes after the daily css/js tier and before the share cards.
+  const hashed = server.indexOf('<FilesMatch "\\.(?:[0-9a-f]{10}|[A-Za-z0-9_-]{8})\\.');
+  assert.ok(hashed > server.indexOf('pf_fragment') && hashed < server.indexOf('^(?:kariricode|arfa)-'), 'content-hash tier in order');
+  assert.ok(server.slice(hashed, server.indexOf('</FilesMatch>', hashed)).includes('immutable'));
   assert.deepEqual(readBuiltPage('<head><title>T</title><meta name="description" content="D"></head><main><h1>H</h1></main>'), { title: 'T', description: 'D', robots: '', h1: 'H' });
 });
 

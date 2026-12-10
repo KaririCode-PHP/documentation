@@ -241,6 +241,12 @@ ErrorDocument 404 /404.html
     Header unset Expires
     Header set Cache-Control "${CACHE.daily}"
   </FilesMatch>
+  # Names with a content hash (Astro's /_astro/ files, the ARFA site's /assets/ files): a year is true.
+  # A <FilesMatch> here, because it outranks the plain Header lines of a subdirectory .htaccess.
+  <FilesMatch "\\.(?:[0-9a-f]{10}|[A-Za-z0-9_-]{8})\\.(?:css|js|woff2|avif|webp|png|svg|jpe?g)$">
+    Header unset Expires
+    Header set Cache-Control "${CACHE.immutable}"
+  </FilesMatch>
   # Share cards carry a content hash: a year is true. no-transform keeps the CDN from re-encoding
   # the JPEG (it may answer WebP under the .jpg URL without Vary: Accept, which some previewers do not draw).
   <FilesMatch "^(?:kariricode|arfa)-(?:en|pt-BR)\\.[0-9a-f]{10}\\.jpg$">
