@@ -34,6 +34,7 @@ for(const name of (await readdir(root+'/brand')).filter(n=>n!=='manifest.json'))
 }
 assert.ok(home.includes('kc-nav')&&home.includes('kc-mobile-navigation'),'desktop and mobile portal navigation');
 assert.ok(home.includes('<site-search'),'Starlight search in the portal header');
+assert.ok(home.includes('data-kc-theme-switch')&&home.includes('role="switch"'),'light/dark switch in the portal header');
 assert.ok(home.includes('kc-secondary'),'real architecture action');
 const order=['class="kc-hero','class="kc-pillars"','id="catalog"','id="pipeline"','id="component-index"','class="kc-site-footer"'].map(m=>home.indexOf(m));
 assert.ok(order.every((at,i)=>at>=0&&(i===0||at>order[i-1])),'Stitch section order: hero, pillars, catalog, pipeline, index, footer');

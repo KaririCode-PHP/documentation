@@ -129,6 +129,14 @@ try{
     assert.equal(await page.locator('.kc-center').count(),4);
     assert.ok(await page.locator('.kc-nav').isVisible(),'desktop navigation visible at 1440px');
     assert.equal(await page.locator('.kc-mobile-navigation').isVisible(),false);
+    const themeSwitch=page.locator('[data-kc-theme-switch]');
+    assert.equal(await themeSwitch.count(),1);
+    const startTheme=await page.evaluate(()=>document.documentElement.dataset.theme);
+    await themeSwitch.click();
+    const [theme,stored]=await page.evaluate(()=>[document.documentElement.dataset.theme,localStorage.getItem('starlight-theme')]);
+    assert.ok(theme!==startTheme&&stored===theme,'theme switch toggles and persists the theme');
+    assert.equal(await themeSwitch.getAttribute('aria-checked'),String(theme==='dark'));
+    await themeSwitch.click();
     const framework=manifest.components.find(c=>c.package==='kariricode/framework');
     if(framework){
       const bundle=JSON.parse(await readFile(join(workspace,'knowledge',framework.pages),'utf8'));
