@@ -33,7 +33,7 @@ const panorama = isHome ? resolveBrandAssets(process.cwd() + '/public').panorama
       </div>
       <div class="kc-hero-titles">
         <h1 id="_top">{lead}{accent && <> <span>{accent}</span></>}</h1>
-        {hero?.tagline && <p class="kc-hero-tagline" set:html={hero.tagline} />}
+        {hero?.tagline && <p class="kc-hero-tagline">{isHome && <img class="kc-flag" src="/flags/brazil.svg" width="30" height="21" alt="" />}<span set:html={hero.tagline} /></p>}
       </div>
       {isHome && <p class="kc-hero-lede">{t('An architecture-first PHP engineering framework for building, understanding, and evolving complex systems with traceability, quality, and long-term engineering value.', 'Um framework PHP de engenharia orientado à arquitetura para construir, entender e evoluir sistemas complexos com rastreabilidade, qualidade e valor de engenharia de longo prazo.')}</p>}
       {actions.length > 0 && (

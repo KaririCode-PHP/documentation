@@ -154,12 +154,11 @@ body { -webkit-font-smoothing: antialiased; -moz-osx-font-smoothing: grayscale; 
 /* ---------- Header ---------- */
 .kc-header { display: flex; align-items: center; justify-content: space-between; gap: 16px; height: 100%; width: 100%; max-width: calc(var(--kc-max) - 3rem); margin-inline: auto; font-family: var(--kc-font-body); }
 :root[data-has-sidebar] .kc-header { max-width: none; }
-.kc-brand { display: flex; flex-direction: column; align-items: flex-start; justify-content: center; gap: 2px; flex: none; color: var(--kc-on-surface); text-decoration: none; border-radius: var(--kc-radius); }
-.kc-brand img { display: block; height: 30px; width: auto; }
+.kc-brand { display: flex; align-items: center; flex: none; color: var(--kc-on-surface); text-decoration: none; border-radius: var(--kc-radius); }
+.kc-brand img { display: block; height: 36px; width: auto; }
 :root[data-theme='light'] .kc-brand-dark, :root:not([data-theme='light']) .kc-brand-light { display: none; }
-.kc-brand-sub { font: 500 11px/13px var(--kc-font-body); letter-spacing: 0.5px; color: var(--kc-on-surface-variant); white-space: nowrap; }
 .kc-nav { display: none; align-items: center; gap: 2px; }
-.kc-nav-link, .kc-nav-menu > summary { display: inline-flex; align-items: center; gap: 4px; padding: 8px 9px; border-radius: var(--kc-radius); color: var(--kc-on-surface-variant); font: 500 12px/16px var(--kc-font-body); letter-spacing: 0.25px; text-decoration: none; cursor: pointer; list-style: none; transition: color var(--kc-state), background-color var(--kc-state); }
+.kc-nav-link, .kc-nav-menu > summary { display: inline-flex; align-items: center; gap: 4px; padding: 8px 8px; border-radius: var(--kc-radius); color: var(--kc-on-surface-variant); font: 500 12px/16px var(--kc-font-body); letter-spacing: 0.25px; text-decoration: none; cursor: pointer; list-style: none; transition: color var(--kc-state), background-color var(--kc-state); }
 .kc-nav-menu > summary::-webkit-details-marker { display: none; }
 .kc-nav-link:hover, .kc-nav-menu > summary:hover, .kc-nav-menu[open] > summary { color: var(--kc-on-surface); background: var(--kc-surface-container); }
 .kc-nav-link[aria-current='page'], .kc-nav-menu[data-current] > summary { background: var(--kc-surface-high); color: var(--kc-on-surface); }
@@ -197,7 +196,7 @@ body { -webkit-font-smoothing: antialiased; -moz-osx-font-smoothing: grayscale; 
 .kc-mobile-panel a[aria-current='page'] .kc-icon { color: var(--kc-primary); }
 .kc-mobile-panel .kc-mobile-group { padding: 10px 12px 2px; font: 600 11px/14px var(--kc-font-body); letter-spacing: 0.5px; text-transform: uppercase; color: var(--kc-primary); }
 @media (min-width: 50rem) {
-  .kc-header site-search button[data-open-modal] { justify-content: flex-start; gap: 8px; width: 14rem; height: 36px; padding: 8px 12px; border-radius: var(--kc-radius); }
+  .kc-header site-search button[data-open-modal] { justify-content: flex-start; gap: 8px; width: 13rem; height: 36px; padding: 8px 12px; border-radius: var(--kc-radius); }
   .kc-header site-search button[data-open-modal] > span { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font: 400 12px/18px var(--kc-font-body); color: var(--kc-on-surface-variant); }
   .kc-header site-search button[data-open-modal] kbd { margin-inline-start: auto; padding: 2px 4px; border-radius: var(--kc-radius-sm); background: var(--kc-surface-high); color: var(--kc-on-surface-variant); font: 500 11px/14px var(--kc-font-mono); border: 0; }
 }
@@ -206,7 +205,8 @@ body { -webkit-font-smoothing: antialiased; -moz-osx-font-smoothing: grayscale; 
   .kc-mobile-navigation { display: none; }
 }
 @media (max-width: 49.99rem) { .kc-wide-only { display: none !important; } }
-@media (max-width: 30rem) { .kc-brand-sub { display: none; } .kc-header-actions { gap: 6px; } }
+@media (min-width: 50rem) { .kc-brand img { height: 44px; } }
+@media (max-width: 30rem) { .kc-header-actions { gap: 6px; } }
 
 /* ---------- Hero ---------- */
 .kc-hero { position: relative; overflow: hidden; border-bottom: 1px solid var(--kc-outline-variant); background: var(--kc-surface-lowest); font-family: var(--kc-font-body); }
@@ -221,6 +221,9 @@ body { -webkit-font-smoothing: antialiased; -moz-osx-font-smoothing: grayscale; 
 .kc-hero h1 { margin: 0; font: 800 32px/38px var(--kc-font-display); letter-spacing: -0.5px; color: var(--kc-on-surface); text-wrap: balance; }
 .kc-hero h1 span { color: var(--kc-gold); }
 .kc-hero-tagline { margin: 0; font: 700 18px/24px var(--kc-font-display); color: var(--kc-on-surface); }
+/* National flag (Lei 5.700/1971): official 10:7 artwork, never recolored, cropped or rounded. */
+.kc-hero-tagline { display: flex; align-items: center; gap: 10px; }
+.kc-flag { display: block; flex: none; width: auto; height: 0.85em; }
 .kc-hero-lede { margin: 0; max-width: 65ch; padding-left: 12px; border-left: 2px solid var(--kc-gold); font: 400 14px/20px var(--kc-font-body); color: var(--kc-on-surface-variant); text-wrap: pretty; }
 .kc-hero-actions { display: flex; flex-direction: column; gap: 8px; padding-top: 4px; }
 .kc-button { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 44px; padding: 12px 16px; border-radius: var(--kc-radius); font: 600 14px/20px var(--kc-font-body); letter-spacing: 0.1px; text-decoration: none; transition: opacity var(--kc-state), background-color var(--kc-state); }
@@ -418,7 +421,7 @@ body { -webkit-font-smoothing: antialiased; -moz-osx-font-smoothing: grayscale; 
 .kc-footer-brand p { margin: 0; font: 400 12px/18px var(--kc-font-body); letter-spacing: 0.1px; color: var(--kc-on-surface-variant); }
 .kc-footer-values { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
 .kc-footer-values span { display: inline-flex; align-items: center; gap: 4px; font: 500 11px/14px var(--kc-font-body); letter-spacing: 0.5px; color: var(--kc-on-surface-variant); }
-.kc-footer-values .kc-v1 { color: var(--kc-secondary); }
+.kc-footer-values .kc-flag-sm { display: block; flex: none; width: 20px; height: 14px; margin-right: 2px; }
 .kc-footer-values .kc-v2, .kc-footer-values .kc-v4 { color: var(--kc-primary); }
 .kc-footer-values .kc-v3 { color: var(--kc-on-surface); }
 .kc-footer-links { display: flex; flex-wrap: wrap; gap: 8px 16px; font: 500 12px/16px var(--kc-font-body); }

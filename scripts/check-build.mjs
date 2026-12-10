@@ -35,6 +35,9 @@ for(const name of (await readdir(root+'/brand')).filter(n=>n!=='manifest.json'))
 assert.ok(home.includes('kc-nav')&&home.includes('kc-mobile-navigation'),'desktop and mobile portal navigation');
 assert.ok(home.includes('<site-search'),'Starlight search in the portal header');
 assert.ok(home.includes('data-kc-theme-switch')&&home.includes('role="switch"'),'light/dark switch in the portal header');
+assert.ok(home.includes('src="/flags/brazil.svg"'),'Brazilian flag in the hero and footer');
+const flag=await readFile(root+'/flags/brazil.svg','utf8');
+assert.ok(flag.startsWith('<svg')&&/viewBox="-2100 -1470 4200 2940"/.test(flag)&&!/<(?:script|foreignObject)\b|\bon\w+=|href="(?!#)/i.test(flag),'inert national flag in the official 10:7 proportion');
 assert.ok(home.includes('kc-secondary'),'real architecture action');
 const order=['class="kc-hero','class="kc-pillars"','id="catalog"','id="pipeline"','id="component-index"','class="kc-site-footer"'].map(m=>home.indexOf(m));
 assert.ok(order.every((at,i)=>at>=0&&(i===0||at>order[i-1])),'Stitch section order: hero, pillars, catalog, pipeline, index, footer');
