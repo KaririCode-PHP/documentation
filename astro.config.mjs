@@ -18,7 +18,8 @@ export default defineConfig({
       logo: { light: './src/assets/kariricode-logo-light.avif', dark: './src/assets/kariricode-logo-dark.avif', replacesTitle: true },
       favicon: '/favicon.ico',
       description: 'Trust, where skill meets purpose. Source-driven engineering documentation.',
-      customCss: ['./src/styles/portal.css', './src/styles/sertao.css'],
+      customCss: ['@fontsource-variable/mulish', '@fontsource-variable/instrument-sans', '@fontsource-variable/spline-sans-mono', './src/styles/portal.css', './src/styles/stitch.css'],
+      components: { Header: './src/components/PortalHeader.astro', Hero: './src/components/PortalHero.astro' },
       head: [
         { tag: 'link', attrs: { rel: 'icon', type: 'image/png', sizes: '32x32', href: '/favicon-32x32.png' } },
         { tag: 'link', attrs: { rel: 'apple-touch-icon', sizes: '180x180', href: '/apple-touch-icon.png' } },

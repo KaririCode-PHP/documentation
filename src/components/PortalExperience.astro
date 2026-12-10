@@ -1,131 +1,95 @@
 ---
+/* Engineering workspaces (center pages). The page title and description come
+   from the hero; this component renders the workspace analyses and catalog. */
 import model from '../../generated-portal-model.json';
-import { resolveBrandAssets } from '../../brand-assets.mjs';
-import WorkspaceIcon from './WorkspaceIcon.astro';
-import { frameworkEntryPoints } from '../../portal-model.mjs';
-const { center = 'home', locale = 'en' } = Astro.props;
+import StitchIcon from './StitchIcon.astro';
+import SiteFooter from './SiteFooter.astro';
+
+const { center = 'ecosystem', locale = 'en' } = Astro.props;
 const pt = locale === 'pt-BR';
-const t = (en: string, br: string) => pt ? br : en;
+const t = (en: string, br: string) => (pt ? br : en);
 const totals = model.totals;
-const sections = [
-  {id:'ecosystem',number:'01',title:t('Ecosystem Explorer','Explorador do ecossistema'),desc:t('Discover components, versions and public API surfaces.','Explore componentes, versões e superfícies de API.'),icon:'◇'},
-  {id:'architecture',number:'02',title:t('Architecture Center','Centro de arquitetura'),desc:t('Navigate declared dependencies, namespace metrics and cycles.','Navegue por dependências declaradas, métricas e ciclos.'),icon:'⌘'},
-  {id:'engineering',number:'03',title:t('Engineering Center','Centro de engenharia'),desc:t('Connect source documentation, contracts, decisions and evidence.','Conecte documentação, contratos, decisões e evidências.'),icon:'⌑'},
-  {id:'observatory',number:'04',title:t('Engineering Observatory','Observatório de engenharia'),desc:t('Inspect the measured knowledge inventory and its limitations.','Inspecione o inventário de conhecimento e seus limites.'),icon:'▥'},
-];
-const brand = resolveBrandAssets(process.cwd()+'/public');
-const workspaceArt = brand.workspaces;
-const panorama = brand.panorama;
-const framework = model.components.find(c=>c.package==='kariricode/framework');
-const entry = frameworkEntryPoints(model.components,locale);
-const descriptors: Record<string,string> = {
-  'kariricode/contract': t('Shared contracts and interoperability boundaries.','Contratos compartilhados e limites de interoperabilidade.'),
-  'kariricode/devkit': t('Developer tooling and engineering verification.','Ferramentas de desenvolvimento e verificação de engenharia.'),
-  'kariricode/framework': t('Framework integration and application foundation.','Integração do framework e fundação de aplicações.'),
-  'kariricode/parser': t('PHP analysis and parsing infrastructure.','Infraestrutura de análise e parsing PHP.'),
-  'kariricode/processor-pipeline': t('Composable processing pipelines.','Pipelines de processamento componíveis.'),
+const descriptors: Record<string, string> = {
+  'kariricode/contract': t('Interfaces shared by the components, so they depend on contracts instead of on each other.', 'Interfaces compartilhadas pelos componentes, que passam a depender de contratos e não uns dos outros.'),
+  'kariricode/devkit': t('Zero-config quality toolchain and container runtime behind the kcode CLI.', 'Toolchain de qualidade sem configuração e runtime de contêiner por trás do CLI kcode.'),
+  'kariricode/framework': t('Application kernel: two-phase provider boot and a PSR-15 HTTP pipeline.', 'Kernel de aplicação: boot de providers em duas fases e pipeline HTTP PSR-15.'),
+  'kariricode/parser': t('Error-tolerant PHP parser with a Pratt expression engine and LSP diagnostics.', 'Parser PHP tolerante a erros, com motor de expressões Pratt e diagnósticos LSP.'),
+  'kariricode/processor-pipeline': t('Immutable, observable processor pipelines with a fail-closed builder.', 'Pipelines de processadores imutáveis e observáveis, com builder fail-closed.'),
 };
-const stats = [[model.components.length,t('Component versions','Versões de componentes')],[totals.routes,t('Documented routes','Rotas documentais')],[totals.api,t('API declarations','Declarações de API')],[totals.edges,t('Declared references','Referências declaradas')]];
-const details = sections.find(s=>s.id===center);
-const maxRefs = Math.max(1,...model.components.map(c=>c.stats.edges));
-const maxApi = Math.max(1,...model.components.map(c=>c.stats.api));
-const versionLabel = (v:string) => /^[a-f0-9]{40}$/.test(v) ? 'Snapshot '+v.slice(0,12) : v;
+const stats = [[model.components.length, t('Component versions', 'Versões de componentes')], [totals.routes, t('Documented routes', 'Rotas documentais')], [totals.api, t('API declarations', 'Declarações de API')], [totals.edges, t('Declared references', 'Referências declaradas')]];
+const maxRefs = Math.max(1, ...model.components.map((c: any) => c.stats.edges));
+const maxApi = Math.max(1, ...model.components.map((c: any) => c.stats.api));
+const versionLabel = (v: string) => (/^[a-f0-9]{40}$/.test(v) ? 'Snapshot ' + v.slice(0, 12) : v);
 ---
-<div class:list={["kc-experience",center==="home"&&"kc-home"]} lang={locale}>
-  <nav class="kc-product-nav" aria-label={t('Engineering portal navigation','Navegação do portal de engenharia')}>
-    <a href={pt?'/pt-br/':'/'} aria-current={center==='home'?'page':undefined}>{t('Overview','Visão geral')}</a>
-    {sections.map(s=><a href={'/centers/'+s.id+'/'} aria-current={center===s.id?'page':undefined}>{s.title}</a>)}
-    <a href={pt?'/':'/pt-br/'} hreflang={pt?'en':'pt-BR'}>{pt?'English':'Português'}</a>
-  </nav>
-  <details class="kc-mobile-navigation">
-    <summary><span>{t('Portal navigation','Navegação do portal')}</span><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16" stroke-linecap="round"/></svg></summary>
-    <nav aria-label={t('Mobile portal navigation','Navegação mobile do portal')}>
-      <a href={pt?'/pt-br/':'/'} aria-current={center==='home'?'page':undefined}>{t('Home','Início')}</a>
-      <a href={entry.guide}>{t('Framework documentation','Documentação do framework')}</a>
-      {entry.api&&<a href={entry.api}>{t('API reference','Referência de API')}</a>}
-      <a href="/architecture-explorer/">{t('Dependency explorer','Explorador de dependências')}</a>
-      {sections.map(s=><a href={'/centers/'+s.id+'/'} aria-current={center===s.id?'page':undefined}>{s.title}</a>)}
-      <a href="#components">{t('Component catalog','Catálogo de componentes')}</a>
-      <a href={pt?'/':'/pt-br/'} hreflang={pt?'en':'pt-BR'}>{pt?'English':'Português'}</a>
-    </nav>
-  </details>
-  <div class="kc-status"><span class="kc-dot" aria-hidden="true"></span>{model.mode==='preview'?t('Verified knowledge preview · pinned source revisions','Prévia de conhecimento verificado · revisões fixadas'):t('Release knowledge · reviewed source revisions','Conhecimento de release · revisões revisadas')}</div>
-  {center==='home' ? <>
-    <section class="kc-intro">
-      <div>
-        <p class="kc-eyebrow">{t('ARCHITECTURE-FIRST · OPEN SOURCE · PHP','ARQUITETURA · OPEN SOURCE · PHP')}</p>
-        <h2>{t('Build with KaririCode.','Desenvolva com KaririCode.')}</h2>
-        <p>{t('Explore the PHP framework, its components, API contracts and architectural decisions, directly from their canonical sources.','Explore o framework PHP, seus componentes, contratos de API e decisões arquiteturais diretamente de suas fontes canônicas.')}</p>
-        <div class="kc-actions"><a class="kc-primary" href={entry.guide}>{framework?t('Framework documentation','Documentação do framework'):t('Explore documentation','Explorar documentação')} →</a><a class="kc-secondary" href={entry.architecture}>{t('Architecture & design docs','Arquitetura e documentação de design')} →</a></div>
-        <nav class="kc-quick-links" aria-label={t('Technical resources','Recursos técnicos')}><a href="https://github.com/KaririCode-PHP/framework">{t('Framework source','Código-fonte do framework')} ↗</a><a href="#components">{t('Components','Componentes')}</a><a href="/architecture-explorer/">{t('Dependency explorer','Explorador de dependências')}</a><a href="/centers/engineering/">{t('Engineering evidence','Evidências de engenharia')}</a></nav>
-      </div>
-      <figure class:list={["kc-brazil-panorama",brand.mode==="original"&&"kc-brand-panorama"]} aria-hidden="true"><img src={panorama.src} width={panorama.width} height={panorama.height} alt="" decoding="async" fetchpriority="high" /></figure>
-    </section>
-    <section class="kc-task-section" aria-labelledby="kc-task-title">
-      <h2 id="kc-task-title">{t('Find what you need','Encontre o que precisa')}</h2>
-      <div class="kc-task-grid">
-        <a class="kc-task" data-task="guide" href={entry.guide}><strong>{t('Get started','Começar')}</strong><span>{t('Read the canonical guide','Leia o guia canônico')}</span></a>
-        {entry.api&&<a class="kc-task" data-task="api" href={entry.api}><strong>{t('API reference','Referência de API')}</strong><span>{t('Inspect declarations and contracts','Consulte declarações e contratos')}</span></a>}
-        <a class="kc-task" data-task="architecture" href={entry.architecture}><strong>{t('Understand architecture','Entender a arquitetura')}</strong><span>{t('Explore structure and dependencies','Explore estrutura e dependências')}</span></a>
-        <a class="kc-task" data-task="traceability" href={entry.traceability}><strong>{t('Trace engineering evidence','Rastrear evidências')}</strong><span>{t('Follow documented relationships','Siga relações documentadas')}</span></a>
+<div class="kc-page kc-workspace kc-experience not-content" lang={locale} data-center={center}>
+  <div class="kc-container">
+    <p class="kc-status-line"><span class="kc-dot" aria-hidden="true"></span>{model.mode === 'preview' ? t('Verified knowledge preview · pinned source revisions', 'Prévia de conhecimento verificado · revisões fixadas') : t('Release knowledge · reviewed source revisions', 'Conhecimento de release · revisões revisadas')}</p>
+  </div>
+
+  {center === 'architecture' && (
+    <section class="kc-container">
+      <div class="kc-panel">
+        <div class="kc-card kc-callout"><div><h3>Interactive dependency explorer</h3><p>Inspect declaration, namespace and, when available, federated component graphs. These are static relationships, not runtime traces.</p></div><a class="kc-button kc-button-primary" href="/architecture-explorer/"><StitchIcon name="account_tree" size={16} /><span>Open graph explorer</span><StitchIcon name="open_in_new" size={16} /></a></div>
+        <section class="kc-analysis" aria-label="Declared dependency distribution">
+          <div class="kc-analysis-head"><div><p class="kc-eyebrow">Static analysis / source inventory</p><h3>Dependency references by component</h3></div><span class="kc-chip kc-mono">{totals.edges} total references</span></div>
+          <div class="kc-bars">{model.components.map((c: any) => <div class="kc-bar-row"><a href={c.architecture ?? c.overview}>{c.package.split('/')[1]}</a><div class="kc-bar-track" aria-hidden="true"><span style={'--kc-bar:' + (100 * c.stats.edges) / maxRefs + '%'}></span></div><strong>{c.stats.edges}</strong></div>)}</div>
+          <p class="kc-note">Counts include declared external and unresolved references. They are not runtime calls or a coupling score.</p>
+        </section>
       </div>
     </section>
-    <section class="kc-section">
-        <h2>{t('Engineering workspaces','Centros de engenharia')}</h2>
-      <div class="kc-centers">{sections.map(s=><a class="kc-center" href={'/centers/'+s.id+'/'}><div class="kc-card-top"><span class="kc-symbol"><WorkspaceIcon name={s.id}/></span><span>{s.number} / 04</span></div><h3>{s.title}</h3><div class="kc-center-content"><p>{s.desc}</p><img class:list={["kc-workspace-art",workspaceArt[s.id].raster&&"kc-workspace-art-raster",brand.mode==="original"&&"kc-brand-pillar"]} src={workspaceArt[s.id].src} alt="" width={workspaceArt[s.id].width} height={workspaceArt[s.id].height} decoding="async" /></div><span class="kc-card-link">{t('Open workspace','Abrir espaço')} →</span></a>)}</div>
+  )}
+
+  {center === 'engineering' && (
+    <section class="kc-container">
+      <div class="kc-panel">
+        <div class="kc-card kc-callout"><div><h3>Evidence-driven engineering</h3><p>Traceability links and evidence source identities are recorded facts, not proof of test execution or contract compliance.</p></div><a class="kc-arrow-link" href="https://github.com/KaririCode-PHP/devkit">DevKit source<StitchIcon name="open_in_new" size={14} /></a></div>
+        <section class="kc-analysis"><p class="kc-eyebrow">Knowledge to evidence</p><h3>Engineering workflow</h3><div class="kc-workflow"><div><strong>01 · Specifications</strong><p class="kc-note">Read the source documentation and decisions that describe intended behavior.</p></div><div><strong>02 · Contracts</strong><p class="kc-note">Inspect declarations and documented API boundaries.</p></div><div><strong>03 · Traceability</strong><p class="kc-note">Follow explicitly declared relationships to evidence sources.</p></div></div></section>
+      </div>
     </section>
-  </> : <section class="kc-section">
-    <div class="kc-workspace-heading"><div><p class="kc-eyebrow">WORKSPACE {details?.number} / 04</p>
-    <h2>{details?.title}</h2>
-    <p>{details?.desc}</p></div>
-    </div>
-    {center==='architecture' && <div class="kc-callout"><div><h3>Interactive dependency explorer</h3><p>Inspect declaration, namespace and, when available, federated component graphs. These are static relationships, not runtime traces.</p></div><a class="kc-primary" href="/architecture-explorer/">Open graph explorer ↗</a></div>}
-    {center==='architecture' && <section class="kc-analysis" aria-label="Declared dependency distribution"><div class="kc-section-heading"><div><p class="kc-eyebrow">STATIC ANALYSIS / SOURCE INVENTORY</p><h3>Dependency references by component</h3></div><span class="kc-version">{totals.edges} total references</span></div><div class="kc-bars">{model.components.map(c=><div class="kc-bar-row"><a href={c.architecture??c.overview}>{c.package.split('/')[1]}</a><div class="kc-bar-track" aria-hidden="true"><span style={'--kc-bar:'+((100*c.stats.edges)/maxRefs)+'%'}></span></div><strong>{c.stats.edges}</strong></div>)}</div><p class="kc-note">Counts include declared external and unresolved references. They are not runtime calls or a coupling score.</p></section>}
-    {center==='engineering' && <div class="kc-callout"><div><h3>Evidence-driven engineering</h3><p>Traceability links and evidence source identities are recorded facts, not proof of test execution or contract compliance.</p></div><a href="https://github.com/KaririCode-PHP/devkit">DevKit source ↗</a></div>}
-    {center==='engineering' && <section class="kc-analysis"><p class="kc-eyebrow">KNOWLEDGE TO EVIDENCE</p><h3>Engineering workflow</h3><div class="kc-workflow"><div><strong>01 · Specifications</strong><p>Read the source documentation and decisions that describe intended behavior.</p></div><div><strong>02 · Contracts</strong><p>Inspect declarations and documented API boundaries.</p></div><div><strong>03 · Traceability</strong><p>Follow explicitly declared relationships to evidence sources.</p></div></div></section>}
-    {center==='observatory' && <><div class="kc-metrics">{stats.map(([v,l])=><div><strong>{v}</strong><span>{l}</span></div>)}</div><div class="kc-metrics">{[[totals.documents,'Source documents'],[totals.traceLinks,'Declared trace links'],[totals.evidence,'Evidence source identities'],[totals.cycles,'Recorded dependency cycles']].map(([v,l])=><div><strong>{v}</strong><span>{l}</span></div>)}</div><p class="kc-note">Counts reflect admitted artifacts at build time. They do not represent test pass rates, runtime health, or compliance certification.</p></>}
-    {center==='observatory' && <section class="kc-analysis" aria-label="API declaration distribution"><div class="kc-section-heading"><div><p class="kc-eyebrow">INVENTORY / PUBLIC SURFACE</p><h3>API declarations by component</h3></div><span class="kc-version">{totals.api} total declarations</span></div><div class="kc-bars">{model.components.map(c=><div class="kc-bar-row"><a href={c.api??c.overview}>{c.package.split('/')[1]}</a><div class="kc-bar-track" aria-hidden="true"><span style={'--kc-bar:'+((100*c.stats.api)/maxApi)+'%'}></span></div><strong>{c.stats.api}</strong></div>)}</div><p class="kc-note">Includes explicit API and candidate declarations. A count does not imply a stability or support guarantee.</p></section>}
-  </section>}
-  <div class:list={["kc-catalog-layout",center==="home"&&"kc-catalog-home"]}>
-  <section class="kc-section" id="components">
-    <p class="kc-eyebrow">{t('CANONICAL COMPONENTS','COMPONENTES CANÔNICOS')}</p>
-    <div class="kc-section-heading"><h2>{t('Component catalog','Catálogo de componentes')}</h2>{center==='home'&&<a class="kc-all-components" href="/centers/ecosystem/">{t('View all components','Ver todos os componentes')} →</a>}</div>
-    <label class="kc-filter">{t('Filter components','Filtrar componentes')}<input type="search" data-kc-filter placeholder={t('Search packages…','Buscar pacotes…')} /></label>
-    <p class="kc-note" data-kc-count aria-live="polite">{model.components.length} {t('component versions','versões de componentes')}</p>
-    <p class="kc-empty" data-kc-empty hidden>{t('No components match your search.','Nenhum componente corresponde à busca.')}</p>
-    <div class="kc-component-grid">
-      {model.components.map((c:any)=><article class="kc-component" data-kc-component={c.package+' '+c.version}>
-        <div class="kc-card-top"><span class="kc-eyebrow">{t('PACKAGE','PACOTE')}</span><span class="kc-version">{versionLabel(c.version)}</span></div>
-        <h3><a href={c.overview}>{c.package}</a></h3>
-        <p>{descriptors[c.package]??t('Source-verified component documentation.','Documentação de componente verificada na fonte.')}</p>
-        <div class="kc-component-stats">
-          {center==='architecture' ? <><span><strong>{c.stats.edges}</strong> references</span><span><strong>{c.stats.cycles}</strong> cycles</span></> : center==='engineering'||center==='observatory' ? <><span><strong>{c.stats.traceLinks}</strong> trace links</span><span><strong>{c.stats.evidence}</strong> evidence sources</span></> : <><span><strong>{c.stats.documents}</strong> {t('docs','documentos')}</span><span><strong>{c.stats.api}</strong> {t('API declarations','declarações de API')}</span></>}
-        </div>
-        <div class="kc-component-links">{c.guide&&<a href={pt&&c.ptGuide?c.ptGuide:c.guide}>{t('Guide','Guia')}</a>}{c.api&&<a href={c.api}>API</a>}{c.architecture&&<a href={c.architecture}>{t('Architecture','Arquitetura')}</a>}{c.traceability&&<a href={c.traceability}>{t('Traceability','Rastreabilidade')}</a>}{c.evidence&&<a href={c.evidence}>{t('Evidence','Evidências')}</a>}</div>
-      </article>)}
+  )}
+
+  {center === 'observatory' && (
+    <section class="kc-container">
+      <div class="kc-panel">
+        <div class="kc-metrics">{stats.map(([v, l]) => <div><strong>{v}</strong><span>{l}</span></div>)}</div>
+        <div class="kc-metrics">{[[totals.documents, 'Source documents'], [totals.traceLinks, 'Declared trace links'], [totals.evidence, 'Evidence source identities'], [totals.cycles, 'Recorded dependency cycles']].map(([v, l]) => <div><strong>{v}</strong><span>{l}</span></div>)}</div>
+        <p class="kc-note">Counts reflect admitted artifacts at build time. They do not represent test pass rates, runtime health, or compliance certification.</p>
+        <section class="kc-analysis" aria-label="API declaration distribution">
+          <div class="kc-analysis-head"><div><p class="kc-eyebrow">Inventory / public surface</p><h3>API declarations by component</h3></div><span class="kc-chip kc-mono">{totals.api} total declarations</span></div>
+          <div class="kc-bars">{model.components.map((c: any) => <div class="kc-bar-row"><a href={c.api ?? c.overview}>{c.package.split('/')[1]}</a><div class="kc-bar-track" aria-hidden="true"><span style={'--kc-bar:' + (100 * c.stats.api) / maxApi + '%'}></span></div><strong>{c.stats.api}</strong></div>)}</div>
+          <p class="kc-note">Includes explicit API and candidate declarations. A count does not imply a stability or support guarantee.</p>
+        </section>
+      </div>
+    </section>
+  )}
+
+  <section class="kc-container" id="components">
+    <div class="kc-panel">
+      <div class="kc-panel-head">
+        <div class="kc-panel-title kc-neutral-title"><StitchIcon name="deployed_code" size={22} /><div><h2>{t('Component catalog', 'Catálogo de componentes')}</h2><p>{t('Admitted components, pinned to reviewed source revisions.', 'Componentes admitidos, fixados em revisões de fonte revisadas.')}</p></div></div>
+      </div>
+      <label class="kc-filter-label">{t('Filter components', 'Filtrar componentes')}<span class="kc-filter-field"><StitchIcon name="filter_list" size={16} /><input type="search" data-kc-filter placeholder={t('Search packages…', 'Buscar pacotes…')} /></span></label>
+      <p class="kc-note" data-kc-count aria-live="polite">{model.components.length} {t('component versions', 'versões de componentes')}</p>
+      <p class="kc-empty" data-kc-empty hidden>{t('No components match your search.', 'Nenhum componente corresponde à busca.')}</p>
+      <div class="kc-component-grid">
+        {model.components.map((c: any) => (
+          <article class="kc-card kc-hoverable kc-component" data-kc-component={c.package + ' ' + c.version}>
+            <header class="kc-decision-head"><span class="kc-eyebrow">{t('Package', 'Pacote')}</span><span class="kc-chip kc-mono" title={c.version}>{versionLabel(c.version)}</span></header>
+            <h3><a href={c.overview}>{c.package}</a></h3>
+            <p class="kc-body-sm">{descriptors[c.package] ?? t('Source-verified component documentation.', 'Documentação de componente verificada na fonte.')}</p>
+            <div class="kc-component-stats">
+              {center === 'architecture' ? <><span><strong>{c.stats.edges}</strong> references</span><span><strong>{c.stats.cycles}</strong> cycles</span></> : center === 'engineering' || center === 'observatory' ? <><span><strong>{c.stats.traceLinks}</strong> trace links</span><span><strong>{c.stats.evidence}</strong> evidence sources</span></> : <><span><strong>{c.stats.documents}</strong> {t('docs', 'documentos')}</span><span><strong>{c.stats.api}</strong> {t('API declarations', 'declarações de API')}</span></>}
+            </div>
+            <div class="kc-component-links">{c.guide && <a href={pt && c.ptGuide ? c.ptGuide : c.guide}>{t('Guide', 'Guia')}</a>}{c.api && <a href={c.api}>API</a>}{c.architecture && <a href={c.architecture}>{t('Architecture', 'Arquitetura')}</a>}{c.traceability && <a href={c.traceability}>{t('Traceability', 'Rastreabilidade')}</a>}{c.evidence && <a href={c.evidence}>{t('Evidence', 'Evidências')}</a>}</div>
+          </article>
+        ))}
+      </div>
     </div>
   </section>
-  {center==='home' && <aside class="kc-knowledge-panel" aria-label={t('Knowledge pipeline','Pipeline de conhecimento')}><p class="kc-eyebrow">{t('FROM SOURCE TO KNOWLEDGE','DA FONTE AO CONHECIMENTO')}</p><h2>{t('Knowledge pipeline','Pipeline de conhecimento')}</h2><p>{t('Pinned revisions. Verified artifacts. Traceable documentation.','Revisões fixadas. Artefatos verificados. Documentação rastreável.')}</p><div class="kc-diagram" aria-label={t('Source-driven knowledge pipeline','Pipeline de conhecimento orientado a fontes')}>
-        
-        <div class="kc-pipeline-node"><span>01</span><strong>{t('Canonical sources','Fontes canônicas')}</strong><small>PHP · SPEC · ADR</small></div>
-        <div class="kc-connector" aria-hidden="true"></div>
-        <div class="kc-pipeline-node"><span>02</span><strong>KaririCode DevKit</strong><small>{t('Extract · verify · federate','Extrair · verificar · federar')}</small></div>
-        <div class="kc-connector" aria-hidden="true"></div>
-        <div class="kc-pipeline-node kc-pipeline-final"><span>03</span><strong>Engineering Portal</strong><small>{t('Explore · understand · trace','Explorar · entender · rastrear')}</small></div>
-      </div><a class="kc-pipeline-link" href="/centers/engineering/">{t('Explore engineering evidence','Explorar evidências de engenharia')} →</a></aside>}
-  </div>
-  {center==='home'&&<section class="kc-inventory-summary" aria-labelledby="kc-inventory-title"><div class="kc-section-heading"><h2 id="kc-inventory-title">{t('Knowledge inventory','Inventário de conhecimento')}</h2><a href="/centers/observatory/">{t('Open observatory','Abrir observatório')} →</a></div><p>{t('Observed counts from admitted source snapshots, not quality scores.','Contagens observadas nos snapshots admitidos, não índices de qualidade.')}</p><section class="kc-metrics" aria-label={t('Knowledge inventory','Inventário de conhecimento')}>{stats.map(([value,label])=><div><strong>{value}</strong><span>{label}</span></div>)}</section></section>}
-  <footer class="kc-portal-footer"><div><strong>KaririCode</strong><p>Trust, where skill meets purpose.</p><p class="kc-bio-credit">{t('Brazilian roots. Open-source engineering.','Raízes brasileiras. Engenharia de código aberto.')}</p></div><div class="kc-footer-end"><a href="https://github.com/KaririCode-PHP">{t('Open source on GitHub','Código aberto no GitHub')} ↗</a>{center==='home'&&<div class="kc-footer-art" aria-hidden="true"><img src="/biomimicry/arara-caninde.svg" alt="" width="160" height="100" decoding="async" /><img src="/biomimicry/onca-pintada.svg" alt="" width="160" height="100" decoding="async" /></div>}</div></footer>
 </div>
+<SiteFooter locale={locale} />
+
 <script>
-  const mobileNav = document.querySelector<HTMLDetailsElement>('.kc-mobile-navigation');
-  mobileNav?.addEventListener('keydown', event => {
-    if (event.key === 'Escape' && mobileNav.open) {
-      mobileNav.open = false;
-      mobileNav.querySelector('summary')?.focus();
-    }
-  });
-  mobileNav?.querySelectorAll('a').forEach(link => link.addEventListener('click', () => { mobileNav.open = false; }));
   const filter = document.querySelector<HTMLInputElement>('[data-kc-filter]');
   const rows = [...document.querySelectorAll<HTMLElement>('[data-kc-component]')];
   const counter = document.querySelector('[data-kc-count]');
@@ -133,8 +97,8 @@ const versionLabel = (v:string) => /^[a-f0-9]{40}$/.test(v) ? 'Snapshot '+v.slic
   filter?.addEventListener('input', () => {
     const q = filter.value.trim().toLowerCase();
     let n = 0;
-    for(const row of rows){row.hidden=!(row.dataset.kcComponent??'').toLowerCase().includes(q);if(!row.hidden)n++;}
-    if(counter)counter.textContent=String(n)+' / '+rows.length;
-    if(empty)empty.hidden=n!==0;
+    for (const row of rows) { row.hidden = !(row.dataset.kcComponent ?? '').toLowerCase().includes(q); if (!row.hidden) n++; }
+    if (counter) counter.textContent = String(n) + ' / ' + rows.length;
+    if (empty) empty.hidden = n !== 0;
   });
 </script>

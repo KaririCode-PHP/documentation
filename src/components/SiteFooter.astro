@@ -1,0 +1,25 @@
+---
+import StitchIcon from './StitchIcon.astro';
+const { locale = 'en' } = Astro.props;
+const pt = locale === 'pt-BR';
+const t = (en: string, br: string) => (pt ? br : en);
+---
+<footer class="kc-site-footer">
+  <div class="kc-container">
+    <div class="kc-footer-brand">
+      <span><StitchIcon name="code" size={18} />KaririCode Framework</span>
+      <i aria-hidden="true">|</i>
+      <p>{t('A Brazilian engineering framework for complex, evolvable systems.', 'Um framework de engenharia brasileiro para sistemas complexos e evolutivos.')}</p>
+    </div>
+    <div class="kc-footer-values">
+      <span><StitchIcon name="flag" size={16} class="kc-v1" />{t('Built in Brazil', 'Feito no Brasil')}</span>
+      <span><StitchIcon name="hub" size={16} class="kc-v2" />{t('Open and extensible', 'Aberto e extensível')}</span>
+      <span><StitchIcon name="verified_user" size={16} class="kc-v3" />{t('Documentation-first', 'Documentação em primeiro lugar')}</span>
+      <span><StitchIcon name="account_tree" size={16} class="kc-v4" />{t('Fully traceable', 'Totalmente rastreável')}</span>
+    </div>
+    <nav class="kc-footer-links" aria-label={t('Footer', 'Rodapé')}>
+      <a href="https://github.com/KaririCode-PHP">{t('Open source on GitHub', 'Código aberto no GitHub')} ↗</a>
+      <a href={pt ? '/' : '/pt-br/'} hreflang={pt ? 'en' : 'pt-BR'}>{pt ? 'English' : 'Português'}</a>
+    </nav>
+  </div>
+</footer>

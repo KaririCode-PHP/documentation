@@ -1,0 +1,52 @@
+---
+/* Starlight Hero override. The home pages render the Stitch hero over the
+   Brazilian panorama; workspace pages render the same frame without art. */
+import { resolveBrandAssets } from '../../brand-assets.mjs';
+import StitchIcon from './StitchIcon.astro';
+
+const hero = Astro.locals.starlightRoute.entry.data.hero;
+const path = Astro.url.pathname;
+const pt = path.startsWith('/pt-br/');
+const t = (en: string, br: string) => (pt ? br : en);
+const isHome = path === '/' || path === '/pt-br/';
+const workspaces = ['ecosystem', 'architecture', 'engineering', 'observatory'];
+const workspace = workspaces.findIndex((id) => path.startsWith('/centers/' + id));
+const title = String(hero?.title ?? '');
+const split = title.lastIndexOf(' ');
+const lead = isHome && split > 0 ? title.slice(0, split) : title;
+const accent = isHome && split > 0 ? title.slice(split + 1) : '';
+const actions = hero?.actions ?? [];
+const panorama = isHome ? resolveBrandAssets(process.cwd() + '/public').panorama : null;
+---
+<section class:list={['kc-hero', !isHome && 'kc-hero-workspace']}>
+  {panorama && (
+    <div class="kc-hero-art" aria-hidden="true">
+      <img src={panorama.src} width={panorama.width} height={panorama.height} alt="" decoding="async" fetchpriority="high" />
+      <div class="kc-hero-fade"></div>
+    </div>
+  )}
+  <div class="kc-container kc-hero-inner">
+    <div class="kc-hero-copy">
+      <div class="kc-hero-eyebrow">
+        <span>{isHome ? t('KaririCode Engineering Portal', 'Portal de engenharia KaririCode') : (workspace >= 0 ? 'Workspace ' + String(workspace + 1).padStart(2, '0') + ' / 04' : t('Engineering Portal', 'Portal de engenharia'))}</span>
+        <span class="kc-hero-rule" aria-hidden="true"></span>
+      </div>
+      <div class="kc-hero-titles">
+        <h1 id="_top">{lead}{accent && <> <span>{accent}</span></>}</h1>
+        {hero?.tagline && <p class="kc-hero-tagline" set:html={hero.tagline} />}
+      </div>
+      {isHome && <p class="kc-hero-lede">{t('An architecture-first PHP engineering framework for building, understanding, and evolving complex systems with traceability, quality, and long-term engineering value.', 'Um framework PHP de engenharia orientado à arquitetura para construir, entender e evoluir sistemas complexos com rastreabilidade, qualidade e valor de engenharia de longo prazo.')}</p>}
+      {actions.length > 0 && (
+        <div class="kc-hero-actions">
+          {actions.map((action: any) => (
+            <a class:list={['kc-button', action.variant === 'primary' ? 'kc-button-primary kc-primary' : 'kc-button-secondary kc-secondary']} href={action.link} {...(action.attrs ?? {})}>
+              <StitchIcon name={action.variant === 'primary' ? 'menu_book' : 'account_tree'} size={16} />
+              <span>{action.text}</span>
+              <StitchIcon name="arrow_forward" size={16} />
+            </a>
+          ))}
+        </div>
+      )}
+    </div>
+  </div>
+</section>

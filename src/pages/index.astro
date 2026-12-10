@@ -1,7 +1,11 @@
 ---
 import StarlightPage from '@astrojs/starlight/components/StarlightPage.astro';
-import PortalExperience from '../components/PortalExperience.astro';
+import HomeExperience from '../components/HomeExperience.astro';
+import model from '../../generated-portal-model.json';
+import { frameworkEntryPoints } from '../../portal-model.mjs';
+const entry = frameworkEntryPoints(model.components, 'en');
+const framework = model.components.find((c) => c.package === 'kariricode/framework');
 ---
-<StarlightPage frontmatter={{title:'KaririCode Engineering Portal',template:'splash',hero:{title:'KaririCode Framework',tagline:'Born in Brazil. Open to the world. Architecture-first PHP engineering.'}}}>
-  <PortalExperience />
+<StarlightPage frontmatter={{title:'KaririCode Engineering Portal',template:'splash',prev:false,next:false,hero:{title:'KaririCode Framework',tagline:'Born in Brazil. Open to the world.',actions:[{text:framework?'Framework Documentation':'Explore documentation',link:entry.guide,variant:'primary'},{text:'Architecture & Design Docs',link:entry.architecture,variant:'secondary'}]}}}>
+  <HomeExperience />
 </StarlightPage>

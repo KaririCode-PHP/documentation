@@ -1,0 +1,340 @@
+---
+/* Home sections of the Stitch design, fed only by the admitted knowledge
+   model: components, declarations and their phpDoc examples, README commands,
+   guides and dated architecture decisions. Missing data hides its section. */
+import model from '../../generated-portal-model.json';
+import { resolveBrandAssets } from '../../brand-assets.mjs';
+import { frameworkEntryPoints } from '../../portal-model.mjs';
+import StitchIcon from './StitchIcon.astro';
+import SiteFooter from './SiteFooter.astro';
+
+const { locale = 'en' } = Astro.props;
+const pt = locale === 'pt-BR';
+const t = (en: string, br: string) => (pt ? br : en);
+const brand = resolveBrandAssets(process.cwd() + '/public');
+const art = brand.workspaces as Record<string, { src: string; width: number; height: number }>;
+const entry = frameworkEntryPoints(model.components, locale);
+const short = (pkg: string) => String(pkg).split('/').pop();
+const revision = (v: string) => (/^[a-f0-9]{40}$/.test(v) ? v.slice(0, 7) : v);
+const tone = (i: number) => (i % 2 === 0 ? 'kc-tone-secondary' : 'kc-tone-tertiary');
+const highlights: any = (model as any).highlights ?? { api: [], guides: [], decisions: [], install: null };
+
+const catalogMeta: Record<string, { icon: string; key: string; domain: string; tags: string[]; desc: string }> = {
+  'kariricode/contract': { icon: 'api', key: 'contracts', domain: t('Contracts', 'Contratos'), tags: ['interface', 'PSRs', 'arfa'], desc: t('Interfaces shared by the components, so they depend on contracts instead of on each other.', 'Interfaces compartilhadas pelos componentes, que passam a depender de contratos e não uns dos outros.') },
+  'kariricode/framework': { icon: 'deployed_code', key: 'kernel', domain: t('Kernel', 'Kernel'), tags: ['kernel', 'psr-15', 'middleware'], desc: t('Application kernel: two-phase provider boot and a PSR-15 HTTP pipeline.', 'Kernel de aplicação: boot de providers em duas fases e pipeline HTTP PSR-15.') },
+  'kariricode/parser': { icon: 'account_tree', key: 'libraries', domain: t('Libraries', 'Bibliotecas'), tags: ['ast', 'pratt', 'lsp'], desc: t('Error-tolerant PHP parser with a Pratt expression engine and LSP diagnostics.', 'Parser PHP tolerante a erros, com motor de expressões Pratt e diagnósticos LSP.') },
+  'kariricode/processor-pipeline': { icon: 'sync_alt', key: 'libraries', domain: t('Libraries', 'Bibliotecas'), tags: ['pipeline', 'immutable', 'resilience'], desc: t('Immutable, observable processor pipelines with a fail-closed builder.', 'Pipelines de processadores imutáveis e observáveis, com builder fail-closed.') },
+  'kariricode/devkit': { icon: 'terminal', key: 'tooling', domain: t('Tooling', 'Ferramentas'), tags: ['cli', 'quality', 'docker'], desc: t('Zero-config quality toolchain and container runtime behind the kcode CLI.', 'Toolchain de qualidade sem configuração e runtime de contêiner por trás do CLI kcode.') },
+};
+const fallbackMeta = { icon: 'deployed_code', key: 'components', domain: t('Components', 'Componentes'), tags: [] as string[], desc: t('Source-verified component documentation.', 'Documentação de componente verificada na fonte.') };
+const components = model.components.map((c: any) => ({ ...c, meta: catalogMeta[c.package] ?? fallbackMeta }));
+const categories = [...new Map(components.map((c: any) => [c.meta.key, c.meta.domain])).entries()].map(([key, label]) => ({ key, label, count: components.filter((c: any) => c.meta.key === key).length }));
+
+const pillars = [
+  { id: 'ecosystem', icon: 'layers', tone: 'kc-tone-primary', title: t('Ecosystem Explorer', 'Explorador do ecossistema'), desc: t('Discover the KaririCode ecosystem, its components, dependencies, and domains.', 'Descubra o ecossistema KaririCode, seus componentes, dependências e domínios.') },
+  { id: 'architecture', icon: 'account_tree', tone: 'kc-tone-primary', title: t('Architecture Center', 'Centro de arquitetura'), desc: t('Explore the solution architecture, contexts, design decisions, and evolution paths.', 'Explore a arquitetura da solução, contextos, decisões de design e caminhos de evolução.') },
+  { id: 'engineering', icon: 'code', tone: 'kc-tone-secondary', title: t('Engineering Center', 'Centro de engenharia'), desc: t('Technical documentation, API reference, implementation guides, and engineering practices.', 'Documentação técnica, referência de API, guias de implementação e práticas de engenharia.') },
+  { id: 'observatory', icon: 'biotech', tone: 'kc-tone-neutral', title: t('Engineering Observatory', 'Observatório de engenharia'), desc: t('Engineering insights from the measured knowledge inventory, with its limits stated.', 'Indicadores de engenharia a partir do inventário de conhecimento medido, com seus limites declarados.') },
+];
+
+const api = highlights.api ?? [];
+const apiRef = entry.api ?? components.find((c: any) => c.api)?.api ?? '/centers/ecosystem/';
+const apiLabel = (a: any) => (a.member ? `${a.short}::${a.member}()` : a.short);
+const namespaceOf = (name: string) => name.split('\\').slice(0, -1).join('\\');
+const exampleCode = (a: any) => `<?php\n\ndeclare(strict_types=1);\n\nuse ${a.name};\n\n${a.example}`;
+const signatureCode = (a: any) => `namespace ${namespaceOf(a.name)};\n\n${a.kind ?? 'class'} ${a.short}\n{\n${a.signatures.map((s: string) => '    ' + s.replace(/\n\s*/g, ' ').replace(/\(\s+/g, '(').replace(/,\s*\)/g, ')') + ';').join('\n')}\n}`;
+const apiTabs = [
+  { id: 'example', label: t('Example', 'Exemplo') },
+  { id: 'signatures', label: t('Signatures', 'Assinaturas') },
+  { id: 'source', label: t('Source', 'Fonte') },
+];
+
+const install = highlights.install;
+const versionOf = (pkg: string) => revision(components.find((c: any) => c.package === pkg)?.version ?? '');
+const steps = [
+  { icon: 'download', tone: 'kc-tone-primary', title: t('Install the framework', 'Instale o framework'), desc: t(`Require kariricode/framework with Composer${install?.php ? `; PHP ${install.php} or later` : ''}, plus a container and the components you use.`, `Adicione kariricode/framework com o Composer${install?.php ? `; PHP ${install.php} ou superior` : ''}, além de um contêiner e dos componentes que você usa.`) },
+  { icon: 'tune', tone: 'kc-tone-secondary', title: t('Install the DevKit CLI', 'Instale o CLI do DevKit'), desc: t('Download the published kcode release, verify its SHA-256 checksum and put it on your PATH.', 'Baixe a release publicada do kcode, confira o checksum SHA-256 e coloque-o no PATH.') },
+  { icon: 'verified', tone: 'kc-tone-tertiary', title: t('Run the quality gates', 'Rode os portões de qualidade'), desc: t('kcode init provisions the pinned toolchain; kcode quality runs style, static analysis and tests, on the host or in Docker.', 'kcode init provisiona a toolchain fixada; kcode quality roda estilo, análise estática e testes, no host ou no Docker.') },
+];
+
+const guides = highlights.guides ?? [];
+const guideTones = ['kc-tone-tertiary', '', 'kc-tone-secondary'];
+const decisions = highlights.decisions ?? [];
+const decisionPackages = [...new Set(decisions.map((d: any) => d.package))];
+const dateFormat = new Intl.DateTimeFormat(pt ? 'pt-BR' : 'en-US', { year: 'numeric', month: 'short', day: '2-digit', timeZone: 'UTC' });
+const formatDate = (iso: string) => dateFormat.format(new Date(iso + 'T00:00:00Z'));
+const itemLabel: Record<string, string> = { Context: t('Context', 'Contexto'), Decision: t('Decision', 'Decisão'), Consequences: t('Consequences', 'Consequências') };
+const itemTone: Record<string, string> = { Context: '', Decision: 'kc-tone-secondary', Consequences: 'kc-tone-tertiary' };
+const statusLabel = model.mode === 'preview' ? 'Snapshot' : 'Release';
+---
+<div class="kc-page not-content" lang={locale} data-kc-home>
+  <section class="kc-container" aria-label={t('Portal pillars', 'Pilares do portal')}>
+    <div class="kc-pillars">
+      {pillars.map((p) => (
+        <a class="kc-card kc-hoverable kc-pillar kc-center" href={'/centers/' + p.id + '/'}>
+          <img class="kc-workspace-art" src={art[p.id].src} width={art[p.id].width} height={art[p.id].height} alt="" decoding="async" />
+          <span class="kc-pillar-fade" aria-hidden="true"></span>
+          <div class="kc-pillar-body">
+            <div class="kc-pillar-head">
+              <div><StitchIcon name={p.icon} size={18} class={'kc-pillar-icon ' + p.tone} /><h2>{p.title}</h2></div>
+              <StitchIcon name="arrow_forward" size={16} class="kc-pillar-arrow" />
+            </div>
+            <p>{p.desc}</p>
+          </div>
+          <StitchIcon name="arrow_forward" size={16} class="kc-pillar-arrow" />
+        </a>
+      ))}
+    </div>
+  </section>
+
+  <section class="kc-container">
+    <div class="kc-split">
+      <div id="catalog" class="kc-panel kc-catalog">
+        <div class="kc-panel-head">
+          <div class="kc-panel-title kc-neutral-title"><StitchIcon name="deployed_code" size={22} /><div><h2>{t('Component Catalog', 'Catálogo de componentes')}</h2><p>{t('Admitted components of the KaririCode Framework, at pinned revisions.', 'Componentes admitidos do KaririCode Framework, em revisões fixadas.')}</p></div></div>
+          <a class="kc-panel-link" href="/centers/ecosystem/">{t('View all components', 'Ver todos os componentes')}<StitchIcon name="arrow_forward" size={16} /></a>
+        </div>
+        <div class="kc-tabs" role="group" aria-label={t('Component categories', 'Categorias de componentes')} data-kc-catalog-filters>
+          <button type="button" class="kc-tab" data-filter="all" aria-pressed="true">{t('All', 'Todos')} ({components.length})</button>
+          {categories.map((c) => <button type="button" class="kc-tab" data-filter={c.key} aria-pressed="false">{c.label} ({c.count})</button>)}
+        </div>
+        <div class="kc-catalog-cards" id="kc-catalog-cards">
+          {components.map((c: any, i: number) => (
+            <article class="kc-card kc-hoverable kc-catalog-card" data-category={c.meta.key} data-kc-catalog-card data-kc-extra={i >= 4 ? '' : undefined} hidden={i >= 4}>
+              <div class="kc-card-main">
+                <header>
+                  <span><StitchIcon name={c.meta.icon} size={16} /><h3><a href={c.overview}>{c.package}</a></h3></span>
+                  <span class:list={['kc-chip kc-mono', tone(i)]} title={c.version}>{revision(c.version)}</span>
+                </header>
+                <p class="kc-body-sm">{c.meta.desc}</p>
+              </div>
+              {c.meta.tags.length > 0 && <div class="kc-tags">{c.meta.tags.map((tag: string, j: number) => <span class:list={['kc-chip', j === c.meta.tags.length - 1 && tone(i)]}>{tag}</span>)}</div>}
+            </article>
+          ))}
+        </div>
+      </div>
+
+      <div id="pipeline" class="kc-panel kc-pipeline kc-knowledge-panel">
+        <div class="kc-panel-title"><StitchIcon name="sync_alt" size={22} /><div><h2>{t('Knowledge Pipeline', 'Pipeline de conhecimento')}</h2><p>{t('From source to engineering knowledge, with traceability.', 'Da fonte ao conhecimento de engenharia, com rastreabilidade.')}</p></div></div>
+        <div class="kc-stages">
+          <article class="kc-stage kc-pipeline-node"><span class="kc-stage-icon"><StitchIcon name="description" size={18} /></span><div><h3>{t('Canonical Sources', 'Fontes canônicas')}</h3><p class="kc-body-sm">{t('Code, ADRs, Specs, Definitions', 'Código, ADRs, specs, definições')}</p></div></article>
+          <article class="kc-stage kc-pipeline-node"><span class="kc-stage-icon"><StitchIcon name="code" size={18} /></span><div><h3>DevKit</h3><p class="kc-body-sm">{t('Extraction, curation, modeling, and documentation', 'Extração, curadoria, modelagem e documentação')}</p></div></article>
+          <article class="kc-stage kc-stage-final kc-pipeline-node"><span class="kc-stage-icon"><StitchIcon name="layers" size={18} /></span><div><h3>{t('Engineering Knowledge', 'Conhecimento de engenharia')}</h3><p class="kc-body-sm">{t('Unified, traceable, architecture-first knowledge', 'Conhecimento unificado, rastreável e orientado à arquitetura')}</p></div></article>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  {api.length > 0 && (
+    <section id="api-reference" class="kc-container">
+      <div class="kc-panel" data-kc-viewer-group="api">
+        <div class="kc-panel-head">
+          <div class="kc-panel-title"><StitchIcon name="terminal" size={22} /><div><h2>{t('API Reference & Code Examples', 'Referência de API e exemplos de código')}</h2><p>{t('Declarations from the admitted sources, with the examples from their own documentation.', 'Declarações das fontes admitidas, com os exemplos da própria documentação delas.')}</p></div></div>
+          <a class="kc-panel-link" href={apiRef}>{t('Full API Reference', 'Referência de API completa')}<StitchIcon name="arrow_forward" size={16} /></a>
+        </div>
+        <div class="kc-columns">
+          <div class="kc-stack">
+            {api.map((a: any, i: number) => (
+              <button type="button" class="kc-card kc-hoverable kc-api-item" data-kc-api={i} aria-pressed={i === 0 ? 'true' : 'false'}>
+                <span><span class="kc-mono-sm">{apiLabel(a)}</span><span class:list={['kc-chip kc-mono', tone(i)]}>{short(a.package)}</span></span>
+                {a.summary && <span class="kc-body-sm">{a.summary}</span>}
+              </button>
+            ))}
+          </div>
+          <div class="kc-viewer">
+            <div class="kc-viewer-bar">
+              <div class="kc-tabs" role="tablist" aria-label={t('Code view', 'Visualização do código')}>
+                {apiTabs.map((tab, i) => <button type="button" role="tab" class="kc-code-tab" data-kc-tab={tab.id} aria-selected={i === 0 ? 'true' : 'false'}>{tab.label}</button>)}
+              </div>
+              <button type="button" class="kc-copy" data-kc-copy aria-label={t('Copy code', 'Copiar código')}><StitchIcon name="content_copy" size={12} /><span class="kc-copy-label">{t('Copy', 'Copiar')}</span></button>
+            </div>
+            <div class="kc-viewer-body">
+              {api.map((a: any, i: number) => apiTabs.map((tab) => (
+                <pre tabindex="0" role="tabpanel" data-kc-panel={i} data-kc-tab={tab.id} aria-label={apiLabel(a) + ' — ' + tab.label} hidden={!(i === 0 && tab.id === 'example')}>{tab.id === 'example' ? <code>{exampleCode(a)}</code> : tab.id === 'signatures' ? <code>{signatureCode(a)}</code> : <code>{`package   ${a.package}\nrevision  ${a.version}\nfile      ${a.source ?? '—'}${a.line ? ':' + a.line : ''}\nreference `}<a href={a.route}>{a.route}</a></code>}</pre>
+              )))}
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  )}
+
+  {install && (
+    <section id="getting-started" class="kc-container">
+      <div class="kc-panel" data-kc-viewer-group="install">
+        <div class="kc-panel-head">
+          <div class="kc-panel-title kc-install-title"><StitchIcon name="rocket_launch" size={22} /><div><h2>{t('Getting Started & Installation', 'Primeiros passos e instalação')}</h2><p>{t('Install the framework and the DevKit CLI with the commands from their READMEs.', 'Instale o framework e o CLI do DevKit com os comandos dos READMEs deles.')}</p></div></div>
+          <div class="kc-badges">
+            {install.php && <span class="kc-chip kc-mono kc-tone-secondary">PHP {install.php}+</span>}
+            {install.composer && <span class="kc-chip kc-mono">Composer {install.composer}</span>}
+            {install.license && <span class="kc-chip kc-mono">{install.license} {t('License', 'License')}</span>}
+          </div>
+        </div>
+        <div class="kc-columns">
+          <div class="kc-stack">
+            {steps.map((s) => (
+              <article class="kc-card kc-step"><span class:list={['kc-step-icon', s.tone]}><StitchIcon name={s.icon} size={16} /></span><div><h3>{s.title}</h3><p class="kc-body-sm">{s.desc}</p></div></article>
+            ))}
+          </div>
+          <div class="kc-viewer">
+            <div class="kc-viewer-bar">
+              <div class="kc-tabs" role="tablist" aria-label={t('Installation method', 'Método de instalação')}>
+                {install.tabs.map((tab: any, i: number) => <button type="button" role="tab" class="kc-code-tab" data-kc-tab={tab.id} aria-selected={i === 0 ? 'true' : 'false'}>{tab.label.startsWith('DevKit ') ? <><span class="kc-wide-word">DevKit </span>{tab.label.slice(7)}</> : tab.label}</button>)}
+              </div>
+              <button type="button" class="kc-copy" data-kc-copy aria-label={t('Copy code', 'Copiar código')}><StitchIcon name="content_copy" size={12} /><span class="kc-copy-label">{t('Copy', 'Copiar')}</span></button>
+            </div>
+            {install.tabs.map((tab: any, i: number) => (
+              <div class="kc-viewer-body" data-kc-panel="0" data-kc-tab={tab.id} hidden={i !== 0}>
+                <pre tabindex="0" role="tabpanel" aria-label={tab.label}><code>{tab.code}</code></pre>
+                <div class="kc-status-bar"><span><StitchIcon name="check_circle" size={16} /><span class="kc-mono-sm">{tab.package} · README.md › {tab.section}</span></span><span title={t('Pinned source revision', 'Revisão de fonte fixada')}>{versionOf(tab.package)}</span></div>
+              </div>
+            ))}
+          </div>
+        </div>
+      </div>
+    </section>
+  )}
+
+  {guides.length > 0 && (
+    <section id="guides" class="kc-container">
+      <div class="kc-panel">
+        <div class="kc-panel-head">
+          <div class="kc-panel-title"><StitchIcon name="school" size={22} /><div><h2>{t('Guides & Handbooks', 'Guias e manuais')}</h2><p>{t('Canonical guides from the component sources, with reading time and sections.', 'Guias canônicos das fontes dos componentes, com tempo de leitura e seções.')}</p></div></div>
+          <a class="kc-panel-link" href="/centers/ecosystem/">{t('Browse component documentation', 'Ver a documentação dos componentes')}<StitchIcon name="arrow_forward" size={16} /></a>
+        </div>
+        <div class="kc-guides">
+          {guides.map((g: any, i: number) => (
+            <article class="kc-card kc-hoverable kc-guide">
+              <div>
+                <div class="kc-guide-meta"><span class:list={['kc-chip', guideTones[i % 3]]}>{short(g.package)}</span><span class="kc-mono-sm">{g.minutes} min</span></div>
+                <div class="kc-guide-copy"><h3>{g.title}</h3>{g.summary && <p class="kc-body-sm">{g.summary}</p>}</div>
+                {g.headings.length > 0 && <ul class="kc-checklist">{g.headings.map((h: string) => <li><StitchIcon name="check_circle" size={16} /><span>{h}</span></li>)}</ul>}
+              </div>
+              <a class="kc-arrow-link" href={g.route}>{t('Read guide', 'Ler guia')}<StitchIcon name="arrow_forward" size={16} /></a>
+            </article>
+          ))}
+        </div>
+      </div>
+    </section>
+  )}
+
+  {decisions.length > 0 && (
+    <section id="decisions" class="kc-container">
+      <div class="kc-panel">
+        <div class="kc-panel-head">
+          <div class="kc-panel-title"><StitchIcon name="history" size={22} /><div><h2>{t('Decision Records', 'Registros de decisão')}</h2><p>{t('Recent accepted architecture decisions, with dates and component versions.', 'Decisões de arquitetura aceitas mais recentes, com datas e versões dos componentes.')}</p></div></div>
+          <div class="kc-tabs" role="group" aria-label={t('Filter decisions by component', 'Filtrar decisões por componente')} data-kc-decision-filters>
+            <button type="button" class="kc-tab kc-tab-sm" data-filter="all" aria-pressed="true">{t('All', 'Todas')}</button>
+            {decisionPackages.map((p: any) => <button type="button" class="kc-tab kc-tab-sm" data-filter={p} aria-pressed="false">{short(p)}</button>)}
+          </div>
+        </div>
+        <div class="kc-decisions">
+          {decisions.slice(0, 1).map((d: any) => (
+            <article class="kc-card kc-decision kc-featured" data-package={d.package}>
+              <div>
+                <header class="kc-decision-head">
+                  <span><span class="kc-chip kc-mono kc-tone-secondary">{d.version ?? d.status ?? '—'}</span><span class="kc-mono-sm">{d.package}</span></span>
+                  <time datetime={d.date}>{formatDate(d.date)}</time>
+                </header>
+                <h3>{d.title}</h3>
+                {d.status && <p class="kc-body-sm">{t('Status', 'Status')}: {d.status}</p>}
+                {d.items.length > 0 && <ul class="kc-decision-items">{d.items.map((item: any) => <li><span class:list={['kc-chip kc-mono kc-square', itemTone[item.label]]}>{itemLabel[item.label] ?? item.label}</span><span>{item.text}</span></li>)}</ul>}
+              </div>
+              <a class="kc-arrow-link" href={d.route}>{t('Read the decision record', 'Ler o registro de decisão')}<StitchIcon name="arrow_forward" size={16} /></a>
+            </article>
+          ))}
+          {decisions.length > 1 && (
+            <div class="kc-decision-feed">
+              {decisions.slice(1).map((d: any, i: number) => (
+                <a class="kc-card kc-hoverable kc-decision" href={d.route} data-package={d.package}>
+                  <span class="kc-decision-head">
+                    <span><span class:list={['kc-chip kc-mono', tone(i + 1)]}>{d.version ?? d.status ?? '—'}</span><span class="kc-mono-sm">{d.package}</span></span>
+                    <time datetime={d.date}>{formatDate(d.date)}</time>
+                  </span>
+                  <span class="kc-body-sm">{d.title}</span>
+                </a>
+              ))}
+            </div>
+          )}
+        </div>
+      </div>
+    </section>
+  )}
+
+  <section id="component-index" class="kc-container">
+    <div class="kc-panel">
+      <div class="kc-panel-head">
+        <div class="kc-panel-title"><StitchIcon name="list_alt" size={22} /><div><h2>{t('API Reference & Component Index', 'Referência de API e índice de componentes')}</h2><p>{t('Canonical PHP namespaces, primary declarations and pinned revisions across the ecosystem.', 'Namespaces PHP canônicos, declarações principais e revisões fixadas em todo o ecossistema.')}</p></div></div>
+        <label class="kc-filter-field"><StitchIcon name="filter_list" size={16} /><span class="sr-only">{t('Filter component index by package or namespace', 'Filtrar o índice por pacote ou namespace')}</span><input type="search" data-kc-index-filter placeholder={t('Filter package or namespace...', 'Filtrar pacote ou namespace...')} /></label>
+      </div>
+      <div class="kc-table-wrap" tabindex="0" role="region" aria-label={t('Component index', 'Índice de componentes')}>
+        <table class="kc-index">
+          <thead><tr><th scope="col">{t('Package', 'Pacote')}</th><th scope="col">{t('Namespace & Primary API', 'Namespace e API principal')}</th><th scope="col">{t('Domain', 'Domínio')}</th><th scope="col">{t('Revision', 'Revisão')}</th><th scope="col">Status</th><th scope="col" class="kc-reference">{t('Reference', 'Referência')}</th></tr></thead>
+          <tbody>
+            {components.map((c: any) => (
+              <tr data-kc-index-row={(c.package + ' ' + (c.namespace ?? '') + ' ' + (c.primaryApi ?? '')).toLowerCase()}>
+                <td class="kc-package">{c.package}</td>
+                <td class="kc-namespace">{c.primaryApi ?? c.namespace ?? '—'}</td>
+                <td class="kc-domain">{c.meta.domain}</td>
+                <td class="kc-revision" title={c.version}>{revision(c.version)}</td>
+                <td class="kc-status"><span class="kc-chip kc-tone-secondary">{statusLabel}</span></td>
+                <td class="kc-reference"><a href={c.primaryApiRoute ?? c.api ?? c.overview}>{t('Inspect', 'Inspecionar')}<StitchIcon name="arrow_forward" size={12} /></a></td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+      <p class="kc-empty" data-kc-index-empty hidden>{t('No package or namespace matches the filter.', 'Nenhum pacote ou namespace corresponde ao filtro.')}</p>
+    </div>
+  </section>
+</div>
+<SiteFooter locale={locale} />
+
+<script>
+  const pressGroup = (group: Element, attribute: string, onChange: (value: string) => void) => {
+    const buttons = [...group.querySelectorAll<HTMLButtonElement>('button[data-filter]')];
+    for (const button of buttons) button.addEventListener('click', () => {
+      for (const other of buttons) other.setAttribute(attribute, String(other === button));
+      onChange(button.dataset.filter ?? 'all');
+    });
+  };
+  const catalog = document.querySelector('[data-kc-catalog-filters]');
+  if (catalog) pressGroup(catalog, 'aria-pressed', (value) => {
+    // Like the design, "All" previews the first four cards; a category shows every match.
+    document.querySelectorAll<HTMLElement>('[data-kc-catalog-card]').forEach((card) => { card.hidden = value === 'all' ? card.hasAttribute('data-kc-extra') : card.dataset.category !== value; });
+  });
+  const decisions = document.querySelector('[data-kc-decision-filters]');
+  if (decisions) pressGroup(decisions, 'aria-pressed', (value) => {
+    document.querySelectorAll<HTMLElement>('.kc-decision[data-package]').forEach((item) => item.classList.toggle('kc-hidden', value !== 'all' && item.dataset.package !== value));
+  });
+  for (const group of document.querySelectorAll<HTMLElement>('[data-kc-viewer-group]')) {
+    let item = '0';
+    let tab = group.querySelector<HTMLElement>('[role="tab"][aria-selected="true"]')?.dataset.kcTab ?? '';
+    const sync = () => group.querySelectorAll<HTMLElement>('[data-kc-panel]').forEach((panel) => { panel.hidden = !(panel.dataset.kcPanel === item && panel.dataset.kcTab === tab); });
+    group.querySelectorAll<HTMLButtonElement>('[data-kc-api]').forEach((button, _, all) => button.addEventListener('click', () => {
+      all.forEach((other) => other.setAttribute('aria-pressed', String(other === button)));
+      item = button.dataset.kcApi ?? '0';
+      sync();
+    }));
+    group.querySelectorAll<HTMLButtonElement>('[role="tab"]').forEach((button, _, all) => button.addEventListener('click', () => {
+      all.forEach((other) => other.setAttribute('aria-selected', String(other === button)));
+      tab = button.dataset.kcTab ?? '';
+      sync();
+    }));
+    group.querySelector<HTMLButtonElement>('[data-kc-copy]')?.addEventListener('click', async (event) => {
+      const button = event.currentTarget as HTMLButtonElement;
+      const visible = [...group.querySelectorAll<HTMLElement>('[data-kc-panel]')].find((panel) => !panel.hidden);
+      const code = visible?.querySelector('code')?.textContent ?? visible?.textContent ?? '';
+      const label = button.querySelector('.kc-copy-label');
+      try { await navigator.clipboard.writeText(code); if (label) { const before = label.textContent; label.textContent = button.closest('[lang="pt-BR"]') ? 'Copiado' : 'Copied'; setTimeout(() => { label.textContent = before; }, 1500); } } catch {}
+    });
+  }
+  const filter = document.querySelector<HTMLInputElement>('[data-kc-index-filter]');
+  filter?.addEventListener('input', () => {
+    const query = filter.value.trim().toLowerCase();
+    let shown = 0;
+    document.querySelectorAll<HTMLElement>('[data-kc-index-row]').forEach((row) => { const match = !query || (row.dataset.kcIndexRow ?? '').includes(query); row.hidden = !match; if (match) shown++; });
+    const empty = document.querySelector<HTMLElement>('[data-kc-index-empty]');
+    if (empty) empty.hidden = shown !== 0;
+  });
+</script>
