@@ -28,10 +28,11 @@
 // visible text rules warn there; the portal's own pages and every structural rule fail.
 //
 // Usage: node scripts/seo-gate.mjs [dist] [--report file.json] [--quiet]
+//        KC_SITE=arfa node scripts/seo-gate.mjs dist-arfa   (the ARFA specification site)
 // Exit 1 on any error, 2 when the tree is missing. Warnings and notes do not fail.
 import { existsSync, mkdirSync, readFileSync, readdirSync, statSync, writeFileSync } from 'node:fs';
 import { dirname, join, relative, sep } from 'node:path';
-import { BRAND, FORBIDDEN_CLAIMS, LANGUAGES, LIMITS, SEARCH_BOTS, SITE_HOST, SITE_URL, TRAINING_BOTS, langOf } from '../site-identity.mjs';
+import { BRAND, FORBIDDEN_CLAIMS, LANGUAGES, LIMITS, LLMS_TITLE, ORGANIZATION, SEARCH_BOTS, SITE_HOST, SITE_URL, TRAINING_BOTS, langOf } from '../site-identity.mjs';
 
 const args = process.argv.slice(2);
 const opt = name => (args.includes(name) ? args[args.indexOf(name) + 1] : null);
@@ -237,7 +238,7 @@ function checkPage(p, ctx) {
     if (langs.length && !langs.includes(p.contentLang)) at('error', 'schema', 'in-language', `${types.join('/')} inLanguage ${JSON.stringify(node.inLanguage)} on a ${p.contentLang} page`);
     if (types.includes('Organization')) {
       if (node.name !== BRAND) at('error', 'schema', 'organization', `Organization.name "${node.name}"`);
-      if (node.url !== SITE_URL + '/') at('error', 'schema', 'organization', `Organization.url "${node.url}"`);
+      if (node.url !== ORGANIZATION.url) at('error', 'schema', 'organization', `Organization.url "${node.url}"`);
       const logo = typeof node.logo === 'string' ? node.logo : node.logo?.url;
       const logoFile = logo ? fileFor(logo) : null;
       if (!logo) at('error', 'schema', 'organization-logo', 'Organization without logo');
@@ -335,7 +336,7 @@ function checkLlms(ctx) {
   const txt = readFileSync(file, 'utf8');
   const lines = txt.split('\n');
   const nonEmpty = lines.filter(l => l.trim());
-  if (nonEmpty[0] !== `# ${BRAND}`) at('error', 'h1', `the first line must be "# ${BRAND}" (is "${nonEmpty[0] ?? ''}")`);
+  if (nonEmpty[0] !== `# ${LLMS_TITLE}`) at('error', 'h1', `the first line must be "# ${LLMS_TITLE}" (is "${nonEmpty[0] ?? ''}")`);
   if (lines.filter(l => /^# /.test(l)).length !== 1) at('error', 'h1', 'llms.txt must have exactly one "# " heading');
   if (!nonEmpty[1]?.startsWith('> ')) at('error', 'summary', 'the summary quote ("> ") must follow the heading');
   const summary = lines.filter(l => l.startsWith('> ')).map(l => l.slice(2)).join(' ');

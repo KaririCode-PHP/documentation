@@ -13,7 +13,8 @@
 //   motion     with reduced motion requested, no endless or longer than 5 s animation (2.2.2, 2.3.3)
 //   forced     forced colors (Windows high contrast): every focus stop shows an outline
 //   csp        no resource or script blocked by the security policy, no script error
-//   search     the search dialog opens from the keyboard and returns results (Pagefind, WebAssembly)
+//   search     the search dialog opens from the keyboard and returns results (Pagefind, WebAssembly),
+//              when the tree has a search index
 //
 // What no robot certifies (real screen reader use, the meaning of text
 // alternatives, perceived reading order) stays with people; see /accessibility/.
@@ -199,7 +200,8 @@ try {
     }
   }
   // Search: opens from the keyboard and answers (Pagefind runs WebAssembly under the policy).
-  {
+  // Only where the site has a search index (the ARFA page has none).
+  if (existsSync(join(root, 'pagefind'))) {
     const { context, page, errors } = await open(browser, '/');
     await page.keyboard.press('Control+k');
     await page.waitForSelector('dialog[open]', { timeout: 5000 }).catch(() => fail('search', '/', 'Ctrl+K does not open the search dialog'));

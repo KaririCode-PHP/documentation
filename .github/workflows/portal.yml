@@ -35,6 +35,10 @@ jobs:
           npm ci --no-audit --no-fund
       - name: Gate tests that need the installed dependencies
         run: node --test scripts/gates.test.mjs
+      - name: ARFA site (arfa.kariricode.org) build, search and static accessibility gates
+        run: |
+          npm run arfa:build
+          npm run arfa:gate
       - name: Prepare synthetic preview
         run: |
           node scripts/fixture.mjs /tmp/kariricode-fixture.json

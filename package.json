@@ -7,7 +7,7 @@
   },
   "scripts": {
     "prepare:docs": "node prepare.mjs",
-    "test": "node --test *.test.mjs scripts/*.test.mjs",
+    "test": "node --test *.test.mjs scripts/*.test.mjs arfa/*.test.mjs",
     "dev": "astro dev",
     "build": "astro build",
     "preview": "astro preview",
@@ -28,7 +28,12 @@
     "a11y:static": "node scripts/a11y-static.mjs dist",
     "a11y:browser": "node scripts/a11y-browser.mjs dist",
     "og:images": "node scripts/og-images.mjs",
-    "indexnow:notify": "node scripts/indexnow.mjs notify dist"
+    "indexnow:notify": "node scripts/indexnow.mjs notify dist",
+    "arfa:og": "node arfa/og-images.mjs",
+    "arfa:build": "node arfa/build.mjs",
+    "arfa:gate": "KC_SITE=arfa node scripts/seo-gate.mjs dist-arfa && KC_SITE=arfa node scripts/a11y-static.mjs dist-arfa",
+    "arfa:browser": "node scripts/a11y-browser.mjs dist-arfa",
+    "arfa:indexnow": "KC_SITE=arfa node scripts/indexnow.mjs notify dist-arfa"
   },
   "dependencies": {
     "@astrojs/markdown-remark": "7.3.10",
