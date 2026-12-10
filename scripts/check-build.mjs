@@ -45,4 +45,15 @@ assert.ok(guide.includes('/'+prefix+'documents/'+sha('README.pt-br.md')+'/'),'tr
 assert.ok(guide.includes('/portal-assets/'),'resolved raster reference');
 const assets = await readdir(root+'/portal-assets');
 assert.ok(assets.some(a=>/^[a-f0-9]{64}\.png$/.test(a)),'verified raster');
+assert.ok(home.includes('<link rel="canonical" href="https://kariricode.org/"/>'),'canonical production origin');
+assert.ok(home.includes('href="/favicon.ico"')&&home.includes('href="/apple-touch-icon.png"')&&!home.includes('favicon.svg'),'official favicon links');
+for(const icon of ['favicon.ico','favicon-32x32.png','apple-touch-icon.png'])assert.ok((await readFile(root+'/'+icon)).length>0,'favicon file '+icon);
+assert.ok((await readFile(root+'/robots.txt','utf8')).includes('Sitemap: https://kariricode.org/sitemap-index.xml'),'robots sitemap reference');
+assert.ok((await readFile(root+'/sitemap-index.xml','utf8')).includes('https://kariricode.org/sitemap-0.xml'),'sitemap index');
+const logos=[...home.matchAll(/<img class="(?:light|dark):sl-hidden[^"]*" alt(?:="")? src="(\/_astro\/kariricode-logo-(?:dark|light)\.[\w-]+\.avif)"/g)].map(m=>m[1]);
+assert.equal(logos.length,2,'official light and dark header logos');
+for(const src of logos){
+ const bytes=await readFile(root+src);
+ assert.ok(bytes.subarray(4,12).toString('latin1')==='ftypavif'&&!['c2pa','jumb','Exif','xmpmeta','trainedAlgorithmicMedia'].some(m=>bytes.includes(m)),'metadata-free AVIF logo '+src);
+}
 console.log('Static output smoke checks passed.');

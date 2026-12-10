@@ -12,7 +12,7 @@ No generated content, credentials, production configuration or deployment assets
 - [x] Resolve package versions and produce package-lock.json.
 - [x] Run a real Astro build with an admitted component bundle.
 - [x] Validate rendered links, images, API references, search and explorer in a browser.
-- [ ] Approve visual identity and official logo.
+- [x] Apply the official logo and favicon (brand owner's Canva designs, 2026-12-10; see ENGINEERING-EXPERIENCE H.7.13).
 - [x] Complete preview acquisition, local publication acceptance and rollback.
 - [ ] Complete approved release publication and remote rollback.
 
