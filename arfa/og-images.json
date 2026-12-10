@@ -1,0 +1,20 @@
+{
+  "width": 1200,
+  "height": 630,
+  "cards": {
+    "en": {
+      "path": "/og/arfa-en.f8c220fca5.jpg",
+      "width": 1200,
+      "height": 630,
+      "type": "image/jpeg",
+      "alt": "KaririCode logo with the text \"ARFA 1.3, Adaptive Reactive Flow Architecture: immutable state, composable pipelines, rule-based adaptive control and three conformance levels\" and the address arfa.kariricode.org."
+    },
+    "pt-BR": {
+      "path": "/og/arfa-pt-BR.25bbd5f44f.jpg",
+      "width": 1200,
+      "height": 630,
+      "type": "image/jpeg",
+      "alt": "Logo do KaririCode com o texto \"ARFA 1.3, Adaptive Reactive Flow Architecture: estado imutável, pipelines componíveis, controle adaptativo por regras e três níveis de conformidade\" e o endereço arfa.kariricode.org."
+    }
+  }
+}

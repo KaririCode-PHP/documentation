@@ -12,16 +12,52 @@ import { existsSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
-export const SITE_URL = 'https://kariricode.org';
-export const SITE_HOST = 'kariricode.org';
 export const BRAND = 'KaririCode';
+
+/**
+ * The sites this repository builds. The portal (Astro) is the default; the ARFA
+ * specification page (arfa/build.mjs) is selected with KC_SITE=arfa, so the
+ * same gates (scripts/seo-gate.mjs, scripts/a11y-static.mjs) check both.
+ */
+const SITES = {
+  portal: {
+    url: 'https://kariricode.org',
+    about: `open-source documentation of the ${BRAND} Framework`,
+    llmsTitle: BRAND,
+    ogManifest: 'og-images.json',
+    accessibility: ['/accessibility/', '/pt-br/acessibilidade/'],
+  },
+  arfa: {
+    url: 'https://arfa.kariricode.org',
+    about: 'the ARFA architecture specification of the KaririCode Framework',
+    llmsTitle: `${BRAND} ARFA`,
+    ogManifest: 'arfa/og-images.json',
+    accessibility: ['https://kariricode.org/accessibility/', 'https://kariricode.org/pt-br/acessibilidade/'],
+  },
+};
+export const SITE_ID = Object.hasOwn(SITES, process.env.KC_SITE ?? '') ? process.env.KC_SITE : 'portal';
+const SITE = SITES[SITE_ID];
+export const SITE_URL = SITE.url;
+export const SITE_HOST = new URL(SITE.url).host;
+export const SITE_ABOUT = SITE.about;
+/** The first line of /llms.txt ("# ..."). */
+export const LLMS_TITLE = SITE.llmsTitle;
+/** The portal, home of the organization on every site. */
+export const PORTAL_URL = SITES.portal.url;
 
 /** The organization as an entity: only profiles that are the same organization. */
 export const ORGANIZATION = {
   name: BRAND,
-  url: SITE_URL + '/',
+  url: PORTAL_URL + '/',
   logo: { path: '/kariricode-logo.png', width: 880, height: 324 },
   sameAs: ['https://github.com/KaririCode-PHP'],
+};
+
+/** Help links every page carries in the same order (WCAG 3.2.6): source, accessibility statement, issues. */
+export const HELP_LINKS = {
+  source: 'https://github.com/KaririCode-PHP',
+  accessibility: SITE.accessibility,
+  issues: 'https://github.com/KaririCode-PHP/documentation/issues',
 };
 
 /** Languages of the portal: English is canonical, Portuguese has its own landing and statement. */
@@ -77,7 +113,7 @@ export function repoFile(name) {
 let ogCache = null;
 /** The share card of a language, from og-images.json (written by scripts/og-images.mjs). */
 export function ogImage(lang = 'en') {
-  ogCache ??= JSON.parse(readFileSync(repoFile('og-images.json'), 'utf8'));
+  ogCache ??= JSON.parse(readFileSync(repoFile(SITE.ogManifest), 'utf8'));
   const card = ogCache.cards[lang] ?? ogCache.cards.en;
   return { url: absolute(card.path), path: card.path, width: card.width, height: card.height, type: card.type, alt: card.alt };
 }
@@ -112,7 +148,7 @@ export function socialTags({ canonical, title, description, lang = 'en', type = 
  */
 export function jsonLdGraph({ path, lang = 'en', heading, description, crumbs = null, software = null }) {
   const canonical = absolute(path);
-  const orgId = SITE_URL + '/#org';
+  const orgId = ORGANIZATION.url + '#org';
   const siteId = SITE_URL + '/#website';
   const card = ogImage(lang);
   const graph = [

@@ -233,6 +233,7 @@ laboratory observations, not real-user Core Web Vitals.
 | [Engineering experience](docs/ENGINEERING-EXPERIENCE.md) | Institutional interface and workspaces |
 | [Experience quality](docs/EXPERIENCE-QUALITY.md) | Browser, links, accessibility and budgets |
 | [Search, answer engines and accessibility](docs/SEARCH-AI-ACCESSIBILITY.md) | SEO, GEO, llms.txt, structured data, WCAG 2.2 gates, CSP and IndexNow |
+| [ARFA specification site](docs/ARFA-SITE.md) | arfa.kariricode.org: the ARFA 1.3 page, its build, gates and publication |
 | [Publication](docs/PUBLICATION.md) | Readiness policy and local deployment |
 | [Migration](docs/MIGRATION.md) | Separation from DevKit |
 | [README standard](https://github.com/KaririCode-PHP/devkit/blob/main/docs/README-STANDARD.md) | KaririCode editorial conventions |
