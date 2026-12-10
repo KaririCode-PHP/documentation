@@ -40,5 +40,22 @@ export function safeMarkdown(options = {}) {
       });
     }
     walk(tree);
+    normalizeHeadings(tree);
   };
+}
+
+// The page renders its own <h1> (the document title), so a heading in the body
+// starts at level 2 and never skips a level going down (WCAG 1.3.1): "# A" then
+// "### B" becomes h2 then h3. Order, text and anchors stay as written.
+export function normalizeHeadings(tree) {
+  let previous = 1;
+  const visit = node => {
+    for (const child of node.children ?? []) {
+      if (child.type === 'heading') {
+        child.depth = Math.max(2, Math.min(child.depth, previous + 1));
+        previous = child.depth;
+      } else visit(child);
+    }
+  };
+  visit(tree);
 }

@@ -232,6 +232,7 @@ laboratory observations, not real-user Core Web Vitals.
 | [Build integrity](docs/BUILD-INTEGRITY.md) | Lockfile, inventories and repeatability |
 | [Engineering experience](docs/ENGINEERING-EXPERIENCE.md) | Institutional interface and workspaces |
 | [Experience quality](docs/EXPERIENCE-QUALITY.md) | Browser, links, accessibility and budgets |
+| [Search, answer engines and accessibility](docs/SEARCH-AI-ACCESSIBILITY.md) | SEO, GEO, llms.txt, structured data, WCAG 2.2 gates, CSP and IndexNow |
 | [Publication](docs/PUBLICATION.md) | Readiness policy and local deployment |
 | [Migration](docs/MIGRATION.md) | Separation from DevKit |
 | [README standard](https://github.com/KaririCode-PHP/devkit/blob/main/docs/README-STANDARD.md) | KaririCode editorial conventions |

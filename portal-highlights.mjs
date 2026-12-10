@@ -104,13 +104,19 @@ export function markdownTitle(text) {
   return first ? first.title : null;
 }
 
-export function markdownSummary(text) {
+/** First prose paragraph outside boilerplate sections, as plain text, or null. */
+export function markdownParagraph(text) {
   for (const section of sections(text)) {
     if (section.level > 1 && BOILERPLATE.has(String(section.title).toLowerCase())) continue;
     const value = paragraph(section.items);
-    if (value) return firstSentence(value);
+    if (value) return plain(value);
   }
   return null;
+}
+
+export function markdownSummary(text) {
+  const value = markdownParagraph(text);
+  return value ? firstSentence(value) : null;
 }
 
 function section(text, name) {

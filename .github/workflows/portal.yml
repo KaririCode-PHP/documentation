@@ -41,6 +41,10 @@ jobs:
         run: npm run build
       - name: Verify output
         run: node scripts/check-build.mjs
+      - name: Search and static accessibility gates (fixture)
+        run: |
+          node scripts/seo-gate.mjs dist
+          node scripts/a11y-static.mjs dist
       - name: Real component acceptance
         run: npm run components:accept -- "$RUNNER_TEMP/kariricode-real"
       - name: Prepare accepted real preview
@@ -52,6 +56,10 @@ jobs:
         run: npm run build
       - name: Verify real component routes
         run: node scripts/check-real-build.mjs "$RUNNER_TEMP/kariricode-real"
+      - name: Search and static accessibility gates (real preview)
+        run: |
+          node scripts/seo-gate.mjs dist
+          node scripts/a11y-static.mjs dist
       - name: Record real preview integrity
         run: |
           mkdir "$RUNNER_TEMP/portal-evidence"

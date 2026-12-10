@@ -1,0 +1,21 @@
+---
+/* Footer override: Starlight's footer plus the help links every page carries
+   in the same relative order as the home footer (WCAG 2.2, 3.2.3 and 3.2.6):
+   source code, accessibility statement, issue tracker. Hero pages render the
+   site footer (SiteFooter.astro) with the same links instead. */
+import Default from '@astrojs/starlight/components/Footer.astro';
+
+const route = Astro.locals.starlightRoute;
+const pt = route.lang === 'pt-BR';
+const path = Astro.url.pathname;
+// Home and workspace pages render SiteFooter, which carries the same links.
+const siteFooter = Boolean(route.entry.data.hero) && (path === '/' || path === '/pt-br/' || path.startsWith('/centers/'));
+---
+<Default />
+{!siteFooter && (
+  <nav class="kc-help-links" aria-label={pt ? 'Ajuda' : 'Help'}>
+    <a href="https://github.com/KaririCode-PHP">{pt ? 'Código aberto no GitHub' : 'Open source on GitHub'}</a>
+    <a href={pt ? '/pt-br/acessibilidade/' : '/accessibility/'}>{pt ? 'Acessibilidade' : 'Accessibility'}</a>
+    <a href="https://github.com/KaririCode-PHP/documentation/issues">{pt ? 'Relatar um problema' : 'Report an issue'}</a>
+  </nav>
+)}

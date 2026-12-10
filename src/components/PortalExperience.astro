@@ -29,9 +29,9 @@ const versionLabel = (v: string) => (/^[a-f0-9]{40}$/.test(v) ? 'Snapshot ' + v.
   {center === 'architecture' && (
     <section class="kc-container">
       <div class="kc-panel">
-        <div class="kc-card kc-callout"><div><h3>Interactive dependency explorer</h3><p>Inspect declaration, namespace and, when available, federated component graphs. These are static relationships, not runtime traces.</p></div><a class="kc-button kc-button-primary" href="/architecture-explorer/"><StitchIcon name="account_tree" size={16} /><span>Open graph explorer</span><StitchIcon name="open_in_new" size={16} /></a></div>
+        <div class="kc-card kc-callout"><div><h2>Interactive dependency explorer</h2><p>Inspect declaration, namespace and, when available, federated component graphs. These are static relationships, not runtime traces.</p></div><a class="kc-button kc-button-primary" href="/architecture-explorer/"><StitchIcon name="account_tree" size={16} /><span>Open graph explorer</span><StitchIcon name="open_in_new" size={16} /></a></div>
         <section class="kc-analysis" aria-label="Declared dependency distribution">
-          <div class="kc-analysis-head"><div><p class="kc-eyebrow">Static analysis / source inventory</p><h3>Dependency references by component</h3></div><span class="kc-chip kc-mono">{totals.edges} total references</span></div>
+          <div class="kc-analysis-head"><div><p class="kc-eyebrow">Static analysis / source inventory</p><h2>Dependency references by component</h2></div><span class="kc-chip kc-mono">{totals.edges} total references</span></div>
           <div class="kc-bars">{model.components.map((c: any) => <div class="kc-bar-row"><a href={c.architecture ?? c.overview}>{c.package.split('/')[1]}</a><div class="kc-bar-track" aria-hidden="true"><span style={'--kc-bar:' + (100 * c.stats.edges) / maxRefs + '%'}></span></div><strong>{c.stats.edges}</strong></div>)}</div>
           <p class="kc-note">Counts include declared external and unresolved references. They are not runtime calls or a coupling score.</p>
         </section>
@@ -42,8 +42,8 @@ const versionLabel = (v: string) => (/^[a-f0-9]{40}$/.test(v) ? 'Snapshot ' + v.
   {center === 'engineering' && (
     <section class="kc-container">
       <div class="kc-panel">
-        <div class="kc-card kc-callout"><div><h3>Evidence-driven engineering</h3><p>Traceability links and evidence source identities are recorded facts, not proof of test execution or contract compliance.</p></div><a class="kc-arrow-link" href="https://github.com/KaririCode-PHP/devkit">DevKit source<StitchIcon name="open_in_new" size={14} /></a></div>
-        <section class="kc-analysis"><p class="kc-eyebrow">Knowledge to evidence</p><h3>Engineering workflow</h3><div class="kc-workflow"><div><strong>01 · Specifications</strong><p class="kc-note">Read the source documentation and decisions that describe intended behavior.</p></div><div><strong>02 · Contracts</strong><p class="kc-note">Inspect declarations and documented API boundaries.</p></div><div><strong>03 · Traceability</strong><p class="kc-note">Follow explicitly declared relationships to evidence sources.</p></div></div></section>
+        <div class="kc-card kc-callout"><div><h2>Evidence-driven engineering</h2><p>Traceability links and evidence source identities are recorded facts, not proof of test execution or contract compliance.</p></div><a class="kc-arrow-link" href="https://github.com/KaririCode-PHP/devkit">DevKit source<StitchIcon name="open_in_new" size={14} /></a></div>
+        <section class="kc-analysis"><p class="kc-eyebrow">Knowledge to evidence</p><h2>Engineering workflow</h2><div class="kc-workflow"><div><strong>01 · Specifications</strong><p class="kc-note">Read the source documentation and decisions that describe intended behavior.</p></div><div><strong>02 · Contracts</strong><p class="kc-note">Inspect declarations and documented API boundaries.</p></div><div><strong>03 · Traceability</strong><p class="kc-note">Follow explicitly declared relationships to evidence sources.</p></div></div></section>
       </div>
     </section>
   )}
@@ -55,7 +55,7 @@ const versionLabel = (v: string) => (/^[a-f0-9]{40}$/.test(v) ? 'Snapshot ' + v.
         <div class="kc-metrics">{[[totals.documents, 'Source documents'], [totals.traceLinks, 'Declared trace links'], [totals.evidence, 'Evidence source identities'], [totals.cycles, 'Recorded dependency cycles']].map(([v, l]) => <div><strong>{v}</strong><span>{l}</span></div>)}</div>
         <p class="kc-note">Counts reflect admitted artifacts at build time. They do not represent test pass rates, runtime health, or compliance certification.</p>
         <section class="kc-analysis" aria-label="API declaration distribution">
-          <div class="kc-analysis-head"><div><p class="kc-eyebrow">Inventory / public surface</p><h3>API declarations by component</h3></div><span class="kc-chip kc-mono">{totals.api} total declarations</span></div>
+          <div class="kc-analysis-head"><div><p class="kc-eyebrow">Inventory / public surface</p><h2>API declarations by component</h2></div><span class="kc-chip kc-mono">{totals.api} total declarations</span></div>
           <div class="kc-bars">{model.components.map((c: any) => <div class="kc-bar-row"><a href={c.api ?? c.overview}>{c.package.split('/')[1]}</a><div class="kc-bar-track" aria-hidden="true"><span style={'--kc-bar:' + (100 * c.stats.api) / maxApi + '%'}></span></div><strong>{c.stats.api}</strong></div>)}</div>
           <p class="kc-note">Includes explicit API and candidate declarations. A count does not imply a stability or support guarantee.</p>
         </section>

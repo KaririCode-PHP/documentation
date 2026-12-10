@@ -1,0 +1,43 @@
+---
+import StarlightPage from '@astrojs/starlight/components/StarlightPage.astro';
+import { portalPage } from '../../../portal-pages.mjs';
+
+const page = portalPage('/pt-br/acessibilidade/');
+const STATEMENT_DATE = '2026-12-10';
+const REVIEW_DATE = '2026-12-10';
+---
+<StarlightPage frontmatter={{ title: page.heading, description: page.description, template: 'splash', prev: false, next: false }}>
+  <p class="kc-lede">O kariricode.org busca atender às Diretrizes de Acessibilidade para Conteúdo Web (WCAG) 2.2 no nível AA e à ABNT NBR 17225:2025. O portal está parcialmente conforme: as verificações automáticas abaixo passam a cada publicação, mas a avaliação com pessoas que usam tecnologia assistiva ainda não foi feita.</p>
+
+  <h2 id="norma">A norma</h2>
+  <ul>
+    <li><a href="https://www.w3.org/Translations/WCAG22-pt-BR/">WCAG 2.2</a>, níveis A e AA, Recomendação do W3C desde outubro de 2023.</li>
+    <li><a href="https://www.abnt.org.br/">ABNT NBR 17225:2025</a>, Acessibilidade em conteúdo e aplicações web, a norma brasileira publicada em março de 2025 e alinhada à WCAG 2.2.</li>
+    <li>O art. 63 da <a href="https://www.planalto.gov.br/ccivil_03/_Ato2015-2018/2015/Lei/L13146.htm">Lei 13.146/2015</a> (Lei Brasileira de Inclusão), que torna obrigatória a acessibilidade nos sítios mantidos por empresas com sede ou representação comercial no País.</li>
+  </ul>
+
+  <h2 id="estado">Estado: parcialmente conforme</h2>
+  <p>Ferramentas automáticas encontram uma parte das barreiras que a WCAG descreve. A ordem de leitura, o sentido dos textos alternativos e o uso real com leitor de tela, teclado ou ampliador dependem de pessoas. Até essa avaliação acontecer, a declaração diz parcialmente conforme. Não é uma barreira conhecida deixada no lugar: é uma verificação que ainda não foi feita.</p>
+
+  <h2 id="verificacoes">O que é verificado a cada publicação</h2>
+  <p>A publicação para quando qualquer uma destas verificações falha.</p>
+  <ul>
+    <li>Em todas as páginas, sem navegador: o idioma da página, o título, um título principal e níveis de título sem salto, texto alternativo de imagens e gráficos, nome de links, botões e campos, identificadores únicos, uma região principal com o link de pular para ela, nenhuma ordem de tabulação positiva, nada focável dentro de conteúdo oculto e os mesmos links de ajuda na mesma ordem em todas as páginas.</li>
+    <li>Uma página de cada tipo, num navegador de verdade, nos temas escuro e claro e numa tela de celular: as regras do axe-core para WCAG 2.0, 2.1 e 2.2 nos níveis A e AA, incluindo contraste de cor; uma passada de teclado que exige foco visível, foco não encoberto pelo cabeçalho e nenhuma armadilha de teclado; alvos de pelo menos 24 por 24 pixels; refluxo a 320 pixels sem rolagem lateral; nenhuma animação longa ou infinita quando o movimento reduzido é pedido; foco visível no modo de contraste forçado; e nenhum recurso bloqueado pela política de segurança.</li>
+  </ul>
+
+  <h2 id="limitacoes">Limitações conhecidas</h2>
+  <ul>
+    <li>O explorador de arquitetura desenha grafos de dependência. As mesmas dependências estão em tabelas na página de arquitetura de cada componente.</li>
+    <li>As tabelas da referência de API e de dependências são largas; em telas pequenas elas rolam de lado dentro da própria região, que o teclado alcança.</li>
+    <li>READMEs, guias e registros de decisão são publicados como cada componente os escreveu. A estrutura é verificada, mas o texto não é reescrito.</li>
+    <li>A maior parte das páginas está em inglês. A página inicial e esta declaração também existem em português do Brasil.</li>
+  </ul>
+
+  <h2 id="relatar">Como relatar uma barreira</h2>
+  <p>Abra uma issue no <a href="https://github.com/KaririCode-PHP/documentation/issues">rastreador de issues do portal</a> com o endereço da página, o que você tentava fazer e, se usar, a tecnologia assistiva e o navegador. Os relatos são analisados junto com as outras issues do portal.</p>
+
+  <h2 id="datas">Datas</h2>
+  <p>Declaração feita em <time datetime={STATEMENT_DATE}>10 de dezembro de 2026</time>. Última revisão em <time datetime={REVIEW_DATE}>10 de dezembro de 2026</time>.</p>
+  <p lang="en"><a href="/accessibility/" hreflang="en">Read this statement in English</a>.</p>
+</StarlightPage>

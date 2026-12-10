@@ -1,0 +1,42 @@
+---
+import StarlightPage from '@astrojs/starlight/components/StarlightPage.astro';
+import { portalPage } from '../../portal-pages.mjs';
+
+const page = portalPage('/accessibility/');
+const STATEMENT_DATE = '2026-12-10';
+const REVIEW_DATE = '2026-12-10';
+---
+<StarlightPage frontmatter={{ title: page.heading, description: page.description, template: 'splash', prev: false, next: false }}>
+  <p class="kc-lede">kariricode.org aims to meet the Web Content Accessibility Guidelines (WCAG) 2.2 at level AA. The portal is partially conforming: the automated checks below pass on every publication, but no evaluation with people who use assistive technology has been done yet.</p>
+
+  <h2 id="standard">The standard</h2>
+  <ul>
+    <li><a href="https://www.w3.org/TR/WCAG22/">WCAG 2.2</a>, levels A and AA, a W3C Recommendation since October 2023.</li>
+    <li>In Brazil, <a href="https://www.abnt.org.br/">ABNT NBR 17225:2025</a>, the national standard for accessible web content, aligned with WCAG 2.2, and article 63 of <a href="https://www.planalto.gov.br/ccivil_03/_Ato2015-2018/2015/Lei/L13146.htm">Law 13,146/2015</a> (the Brazilian Inclusion Law).</li>
+  </ul>
+
+  <h2 id="status">Status: partially conforming</h2>
+  <p>Automated tools find a part of the barriers that WCAG describes. Reading order, the meaning of text alternatives and real use with a screen reader, keyboard or magnifier need people. Until that evaluation happens, the statement says partially conforming. This is not a known barrier left in place: it is a check that has not been done.</p>
+
+  <h2 id="checks">What is checked on every publication</h2>
+  <p>The publication stops when any of these checks fails.</p>
+  <ul>
+    <li>Every page, without a browser: the page language, a title, one main heading and heading levels without gaps, text alternatives for images and graphics, names for links, buttons and form fields, unique identifiers, one main region with a skip link, no positive tab order, nothing focusable inside hidden content, and the same help links in the same order on every page.</li>
+    <li>One page of every type, in a real browser, in the dark and light themes and on a phone-sized screen: the axe-core rules for WCAG 2.0, 2.1 and 2.2 at levels A and AA, including color contrast; a keyboard pass that requires visible focus, focus not hidden by the header and no keyboard trap; targets of at least 24 by 24 pixels; reflow at 320 pixels without horizontal scrolling; no long or endless animation when reduced motion is requested; visible focus in forced colors mode; and no blocked resource under the security policy.</li>
+  </ul>
+
+  <h2 id="limitations">Known limitations</h2>
+  <ul>
+    <li>The architecture explorer draws dependency graphs. The same dependencies are published as tables on the architecture page of each component.</li>
+    <li>API reference and dependency tables are wide; on small screens they scroll horizontally inside their own region, which the keyboard can reach.</li>
+    <li>READMEs, guides and decision records are published as each component wrote them. Their structure is checked, but their wording is not rewritten.</li>
+    <li>Most pages are in English. The home page and this statement also exist in Brazilian Portuguese.</li>
+  </ul>
+
+  <h2 id="report">Report a barrier</h2>
+  <p>Open an issue in the <a href="https://github.com/KaririCode-PHP/documentation/issues">portal's issue tracker</a> with the page address, what you were trying to do and, if you use one, the assistive technology and browser. Reports are reviewed with the other portal issues.</p>
+
+  <h2 id="dates">Dates</h2>
+  <p>Statement prepared on <time datetime={STATEMENT_DATE}>10 December 2026</time>. Last review on <time datetime={REVIEW_DATE}>10 December 2026</time>.</p>
+  <p lang="pt-BR"><a href="/pt-br/acessibilidade/" hreflang="pt-BR">Leia esta declaração em português</a>.</p>
+</StarlightPage>

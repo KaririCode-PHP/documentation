@@ -91,7 +91,8 @@ try{
         }));
         if(visualSlots.some(ok=>!ok))report.issues.push('Pillar illustration slot: '+path+' @ '+viewport.width);
         const overflow=await page.evaluate(()=>Math.max(0,document.documentElement.scrollWidth-innerWidth));
-        await page.addScriptTag({path:require.resolve('axe-core/axe.min.js')});
+        // Evaluated through the DevTools protocol: an injected <script> would be blocked by the site's CSP.
+        await page.evaluate(await readFile(require.resolve('axe-core/axe.min.js'),'utf8'));
         const axe=await page.evaluate(async()=>await window.axe.run({runOnly:{type:'tag',values:['wcag2a','wcag2aa','wcag21a','wcag21aa']}}));
         const violations=axe.violations.map(v=>({id:v.id,impact:v.impact,nodes:v.nodes.length,targets:v.nodes.slice(0,10).map(n=>n.target)}));
         const row={path,viewport,navigationMs,overflow,lab,violations,errors,failedResources};

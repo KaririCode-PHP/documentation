@@ -62,4 +62,31 @@ for(const src of logos){
  const bytes=await readFile(root+src);
  assert.ok(bytes.subarray(4,12).toString('latin1')==='ftypavif'&&!['c2pa','jumb','Exif','xmpmeta','trainedAlgorithmicMedia'].some(m=>bytes.includes(m)),'metadata-free AVIF logo '+src);
 }
+// Search, answer engines and server (geo-integration.mjs, src/route-seo.ts).
+const { INDEXNOW_KEY, ogImage, ORGANIZATION } = await import('../site-identity.mjs');
+const jsonld = JSON.parse(home.match(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/)?.[1] ?? 'null');
+assert.ok(jsonld?.['@graph']?.some(n=>n['@type']==='Organization')&&jsonld['@graph'].some(n=>n['@type']==='WebSite'),'home JSON-LD with Organization and WebSite');
+assert.ok(home.includes('<title>KaririCode Framework: PHP component documentation</title>'),'home title by the title rule');
+assert.ok(home.includes('property="og:image" content="'+ogImage('en').url+'"')&&home.includes('name="twitter:card" content="summary_large_image"'),'share card');
+assert.ok((await readFile(root+ogImage('en').path)).subarray(0,2).toString('hex')==='ffd8'&&(await readFile(root+ogImage('pt-BR').path)).length>0,'share card files');
+assert.ok((await readFile(root+ORGANIZATION.logo.path)).subarray(1,4).toString('latin1')==='PNG','organization logo PNG');
+assert.ok(home.includes('hreflang="pt-BR" href="https://kariricode.org/pt-br/"'),'hreflang to the Portuguese landing');
+const pt = await readFile(root+'/pt-br/index.html','utf8');
+assert.ok(/<html lang="pt-BR"/.test(pt)&&pt.includes('content="pt_BR"'),'Portuguese landing in pt-BR');
+assert.ok(/<meta http-equiv="Content-Security-Policy" content="[^"]*script-src 'self' 'wasm-unsafe-eval' 'sha256-/.test(home),'hash-based CSP in every page');
+const htaccess = await readFile(root+'/.htaccess','utf8');
+assert.ok(htaccess.includes('Content-Security-Policy')&&htaccess.includes("frame-ancestors 'none'")&&htaccess.includes('Strict-Transport-Security'),'security headers');
+assert.ok(htaccess.includes('RewriteCond %{HTTP_HOST} ^www\\.kariricode\\.org$ [NC]'),'www redirect');
+assert.ok((await readFile(root+'/_astro/.htaccess','utf8')).includes('immutable'),'immutable hashed assets');
+const robots = await readFile(root+'/robots.txt','utf8');
+assert.ok(robots.includes('User-agent: OAI-SearchBot')&&robots.includes('User-agent: Claude-SearchBot')&&!/^Disallow:\s*\/\s*$/m.test(robots),'search and answer crawlers allowed');
+const llms = await readFile(root+'/llms.txt','utf8');
+assert.ok(llms.startsWith('# KaririCode\n\n> ')&&llms.includes('](https://kariricode.org/'+prefix+')'),'llms.txt map');
+assert.ok((await readFile(root+'/llms-full.txt','utf8')).includes('Synthetic documentation'),'llms-full.txt');
+const twin = await readFile(root+'/'+prefix+'documents/'+sha('README.md')+'/index.html.md','utf8');
+assert.ok(twin.startsWith('# Fixture guide\n\n> ')&&twin.includes('Synthetic documentation'),'Markdown twin of a generated page');
+assert.equal((await readFile(root+'/'+INDEXNOW_KEY+'.txt','utf8')).trim(),INDEXNOW_KEY,'IndexNow key file');
+assert.ok((await readFile(root+'/accessibility/index.html','utf8')).includes('WCAG 2.2')&&(await readFile(root+'/pt-br/acessibilidade/index.html','utf8')).includes('NBR 17225'),'accessibility statements');
+assert.ok(home.includes('href="/accessibility/"'),'accessibility statement linked from the home footer');
+assert.equal((guide.match(/<h1\b/g)??[]).length,1,'one heading per document page');
 console.log('Static output smoke checks passed.');

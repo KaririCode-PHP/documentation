@@ -1,4 +1,0 @@
-User-agent: *
-Allow: /
-
-Sitemap: https://kariricode.org/sitemap-index.xml
