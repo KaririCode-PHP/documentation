@@ -75,3 +75,9 @@ Mulish, Instrument Sans and Spline Sans Mono are bundled from Fontsource package
 ## H.7.15 — Light and dark switch
 
 The theme control in the top bar is a switch with a sun and a moon instead of Starlight's three-option select. It is a `role="switch"` button whose checked state is the dark theme; it writes Starlight's stored preference (`light` or `dark`), keeps any Starlight theme select on the page in step, and follows the system theme while no preference is stored. The search field narrows to 14rem so the top bar still fits at 1280 px. The build check asserts the switch, and the browser acceptance toggles it and checks the stored theme.
+
+## H.7.16 — Gold wordmark, larger brand and the national flag
+
+At the owner's request the "Engineering Portal" label under the logo is removed and the wordmark is shown larger: 44 px high on desktop, 36 px on phones. The orange of "Code" (#FD6B11) is replaced by the theme gold (#E5A94C, the color of "Framework" in the hero) in a copy of the Canva design (DAHdXGLGWsc), approved by the owner before saving; the original design DAGopXBzh_k keeps the orange. The two header variants are regenerated from its transparent PNG export: the original colors for the dark theme and white strokes recolored to #141D1D for the light theme, both 440 × 160 AVIF without metadata (16,827 and 18,031 bytes). Navigation padding and the search field narrow slightly so the bar still fits at 1280 px.
+
+The Brazilian flag (Wikimedia Commons "Flag of Brazil.svg", public domain) is added before the hero tagline "Born in Brazil" and to the footer's "Built in Brazil". It keeps the official 10:7 proportion of Lei nº 5.700/1971 and is never altered, as art. 31, II of that law requires. The build check asserts the flag in the page and that the file is an inert SVG with the official proportion.

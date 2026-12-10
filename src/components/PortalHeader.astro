@@ -55,10 +55,9 @@ const current = onHome ? 'home'
   : path.startsWith('/components/') ? 'documentation' : null;
 ---
 <div class="kc-header">
-  <a class="kc-brand" href={home}>
+  <a class="kc-brand" href={home} title="KaririCode Engineering Portal">
     <img class="kc-brand-dark" src={logoDark.src} width={logoDark.width} height={logoDark.height} alt="KaririCode" />
     <img class="kc-brand-light" src={logoLight.src} width={logoLight.width} height={logoLight.height} alt="KaririCode" />
-    <span class="kc-brand-sub">Engineering Portal</span>
   </a>
   <nav class="kc-nav" aria-label={t('Primary portal navigation', 'Navegação principal do portal')}>
     {menus.map((m) => m.items ? (

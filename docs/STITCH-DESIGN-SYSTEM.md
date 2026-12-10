@@ -16,7 +16,7 @@ mobile, in native Astro inside the Starlight shell:
 | Stitch section | Portal implementation | Data source |
 |---|---|---|
 | Top bar (brand, menus, search, actions) | Starlight `Header` override (`PortalHeader.astro`) on every route | Official logo; admitted routes; Pagefind search stays Starlight's; a sun and moon switch sets Starlight's stored theme |
-| Hero over the Brazilian panorama | Starlight `Hero` override (`PortalHero.astro`) | Panorama from `public/brand/`; actions open the framework guide and architecture route |
+| Hero over the Brazilian panorama | Starlight `Hero` override (`PortalHero.astro`); the national flag precedes "Born in Brazil" | Panorama from `public/brand/`; flag from `public/flags/`; actions open the framework guide and architecture route |
 | Four pillar cards | Cards with the pillar art as background | Engineering workspaces at `/centers/*` |
 | Component Catalog with filters | First four cards under "All", every match under a category | Admitted components; descriptions and keywords summarized from each package's `composer.json` |
 | Knowledge Pipeline | Three stages | Static description of the DevKit pipeline |
@@ -25,7 +25,7 @@ mobile, in native Astro inside the Starlight shell:
 | Tutorials & Step-by-Step Guides | "Guides & Handbooks": three guide cards | Admitted documents: title, first sentence, section headings, reading time |
 | Release Notes & Changelog | "Decision Records": latest dated ADRs | ADR header (status, date, component version) and the first sentence of Context, Decision and Consequences |
 | API Reference & Component Index | Filterable table (cards on mobile) | Namespace shared by each component's declarations, primary declaration, pinned revision |
-| Footer | Brand line and the four values | Static, plus GitHub and language links |
+| Footer | Brand line and the four values; "Built in Brazil" shows the national flag | Static, plus GitHub and language links |
 
 `portal-highlights.mjs` projects the API, guide, decision and installation data
 from the admitted knowledge pages at build time; a section with no data is not
@@ -98,6 +98,16 @@ As in the design, the panorama is the hero background and each pillar
 illustration is its card background, always under a gradient that keeps the
 copy legible; the images are decorative (empty alternative text). Workspace and
 documentation pages carry no illustration.
+
+## National flag
+
+`public/flags/brazil.svg` is the Wikimedia Commons file "Flag of Brazil.svg"
+(public domain), unchanged: 1000 × 700, the 20 by 14 module proportion of
+Lei nº 5.700/1971 (art. 5º), with the 27 stars and the motto as drawn there.
+Lei nº 5.700/1971, art. 31, II, forbids changing the flag's form, colors,
+proportions or motto, so the portal only scales it: no recoloring, cropping,
+rounded corners, opacity or overlay. It is decorative (empty alternative text)
+next to the words "Born in Brazil" and "Built in Brazil".
 
 ## Functional constraints
 
