@@ -5,6 +5,7 @@ import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
 import { copyFileSync, mkdirSync, mkdtempSync, readFileSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
+import { createRequire } from 'node:module';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { contentSecurityPolicy, htaccess, inlineScriptHashes, readBuiltPage, searchShortcutHint, withCspMeta } from '../geo-integration.mjs';
@@ -12,6 +13,9 @@ import { diff, pageSignature } from './indexnow.mjs';
 import { INDEXNOW_KEY, ORGANIZATION, jsonLdGraph, jsonLdText, ogImage, socialTags } from '../site-identity.mjs';
 
 const repo = fileURLToPath(new URL('../', import.meta.url));
+// The unit-test job runs before `npm ci`; the static accessibility gate needs parse5,
+// so its test runs in the step after the install (see the workflow).
+const hasParse5 = (() => { try { createRequire(import.meta.url).resolve('parse5'); return true; } catch { return false; } })();
 const run = (script, dir, report) => spawnSync(process.execPath, [join(repo, 'scripts', script), dir, '--report', report], { encoding: 'utf8' });
 
 const TITLE = 'Demo guide: kariricode/demo documentation';
@@ -75,7 +79,7 @@ test('search gate: each broken rule is reported', () => {
     assert.ok(rules.has(rule), rule + ' not reported; got ' + [...rules].join(', '));
 });
 
-test('static accessibility gate: a correct page passes and broken ones are caught', () => {
+test('static accessibility gate: a correct page passes and broken ones are caught', { skip: hasParse5 ? false : 'parse5 is installed by npm ci; this test runs after it' }, () => {
   const good = site({ '/': home, '/demo/': page({ path: '/demo/' }) });
   assert.equal(run('a11y-static.mjs', good, join(good, 'a11y.json')).status, 0, readFileSync(join(good, 'a11y.json'), 'utf8'));
   const broken = page({ path: '/x/' })

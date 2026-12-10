@@ -33,6 +33,8 @@ jobs:
         run: |
           npm run lock:verify
           npm ci --no-audit --no-fund
+      - name: Gate tests that need the installed dependencies
+        run: node --test scripts/gates.test.mjs
       - name: Prepare synthetic preview
         run: |
           node scripts/fixture.mjs /tmp/kariricode-fixture.json
