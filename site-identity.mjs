@@ -184,7 +184,8 @@ export function titleText(value) {
 
 /** A sentence without the em dash and with final punctuation. */
 export function sentence(value) {
-  let text = clean(value).replace(DASH, ', ').replace(/\s+([,.;:!?])/g, '$1');
+  // Space before punctuation is dropped only when the mark ends a word (" .kcode/" keeps its space).
+  let text = clean(value).replace(DASH, ', ').replace(/\s+([,.;:!?])(?=\s|$)/g, '$1');
   text = text.replace(/(?:…|\.\.\.)$/, '').trim();
   if (!text) return '';
   return /[.!?)]$/.test(text) ? text : text + '.';
