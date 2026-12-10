@@ -53,7 +53,7 @@ site-identity.mjs (brand, limits, cards, JSON-LD) ──────┤
 | --- | --- | --- |
 | `npm run seo:gate` | title, description, H1, language, canonical, sitemap coverage, Open Graph and card image, JSON-LD, hreflang, lead (portal pages), forbidden claims, Markdown twins, `llms.txt`, robots | CI (fixture and real build) and before publishing |
 | `npm run a11y:static` | WCAG 2.2 A/AA without a browser on every page: language, title, one H1 and heading order, alternatives, names, ids and ARIA references, main and skip link, tab order, label in name, consistent navigation and help | CI and before publishing |
-| `npm run a11y:browser` | one page of each type in Chromium under the site CSP: axe-core (WCAG 2.0/2.1/2.2 A/AA and the 2.5.3 rule) in dark, light and phone; keyboard pass (visible focus, not obscured, no trap, Shift+Tab); reflow at 320 px; reduced motion; forced colors; CSP violations and script errors; search from the keyboard | before publishing (about 7 minutes; kept out of CI to save Actions minutes) |
+| `npm run a11y:browser` | one page of each type (and each README) in Chromium under the site CSP: axe-core (WCAG 2.0/2.1/2.2 A/AA and the 2.5.3 rule) in dark, light and phone; keyboard pass (visible focus, not obscured, no trap, Shift+Tab); reflow at 320 px; reduced motion; forced colors; CSP violations and script errors; search from the keyboard | before publishing (about 7 minutes; kept out of CI to save Actions minutes) |
 
 Text written upstream (READMEs, guides, decision records) only warns in the search
 gate; the portal's own pages and every structural rule fail.
@@ -73,6 +73,7 @@ When a remark plugin changes, clear Astro's content cache (`node_modules/.astro`
 - **No `SearchAction`.** The search is a dialog without a URL endpoint; declaring one would describe a capability the site does not have.
 - **Claims.** "Fully traceable" left the footer: every component currently declares zero traceability links. The portal copy never uses superlatives, absolute guarantees or hype (`FORBIDDEN_CLAIMS`).
 - **Smartypants off.** It rewrote CLI flags in prose (`kcode init --config`) as em dashes.
+- **Link rows.** A paragraph made only of links (README badge rows) gets 24 px targets with spacing (WCAG 2.5.8). Lighthouse found it on the live README; the browser gate now samples each component's README.
 - **Search hint.** The "Ctrl K" hint in the search button is hidden from assistive technology; the shortcut is declared by `aria-keyshortcuts` and the visible label is the button's name (WCAG 2.5.3).
 
 ## What stays with people

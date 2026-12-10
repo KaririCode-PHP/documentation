@@ -530,3 +530,7 @@ body { -webkit-font-smoothing: antialiased; -moz-osx-font-smoothing: grayscale; 
   :where(a, button, input, select, textarea, summary, [tabindex]):focus-visible { outline: 2px solid Highlight; outline-offset: 2px; }
   .kc-filter-field:focus-within { outline: 2px solid Highlight; }
 }
+
+/* A paragraph made only of links (README badge rows): each link gets a 24 px target and space (WCAG 2.5.8). */
+.sl-markdown-content .kc-link-row { display: flex; flex-wrap: wrap; gap: 4px 12px; }
+.sl-markdown-content .kc-link-row a { display: inline-flex; align-items: center; min-height: 24px; }

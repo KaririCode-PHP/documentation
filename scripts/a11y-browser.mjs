@@ -18,7 +18,7 @@
 // What no robot certifies (real screen reader use, the meaning of text
 // alternatives, perceived reading order) stays with people; see /accessibility/.
 //
-// Usage: node scripts/a11y-browser.mjs [dist] [--report file.json]
+// Usage: node scripts/a11y-browser.mjs [dist] [--report file.json] [--only /path/,/path/]
 //        CHROME_PATH=/usr/bin/google-chrome node scripts/a11y-browser.mjs dist
 // Exit 1 on any violation.
 import { createServer } from 'node:http';
@@ -31,7 +31,9 @@ import { chromium } from 'playwright';
 const require = createRequire(import.meta.url);
 const args = process.argv.slice(2);
 const reportFile = args.includes('--report') ? args[args.indexOf('--report') + 1] : null;
-const root = resolve((args.find((a, i) => !a.startsWith('--') && args[i - 1] !== '--report') ?? 'dist').replace(/\/$/, ''));
+// --only /a/,/b/ measures just those pages (to debug a fix); the publication runs the whole sample.
+const only = args.includes('--only') ? args[args.indexOf('--only') + 1].split(',').filter(Boolean) : null;
+const root = resolve((args.find((a, i) => !a.startsWith('--') && !['--report', '--only'].includes(args[i - 1])) ?? 'dist').replace(/\/$/, ''));
 if (!existsSync(root)) { console.error('a11y-browser: missing tree ' + root); process.exit(2); }
 
 const TAB_STOPS = 60;
@@ -58,6 +60,9 @@ function sample() {
           if (api) pages.push(base + 'api/' + api + '/');
           const document = first('documents');
           if (document) pages.push(base + 'documents/' + document + '/');
+          // The README of the component too: badge rows and long upstream text live there.
+          const readme = existsSync(join(dir, 'documents')) ? readdirSync(join(dir, 'documents')).find(d => existsSync(join(dir, 'documents', d, 'index.html.md')) && /\*\*Source:\*\* README\.md/.test(readFileSync(join(dir, 'documents', d, 'index.html.md'), 'utf8'))) : null;
+          if (readme && readme !== document) pages.push(base + 'documents/' + readme + '/');
         }
       }
     }
@@ -151,7 +156,7 @@ async function keyboard(page, path, { forced = false } = {}) {
 let browser;
 try {
   browser = await chromium.launch(process.env.CHROME_PATH ? { executablePath: process.env.CHROME_PATH } : {});
-  const pages = sample();
+  const pages = only ?? sample();
   for (const path of pages) {
     stats.pages++;
     // Desktop, dark: axe, keyboard, policy and script errors.

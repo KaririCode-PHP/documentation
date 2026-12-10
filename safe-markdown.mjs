@@ -41,7 +41,25 @@ export function safeMarkdown(options = {}) {
     }
     walk(tree);
     normalizeHeadings(tree);
+    markLinkRows(tree);
   };
+}
+
+// A paragraph made only of links (a README badge row: "CI · PHP 8.4 · License")
+// is not text with links inside a sentence, so WCAG 2.5.8 asks 24 px targets or
+// spacing there. The class lets the stylesheet give each link its own target.
+export function markLinkRows(tree) {
+  const visit = node => {
+    for (const child of node.children ?? []) {
+      if (child.type === 'paragraph') {
+        const parts = (child.children ?? []).filter(c => !(c.type === 'text' && !String(c.value).replace(/[\s|·•,-]/g, '')));
+        if (parts.length >= 2 && parts.every(c => c.type === 'link')) {
+          child.data = { ...child.data, hProperties: { ...child.data?.hProperties, className: ['kc-link-row'] } };
+        }
+      } else visit(child);
+    }
+  };
+  visit(tree);
 }
 
 // The page renders its own <h1> (the document title), so a heading in the body

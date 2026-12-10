@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { BRAND, FORBIDDEN_CLAIMS, LIMITS, fitDescription, fitTitle, jsonLdGraph, langOf, sentence, shortenHeading, titleText, translationOf } from './site-identity.mjs';
 import { pageMetadata, withoutLeadingHeading, documentParagraph } from './seo-pages.mjs';
-import { normalizeHeadings } from './safe-markdown.mjs';
+import { markLinkRows, normalizeHeadings } from './safe-markdown.mjs';
 
 test('titles: the brand once and only when it fits, never an em dash', () => {
   assert.equal(fitTitle(['Ecosystem Explorer']), 'Ecosystem Explorer | ' + BRAND);
@@ -90,4 +90,15 @@ test('the page renders the document title, so the body loses its first heading a
   const tree = { type: 'root', children: [{ type: 'heading', depth: 3 }, { type: 'heading', depth: 1 }, { type: 'heading', depth: 4 }, { type: 'heading', depth: 6 }] };
   normalizeHeadings(tree);
   assert.deepEqual(tree.children.map(h => h.depth), [2, 2, 3, 4]);
+});
+
+test('a paragraph made only of links is a link row (badge rows get 24 px targets)', () => {
+  const link = text => ({ type: 'link', url: '/x', children: [{ type: 'text', value: text }] });
+  const tree = { type: 'root', children: [
+    { type: 'paragraph', children: [link('CI'), { type: 'text', value: ' ' }, link('PHP 8.4'), { type: 'text', value: ' · ' }, link('License')] },
+    { type: 'paragraph', children: [{ type: 'text', value: 'Read the ' }, link('guide'), { type: 'text', value: ' first.' }] },
+  ] };
+  markLinkRows(tree);
+  assert.deepEqual(tree.children[0].data.hProperties.className, ['kc-link-row']);
+  assert.equal(tree.children[1].data, undefined, 'a sentence with a link stays a sentence');
 });
