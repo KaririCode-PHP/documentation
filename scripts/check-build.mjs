@@ -24,9 +24,14 @@ for(const name of ['brasilia','mandacaru','cariri','arara-caninde','onca-pintada
  const bytes=await readFile(root+path,'utf8');
  assert.ok(bytes.startsWith('<svg')&&!/<(?:script|foreignObject)\b|\bhref=/i.test(bytes),'local inert SVG '+name);
 }
-if(brand.mode==='fallback')assert.ok(home.includes('/brand/vitoria-regia-fallback.png'),'original Stitch water lily fallback');
-const lily=await readFile(root+'/brand/vitoria-regia-fallback.png');
-assert.equal(sha(lily),'8d32daf6c98402f3db77b16b71bc6fcc6d416f8cb96f21fd8e1189e69b00f3b9','exact original PNG');
+if(brand.mode==='fallback')assert.ok(home.includes('/brand/vitoria-regia-fallback.avif'),'original Stitch water lily fallback');
+const lily=await readFile(root+'/brand/vitoria-regia-fallback.avif');
+assert.equal(sha(lily),'5e325bc999c22f8fbcc0bef287de390c55b3fc7451182b38178cc114b2ebd493','exact metadata-free AVIF fallback');
+for(const name of (await readdir(root+'/brand')).filter(n=>n!=='manifest.json')){
+ const bytes=await readFile(root+'/brand/'+name);
+ assert.ok(name.endsWith('.avif')&&bytes.subarray(4,12).toString('latin1')==='ftypavif','AVIF brand image '+name);
+ assert.ok(!['c2pa','jumb','Exif','xmpmeta','trainedAlgorithmicMedia'].some(m=>bytes.includes(m)),'no embedded metadata in '+name);
+}
 assert.ok(home.includes('kc-task-section'),'task-first navigation');
 assert.ok(home.includes('kc-mobile-navigation'),'native mobile navigation');
 assert.ok(home.includes('kc-secondary'),'real architecture action');

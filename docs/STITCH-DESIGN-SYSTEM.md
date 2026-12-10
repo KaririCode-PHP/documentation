@@ -35,17 +35,25 @@ are available. No Google Fonts or Tailwind CDN is introduced.
 
 ## Artwork
 
-The embedded water lily is identical in both HTML prototypes. Its original
-PNG bytes are committed at public/brand/vitoria-regia-fallback.png
-(SHA-256 8d32daf6c98402f3db77b16b71bc6fcc6d416f8cb96f21fd8e1189e69b00f3b9).
-The other four images reference remote Google-hosted URLs unavailable in
-the editing environment. Existing local vectors remain the fallback.
-A standalone panorama can be derived from the screenshot by cropping
-pixels (620, 122) to (1595, 366) from the exact 1600 × 900 reference,
-without UI text or controls. Place the recovered 975 × 244 WebP at
-`public/brand/` as a complete, hash-verified set of five original optimized WebP images (see H.7.10). The earlier recovered crop is superseded.
-The crop is not the original remote hero source and is not yet committed.
-Keep the existing panorama SVG and other vectors for provenance and fallback.
+The five illustrations (hero panorama, water lily, Brasília cathedral,
+mandacaru and Cariri horizon) come from the project's Stitch export of
+2026-12-10. The archive stores them as PNG files named `screen.jpeg`; the
+water lily is pixel-identical to the image embedded in both HTML prototypes.
+
+They are committed under `public/brand/` as AVIF (AV1 still image, 4:4:4
+chroma) at the sizes the portal renders: 1200 × 670 for the hero and
+640 × 478 for the workspace cards, at quality 60. The water lily fallback is
+`public/brand/vitoria-regia-fallback.avif`, 1200 × 896 at quality 80.
+
+All embedded metadata was removed during conversion: the C2PA Content
+Credentials store, the XMP digital source type (`trainedAlgorithmicMedia`)
+and the EXIF block. Each file holds a single `av01` image item. Source and
+output SHA-256 values are recorded in `public/brand/manifest.json`; the
+resolver in `brand-assets.mjs` verifies the five hero and card files before
+using them, and the unit tests and `scripts/check-build.mjs` reject any brand
+image that is not AVIF or that carries those metadata blocks. Google's SynthID
+watermark is part of the pixels, not metadata, and is not affected. Keep the
+panorama SVG and the other vectors for fallback.
 
 ## Functional constraints
 

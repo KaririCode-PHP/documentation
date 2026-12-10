@@ -1,47 +1,80 @@
 {
   "hero-brazil": {
-    "file": "brazil-panorama.webp",
+    "file": "brazil-panorama.avif",
     "source": "stitch_kariricode_framework_documentation_portal/hero_brazil_tech_panorama/screen.jpeg",
-    "source_sha256": "b418b0cc0f7a8f205d94f35a67dc2de104dc05bdcd90bea2f344f74423ceccb5",
-    "sha256": "72d41d147d1b2d1429e7dcdae75fc118a1e97665e6afacb590fe5c69e1070599",
+    "source_sha256": "06fb10a9cefd08048420f03811a328346323e4f79d3234c77a08171a075a5a7c",
+    "sha256": "09c7e44ddea515439d6c8021fea60ad3f48976f6cba0448af6fd26a0aa8b1c9a",
     "width": 1200,
     "height": 670,
-    "bytes": 88026
+    "bytes": 66526,
+    "format": "avif",
+    "quality": 60,
+    "chroma": "4:4:4",
+    "metadata": "none"
   },
   "ecosystem": {
-    "file": "vitoria-regia.webp",
+    "file": "vitoria-regia.avif",
     "source": "stitch_kariricode_framework_documentation_portal/pillar_ecosystem_explorer_water_lily/screen.jpeg",
-    "source_sha256": "64f71d6484e973b20e1351064cac0c5c8080d02616aeeeed82dcf6ccbc076685",
-    "sha256": "4b28c6b55321e31bece43f11244eddd8b3ee9f5657b7d5866aecd36eaf606cb0",
+    "source_sha256": "e3ce16b2728d1ff50c0eff28f00b3c517fce50d4b35f92ebf3a0ef4b4fe6748f",
+    "sha256": "c5f8ab35a227da3d2802d4efb84480957ff69da7d0bb966188c18e74706b358d",
     "width": 640,
     "height": 478,
-    "bytes": 9606
+    "bytes": 8759,
+    "format": "avif",
+    "quality": 60,
+    "chroma": "4:4:4",
+    "metadata": "none"
   },
   "architecture": {
-    "file": "brasilia.webp",
+    "file": "brasilia.avif",
     "source": "stitch_kariricode_framework_documentation_portal/pillar_architecture_center_bras_lia_cathedral/screen.jpeg",
-    "source_sha256": "9d2dd81e2d7dcc64c26f4c749ef516adf6e643d7dbcbd2aab18ec12120c68e31",
-    "sha256": "1a0776f6b02c105528ed81cd4522e3d6638dc7847ddff6369f393ac33ec488e7",
+    "source_sha256": "8e7f8bd86918b0838319f8978e9259e4b110bb44e8ce8860ee947065067be54c",
+    "sha256": "e1f30b1411a68aaca9e77ff5fa671dcc6b7efaf878b08efd263680e0aaf535d0",
     "width": 640,
     "height": 478,
-    "bytes": 13770
+    "bytes": 9663,
+    "format": "avif",
+    "quality": 60,
+    "chroma": "4:4:4",
+    "metadata": "none"
   },
   "engineering": {
-    "file": "mandacaru.webp",
+    "file": "mandacaru.avif",
     "source": "stitch_kariricode_framework_documentation_portal/pillar_engineering_center_mandacaru_cactus/screen.jpeg",
-    "source_sha256": "25abec8a1fa3395bf4317c68fe97b8598d227e4dae60b61f475b590fbb53029a",
-    "sha256": "f0a43f7a52bb0d992bff30706758741758471d981043ae6d562c555e27c46ec1",
+    "source_sha256": "015413b18eb8e00f3a834342ab067b30209003c3514d32fe25b720894ba004ca",
+    "sha256": "ec49c8278399eb4800e80ea43641abb6f114e2335e2c125ba1091d7bae6c0c99",
     "width": 640,
     "height": 478,
-    "bytes": 15516
+    "bytes": 12720,
+    "format": "avif",
+    "quality": 60,
+    "chroma": "4:4:4",
+    "metadata": "none"
   },
   "observatory": {
-    "file": "cariri.webp",
+    "file": "cariri.avif",
     "source": "stitch_kariricode_framework_documentation_portal/pillar_engineering_observatory_cariri_horizon/screen.jpeg",
-    "source_sha256": "48212d180ed2be36916836edbe9c97b120e08587b871151077b908239809f664",
-    "sha256": "a004592c4c80392c5553032d9caa81d4ae3a8763f8ce21ad9932da700f9c5ae6",
+    "source_sha256": "15bb971c10cd0f3d9c0c1e1b4480db8e3d0e283b3afcbec4f324578d2f170b95",
+    "sha256": "7566d23fd1f9d599ff63a50fc1adc9b40645fd727445c82b48f54eef8a1d660f",
     "width": 640,
     "height": 478,
-    "bytes": 20128
+    "bytes": 19153,
+    "format": "avif",
+    "quality": 60,
+    "chroma": "4:4:4",
+    "metadata": "none"
+  },
+  "ecosystem-fallback": {
+    "file": "vitoria-regia-fallback.avif",
+    "source": "stitch_kariricode_framework_documentation_portal/pillar_ecosystem_explorer_water_lily/screen.jpeg",
+    "source_sha256": "e3ce16b2728d1ff50c0eff28f00b3c517fce50d4b35f92ebf3a0ef4b4fe6748f",
+    "sha256": "5e325bc999c22f8fbcc0bef287de390c55b3fc7451182b38178cc114b2ebd493",
+    "width": 1200,
+    "height": 896,
+    "bytes": 44505,
+    "format": "avif",
+    "quality": 80,
+    "chroma": "4:4:4",
+    "metadata": "none"
   }
 }

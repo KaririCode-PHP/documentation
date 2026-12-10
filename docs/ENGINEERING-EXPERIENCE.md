@@ -51,3 +51,7 @@ The public asset directory is flat: `public/brand/brazil-panorama.webp`, `vitori
 ## H.7.11 — Original brand assets committed
 
 The complete optimized WebP bundle and manifest are now tracked directly under `public/brand/`. All six Git blob identities were verified against the locally prepared archive. The resolver validates the five original assets before selecting them. The fallback remains for historical compatibility. Full CI and visual review of the newly activated assets are required.
+
+## H.7.12 — AVIF brand assets without embedded metadata
+
+The five WebP files and the PNG fallback are replaced by AVIF files encoded from the original PNG export of 2026-12-10, with all embedded metadata removed (C2PA Content Credentials, XMP digital source type and EXIF). At the rendered sizes the five files use 116,821 bytes instead of 147,046; measured against the source with SSIM, four images match it more closely than the previous WebP and the mandacaru is 0.0003 lower. The water lily fallback drops from 1,059,203 bytes (PNG) to 44,505 bytes. The resolver specifications, manifest, build check, unit tests and the `image/avif` type in the local preview servers are updated, and a test now rejects brand images that are not AVIF or that carry those metadata blocks. AVIF is decoded by all current major browsers; the images are decorative (empty alternative text), so a browser without AVIF support loses only ornament.
