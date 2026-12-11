@@ -7,6 +7,8 @@
   },
   "scripts": {
     "prepare:docs": "node prepare.mjs",
+    "specs:fetch": "node scripts/specification.mjs",
+    "pretest": "node scripts/specification.mjs",
     "test": "node --test *.test.mjs scripts/*.test.mjs arfa/*.test.mjs spec/*.test.mjs",
     "dev": "astro dev",
     "build": "astro build",

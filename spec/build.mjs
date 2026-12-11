@@ -1,8 +1,9 @@
 #!/usr/bin/env node
 // Builds spec.kariricode.org, the KaririCode Specification site, into dist-spec/.
 //
-// The specification text comes from spec/source/ (the nine modules of the
-// specification repository, byte for byte; spec/source/SOURCE.json pins their
+// The specification text comes from the repository KaririCode-PHP/specification
+// at the revision registry/specification.json pins (scripts/specification.mjs
+// fetches and verifies it; the nine modules are rendered byte for byte, and their
 // hashes and the build stops if one differs). Pages: the English overview
 // around the master index (/), one page per module, the Portuguese landing
 // page (/pt-br/) and the 404, each with its Markdown twin, plus what the portal
@@ -25,7 +26,7 @@ if (identity.SITE_ID !== 'spec') throw new Error(`spec/build.mjs runs with KC_SI
 const { BRAND, INDEXNOW_KEY, ORGANIZATION, SITE_URL, THEME_COLOR, absolute, jsonLdGraph, jsonLdText, ogImage, socialTags } = identity;
 const { HASHED_ASSETS_HTACCESS, htaccess, robotsTxt } = await import('../geo-integration.mjs');
 const { escape, renderModule } = await import('./markdown.mjs');
-const { INDEX_FILE, MODULES, OVERVIEW, OVERVIEW_PT, SOURCE, UI, VERSION } = await import('./content.mjs');
+const { INDEX_FILE, MODULES, OVERVIEW, OVERVIEW_PT, SOURCE, SPEC_DIR, UI, VERSION } = await import('./content.mjs');
 const { moduleLabel, moduleMarkdown, modulePage, notFoundPage, overviewMarkdown, overviewPage, overviewPtMarkdown, overviewPtPage } = await import('./render.mjs');
 const { siteRefs } = await import('./refs.mjs');
 
@@ -51,9 +52,9 @@ function asset(source, name = basename(source)) {
 // ---------- The source: the published text, exactly ----------
 const sources = {};
 for (const [file, sha256] of Object.entries(SOURCE.files)) {
-  const bytes = readFileSync(at('spec/source/' + file));
+  const bytes = readFileSync(join(SPEC_DIR, 'spec', file));
   const actual = createHash('sha256').update(bytes).digest('hex');
-  if (actual !== sha256) throw new Error(`spec/source/${file} differs from SOURCE.json (${actual})`);
+  if (actual !== sha256) throw new Error(`spec/${file} differs from the pinned manifest (${actual})`);
   sources[file] = bytes.toString('utf8');
 }
 const refs = siteRefs(sources);

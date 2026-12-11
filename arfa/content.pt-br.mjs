@@ -41,6 +41,7 @@ export default {
     ['Editor', 'Walmir Silva'],
     ['Implementação de referência', 'KaririCode Framework, PHP 8.4 ou superior'],
     ['Escopo', 'Independente de linguagem de programação'],
+    ['Texto completo', '[ARFA-1.3-SPECIFICATION.md](/ARFA-1.3-SPECIFICATION.md), do repositório da especificação'],
   ],
   cta: [
     ['#principios', 'Ler os cinco princípios'],

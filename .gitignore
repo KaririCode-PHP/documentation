@@ -11,3 +11,4 @@ generated-portal-model.json
 .indexnow/
 dist-arfa/
 dist-spec/
+.cache/

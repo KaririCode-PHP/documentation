@@ -1,6 +1,6 @@
 # KaririCode Specification site (spec.kariricode.org)
 
-The subdomain `spec.kariricode.org` publishes the KaririCode Specification 4.3.3,
+The subdomain `spec.kariricode.org` publishes the KaririCode Specification,
 the code-quality standard of the framework, as a site of its own: an overview
 around the master index (`/`), one page per module, a Portuguese landing page
 (`/pt-br/`) and a 404. It is built from this repository, apart from the Astro
@@ -11,9 +11,9 @@ and `arfa.kariricode.org`.
 
 | File | Role |
 |---|---|
-| `spec/source/*.md` | The nine modules under `spec/` of the specification repository at commit `3533941` (tag pending, see the proof checklist, item F2), byte for byte |
-| `spec/source/SOURCE.json` | Version, commit, archive and the SHA-256 of each module; the build stops if a file differs |
-| `spec/content.mjs` | What the site says on its own: title, description, lead and facts of each page, the Portuguese landing page, interface words |
+| `registry/specification.json` | The pinned source: the repository `KaririCode-PHP/specification`, a full commit and the SHA-256 of its `manifest.json` |
+| `scripts/specification.mjs` | Fetches that commit into `.cache/specification/<commit>/` (`npm run specs:fetch`, also run before `npm test`) and checks the commit, the manifest hash and the SHA-256 of every document the manifest lists; the builds stop if any differs |
+| `spec/content.mjs` | What the site says on its own: title, description, lead and facts of each page, the Portuguese landing page, interface words. The version, status, author, date and last erratum come from the manifest and the modules |
 | `spec/markdown.mjs` | Parses the modules (CommonMark with GFM tables, `mdast-util-from-markdown`) and renders them with the site's rules |
 | `spec/refs.mjs` | Where §N, §N.M, E-NNN and module file names land |
 | `spec/render.mjs` | Page templates and the Markdown twin of each page |
@@ -31,8 +31,8 @@ The specification is never edited. The site renders it with these rules:
 - Headings get stable ids: `1. Philosophy` is `#s1`, `8.2 ...` is `#s8-2`,
   `E-040 ...` is `#e-040`; other headings get a slug of their text.
 - Outside headings and code, `§N` and `§N.M` link to the heading that defines the
-  section (or to `§N` when the subsection has no heading of its own), `E-023` to
-  `E-047` to their erratum, `E-001` to `E-022` to the carried-forward summary that
+  section (or to `§N` when the subsection has no heading of its own), `E-023`
+  onward to their erratum, `E-001` to `E-022` to the carried-forward summary that
   defines them, and a code span naming a module file to that module's page.
 - Tables are named regions that scroll on their own; on phones each row becomes a
   card, with the column name before each value. The caption, named after the
@@ -65,6 +65,7 @@ cached for a year.
 ## Commands
 
 ```bash
+npm run specs:fetch      # fetch and check the pinned specification (also before npm test)
 npm run spec:og          # share cards (only when the card text changes; needs Chromium)
 npm run spec:build       # dist-spec/
 npm run spec:gate        # search gate and static accessibility gate (also in CI)
@@ -74,11 +75,18 @@ npm run spec:indexnow    # after publishing: notify IndexNow of changed pages
 
 ## A new version of the specification
 
-1. Replace the files in `spec/source/` with the new modules and update
-   `spec/source/SOURCE.json` (version, commit, archive, hashes).
-2. Update the facts and leads in `spec/content.mjs` that name the version or
-   describe a module, and the card text in `spec/og-images.mjs` (then `npm run spec:og`).
-3. `npm test`, `npm run spec:build`, `npm run spec:gate` and the browser gate.
+The text lives only in `KaririCode-PHP/specification`; this repository keeps no
+copy. The same pin feeds `arfa.kariricode.org`, which publishes the full ARFA text
+from the manifest and checks its level and principle names against it.
+
+1. In `registry/specification.json`, set `revision` to the commit of the release
+   (its signed tag in `tag`) and `manifestSha256` to the SHA-256 of that commit's
+   `manifest.json`, which the release lists in `SHA256SUMS`.
+2. `npm run specs:fetch` checks the pin.
+3. Review the leads in `spec/content.mjs` that describe a module, and the card
+   text in `spec/og-images.mjs` (then `npm run spec:og`): the version number
+   updates itself, the wording does not.
+4. `npm test`, `npm run spec:build`, `npm run spec:gate` and the browser gate.
 
 ## Publishing
 

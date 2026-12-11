@@ -17,7 +17,7 @@ import { strict as assert } from 'node:assert';
 import { after, before, test } from 'node:test';
 import { fileURLToPath } from 'node:url';
 import { FORBIDDEN_CLAIMS, LIMITS, words } from '../site-identity.mjs';
-import { MODULES, OVERVIEW, OVERVIEW_PT, SOURCE } from './content.mjs';
+import { MODULES, OVERVIEW, OVERVIEW_PT, SOURCE, SPEC_DIR, VERSION } from './content.mjs';
 
 const installed = name => { try { import.meta.resolve(name); return true; } catch { return false; } };
 // The parser packages, and the self-hosted fonts the build copies.
@@ -27,19 +27,19 @@ const md = hasDeps ? await import('./markdown.mjs') : null;
 const siteRefs = hasDeps ? (await import('./refs.mjs')).siteRefs : null;
 
 const repo = fileURLToPath(new URL('../', import.meta.url));
-const read = file => readFileSync(join(repo, 'spec/source', file), 'utf8');
+const read = file => readFileSync(join(SPEC_DIR, 'spec', file), 'utf8');
 const sources = Object.fromEntries(Object.keys(SOURCE.files).map(f => [f, read(f)]));
 
 test('the source is the pinned specification, byte for byte', () => {
-  assert.equal(SOURCE.version, '4.3.3');
+  assert.match(SOURCE.version, /^\d+\.\d+\.\d+$/);
   assert.match(SOURCE.commit, /^[0-9a-f]{40}$/);
-  const files = readdirSync(join(repo, 'spec/source')).filter(f => f.endsWith('.md')).sort();
+  const files = readdirSync(join(SPEC_DIR, 'spec')).filter(f => f.endsWith('.md')).sort();
   assert.deepEqual(files, Object.keys(SOURCE.files).sort());
   for (const [file, sha256] of Object.entries(SOURCE.files)) {
-    assert.equal(createHash('sha256').update(readFileSync(join(repo, 'spec/source', file))).digest('hex'), sha256, file);
+    assert.equal(createHash('sha256').update(readFileSync(join(SPEC_DIR, 'spec', file))).digest('hex'), sha256, file);
   }
   for (const m of MODULES) assert.ok(SOURCE.files[m.file], m.file);
-  for (const file of files) assert.match(sources[file], /V4\.3\.3/, `${file} carries the version`);
+  for (const file of files) assert.ok(sources[file].includes('V' + VERSION), `${file} carries the version`);
 });
 
 for (const page of [OVERVIEW, OVERVIEW_PT, ...MODULES]) {
@@ -106,7 +106,7 @@ test('every module renders all its headings, tables and code blocks', needsDeps,
     assert.equal((html.match(/<h3 /g) ?? []).length, h3, m.file);
     assert.equal((html.match(/<table /g) ?? []).length, tree.children.filter(n => n.type === 'table').length, m.file);
     assert.equal((html.match(/<pre>/g) ?? []).length, tree.children.filter(n => n.type === 'code').length, m.file);
-    assert.match(rendered.colophon, /V4\.3\.3/, `${m.file}: colophon`);
+    assert.ok(rendered.colophon.includes('V' + VERSION), `${m.file}: colophon`);
   }
 });
 

@@ -10,6 +10,7 @@ import { createHash } from 'node:crypto';
 import { mkdir, readFile, readdir, rm, writeFile } from 'node:fs/promises';
 import { fileURLToPath } from 'node:url';
 import { chromium } from 'playwright';
+import { VERSION } from './content.mjs';
 import sharp from 'sharp';
 
 const root = new URL('../', import.meta.url);
@@ -22,18 +23,18 @@ const CARDS = {
   en: {
     lang: 'en',
     badge: 'Final release',
-    subtitle: 'Version 4.3.3 · ARFA 1.3 · PHP 8.4+',
+    subtitle: `Version ${VERSION} · ARFA 1.3 · PHP 8.4+`,
     text: 'Type system, error model, security, code style, aesthetics and the quality gate of every KaririCode component.',
     foot: 'The code-quality standard of the KaririCode Framework',
-    alt: 'KaririCode logo with the text "KaririCode Specification 4.3.3, version 4.3.3, ARFA 1.3, PHP 8.4 or later: type system, error model, security, code style, aesthetics and the quality gate of every KaririCode component" and the address spec.kariricode.org.',
+    alt: `KaririCode logo with the text "KaririCode Specification ${VERSION}, version ${VERSION}, ARFA 1.3, PHP 8.4 or later: type system, error model, security, code style, aesthetics and the quality gate of every KaririCode component" and the address spec.kariricode.org.`,
   },
   'pt-BR': {
     lang: 'pt-BR',
     badge: 'Versão final',
-    subtitle: 'Versão 4.3.3 · ARFA 1.3 · PHP 8.4+',
+    subtitle: `Versão ${VERSION} · ARFA 1.3 · PHP 8.4+`,
     text: 'Sistema de tipos, modelo de erros, segurança, estilo de código, estética e o portão de qualidade de cada componente KaririCode.',
     foot: 'O padrão de qualidade de código do KaririCode Framework',
-    alt: 'Logo do KaririCode com o texto "KaririCode Specification 4.3.3, versão 4.3.3, ARFA 1.3, PHP 8.4 ou superior: sistema de tipos, modelo de erros, segurança, estilo de código, estética e o portão de qualidade de cada componente KaririCode" e o endereço spec.kariricode.org.',
+    alt: `Logo do KaririCode com o texto "KaririCode Specification ${VERSION}, versão ${VERSION}, ARFA 1.3, PHP 8.4 ou superior: sistema de tipos, modelo de erros, segurança, estilo de código, estética e o portão de qualidade de cada componente KaririCode" e o endereço spec.kariricode.org.`,
   },
 };
 

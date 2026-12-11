@@ -1,4 +1,4 @@
-// Renders the specification's Markdown (spec/source/*.md) to HTML for
+// Renders the specification's Markdown (spec/*.md of the pinned repository) to HTML for
 // spec.kariricode.org. The parser is CommonMark with GFM tables
 // (mdast-util-from-markdown); the renderer is ours, so the output follows the
 // site's rules:
