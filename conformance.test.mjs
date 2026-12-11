@@ -1,6 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { arfaDeclaration, arfaLabel, checkArfa } from './conformance.mjs';
+import { ARFA_LEVELS, arfaDeclaration, arfaLabel, checkArfa } from './conformance.mjs';
+import { loadSpecification } from './scripts/specification.mjs';
 
 test('reads the declaration from extra.kariricode.arfa (errata E-044)', () => {
   assert.deepEqual(arfaDeclaration({ extra: { kariricode: { arfa: { version: '1.3', level: 1 }, spec: '4.3.3' } } }), { version: '1.3', level: 1 });
@@ -30,4 +31,10 @@ test('the copy carries only version and level, and the label names 1.3 levels on
   assert.equal(arfaLabel({ version: '1.3', level: 1 }), 'ARFA 1.3, level 1 (Core)');
   assert.equal(arfaLabel({ version: '1.3', level: 3 }), 'ARFA 1.3, level 3 (Full)');
   assert.equal(arfaLabel({ version: '1.4', level: 2 }), 'ARFA 1.4, level 2');
+});
+
+test('the ARFA level names are those of the pinned ARFA text', () => {
+  const { arfa } = loadSpecification();
+  assert.equal(arfa.version, '1.3');
+  assert.deepEqual({ ...ARFA_LEVELS }, Object.fromEntries(arfa.levels.map(l => [l.level, l.name])));
 });

@@ -41,6 +41,7 @@ export default {
     ['Editor', 'Walmir Silva'],
     ['Implementação de referência', 'KaririCode Framework, PHP 8.4 ou superior'],
     ['Escopo', 'Independente de linguagem de programação'],
+    ['Texto completo', '[ARFA-1.3-SPECIFICATION.md](/ARFA-1.3-SPECIFICATION.md), do repositório da especificação'],
   ],
   cta: [
     ['#principios', 'Ler os cinco princípios'],
@@ -439,7 +440,7 @@ export default {
       id: 'kariricode',
       heading: 'A ARFA no KaririCode',
       blocks: [
-        { p: 'Cada pacote do KaririCode declara a versão e o nível da ARFA que segue, e uma suíte de conformidade (`ArfaConformanceTest`) confere as regras automaticamente, junto com as regras da KaririCode Specification: classes concretas finais, objetos de valor readonly, nenhum estado estático mutável, constantes tipadas e os níveis declarados, entre outras. Os pacotes publicados em [kariricode.org](https://kariricode.org/pt-br/) declaram o nível 1:' },
+        { p: 'Cada pacote do KaririCode declara a versão e o nível da ARFA que segue, e uma suíte de conformidade (`ArfaConformanceTest`) confere as regras automaticamente, junto com as regras da [KaririCode Specification](https://spec.kariricode.org/pt-br/): classes concretas finais, objetos de valor readonly, nenhum estado estático mutável, constantes tipadas e os níveis declarados, entre outras. Os pacotes publicados em [kariricode.org](https://kariricode.org/pt-br/) declaram o nível 1:' },
         { table: {
           caption: 'Pacotes em kariricode.org que declaram conformidade com a ARFA 1.3',
           head: ['Pacote', 'Nível', 'Como os princípios aparecem'],

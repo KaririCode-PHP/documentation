@@ -96,3 +96,14 @@ test('the summary makes relative links absolute to the specification page', () =
   assert.equal(arfaSummary('en').conformance.href, 'https://arfa.kariricode.org/#conformance');
 });
 
+test('the facts, principles and levels of both pages match the pinned ARFA text', async () => {
+  const { loadSpecification } = await import('../scripts/specification.mjs');
+  const { arfa } = loadSpecification();
+  for (const page of [en, pt]) {
+    const text = JSON.stringify(page);
+    assert.ok(page.facts[0][1].startsWith(arfa.version + ','), `${page.lang}: version ${arfa.version}`);
+    const names = [...text.matchAll(/"code":"(P\d)","name":"([^"]+)"/g)].map(m => ({ id: m[1], name: m[2] }));
+    if (page.lang === 'en') assert.deepEqual(names, arfa.principles);
+    for (const level of arfa.levels) assert.ok(text.includes(`${level.level}, ${level.name}`), `${page.lang}: level ${level.level} ${level.name}`);
+  }
+});

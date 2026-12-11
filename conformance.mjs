@@ -1,10 +1,15 @@
 // ARFA conformance that a component declares in its composer.json (ARFA 1.3
 // §6.5), in extra.kariricode.arfa, the place errata E-044 of the KaririCode
-// Specification V4.3.3 sets for gate G4. A declaration left directly under
+// Specification sets for gate G4. A declaration left directly under
 // extra is rejected rather than shown as "no declaration", and only a
 // well-formed declaration reaches the portal: anything else fails closed.
 
-/** Level names of ARFA 1.3 (§6.2 to §6.4). Earlier versions had no levels. */
+/**
+ * Level names of ARFA 1.3 (§6.2 to §6.4). Earlier versions had no levels. The
+ * portal keeps no dependency on the fetched specification at run time, so the
+ * names stay here and conformance.test.mjs checks them against the manifest of
+ * the pinned specification repository (registry/specification.json).
+ */
 export const ARFA_LEVELS = Object.freeze({ 1: 'Core', 2: 'Reactive', 3: 'Full' });
 
 /** A validated copy {version, level}; throws on anything malformed. */

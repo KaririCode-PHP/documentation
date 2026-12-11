@@ -17,6 +17,7 @@
 //
 // Usage: node scripts/a11y-static.mjs [dist] [--report file.json]
 //        KC_SITE=arfa node scripts/a11y-static.mjs dist-arfa
+//        KC_SITE=spec node scripts/a11y-static.mjs dist-spec
 // Exit 1 on any violation.
 import { existsSync, mkdirSync, readFileSync, readdirSync, statSync, writeFileSync } from 'node:fs';
 import { dirname, join, relative, sep } from 'node:path';
@@ -29,7 +30,7 @@ const tree = (args.find((a, i) => !a.startsWith('--') && args[i - 1] !== '--repo
 if (!existsSync(tree)) { console.error('a11y-static: missing tree ' + tree); process.exit(2); }
 
 const LANGS = new Set(['en', 'pt-BR']);
-// The help links of the site being checked (KC_SITE): the ARFA site points to the portal's statement.
+// The help links of the site being checked (KC_SITE): the ARFA and spec sites point to the portal's statement.
 const HELP = [
   { name: 'source', test: href => href === HELP_LINKS.source },
   { name: 'accessibility statement', test: href => HELP_LINKS.accessibility.includes(href) },

@@ -58,7 +58,7 @@ site-identity.mjs (brand, limits, cards, JSON-LD) ──────┤
 Text written upstream (READMEs, guides, decision records) only warns in the search
 gate; the portal's own pages and every structural rule fail.
 
-The same gates check `arfa.kariricode.org` when run with `KC_SITE=arfa` on `dist-arfa/` (see [ARFA specification site](ARFA-SITE.md)).
+The same gates check `arfa.kariricode.org` when run with `KC_SITE=arfa` on `dist-arfa/` (see [ARFA specification site](ARFA-SITE.md)) and `spec.kariricode.org` with `KC_SITE=spec` on `dist-spec/` (see [KaririCode Specification site](SPEC-SITE.md)). The browser gate checks every page of a site that small.
 
 ## Publication
 

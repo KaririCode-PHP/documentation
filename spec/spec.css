@@ -1,0 +1,66 @@
+/* spec.kariricode.org: what the specification pages add to the ARFA site's
+   stylesheet (arfa/arfa.css, loaded first with the same Stitch tokens).
+   No inline style anywhere: the Content-Security-Policy allows this file only. */
+
+/* Read by assistive technology, not shown (table captions named after their heading). */
+.kc-sr-only,
+.kc-scroll caption.kc-sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+  border: 0;
+}
+.kc-scroll { position: relative; }
+
+/* The current module in the card beside the title */
+.kc-hero__card a[aria-current="page"] { color: var(--kc-primary); }
+.kc-hero__card a[aria-current="page"] span:last-child { text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 0.2em; }
+
+/* Quotes of the source (module notes, status, cautions) */
+.kc-article .kc-quote { margin: 0 0 1.5rem; padding: 0.9rem 1.15rem 0.1rem; border-left: 4px solid var(--kc-secondary); border-radius: 0 var(--kc-radius) var(--kc-radius) 0; background: var(--kc-surface-low); }
+.kc-article .kc-quote p { max-width: 70ch; }
+.kc-intro { margin-bottom: 2.5rem; }
+
+/* Level-3 headings carry ids that §N.M links land on */
+.kc-article h3, .kc-article h4 { scroll-margin-top: 1rem; }
+.kc-article h4 { margin: 1.5rem 0 0.6rem; font-family: var(--kc-font-display); font-weight: 750; font-size: 1.1rem; }
+.kc-article section > ol, .kc-article section > ul { max-width: 72ch; }
+.kc-article a code { color: inherit; }
+
+/* Code keeps its spaces but never pushes the page sideways: a long run of spaces
+   before a trailing comment wraps (break-spaces) instead of hanging past the edge. */
+.kc-article pre { white-space: break-spaces; }
+.kc-cell { min-width: 0; }
+@media (max-width: 40rem) {
+  /* Table cells become cards: a long identifier wraps inside its cell. */
+  .kc-scroll td code, .kc-scroll th code { overflow-wrap: anywhere; }
+}
+
+/* Module pages have a short lead beside a tall card: centre them instead of aligning the bottoms. */
+@media (min-width: 64rem) { .kc-hero__grid { align-items: center; } }
+
+/* Nested contents for a module with one or two sections (the errata) */
+.kc-toc ol ol { margin: 0.15rem 0 0.35rem; border-left: 0; }
+.kc-toc ol ol a { padding-left: 1.6rem; font-size: 0.9rem; }
+
+/* The module's colophon (version, license), after its sections */
+.kc-colophon { margin-top: 3rem; padding-top: 1rem; border-top: 1px solid var(--kc-outline-variant); font-size: 0.92rem; color: var(--kc-on-surface-variant); }
+.kc-colophon p { margin: 0 0 0.5rem; }
+
+/* Previous and next module */
+.kc-pager ul { display: grid; gap: 0.75rem; margin: 2.5rem 0 0; padding: 0; list-style: none; }
+@media (min-width: 40rem) { .kc-pager ul { grid-template-columns: 1fr 1fr; } .kc-pager__next { grid-column: 2; } }
+.kc-article .kc-pager li + li { margin-top: 0; }
+.kc-pager a { display: flex; flex-direction: column; gap: 0.15rem; min-height: 44px; padding: 0.75rem 1rem; border: 1px solid var(--kc-outline-variant); border-radius: var(--kc-radius-md); background: var(--kc-surface-low); color: var(--kc-on-surface); text-decoration: none; font-weight: 650; }
+.kc-pager a:hover span { text-decoration: underline; }
+.kc-pager small { font-size: 0.85rem; font-weight: 500; color: var(--kc-on-surface-variant); }
+.kc-pager__next a { text-align: right; }
+
+@media (forced-colors: active) {
+  .kc-article .kc-quote, .kc-pager a { border: 1px solid CanvasText; }
+}

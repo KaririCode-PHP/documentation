@@ -14,16 +14,21 @@ concurrency:
 
 jobs:
   verify:
+    name: verify
     runs-on: ubuntu-24.04
     timeout-minutes: 30
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
         with:
           node-version: '22'
+      - name: Pinned specification and ARFA (registry/specification.json)
+        run: npm run specs:fetch
       - name: Unit tests (no dependencies)
         run: npm test
-      - uses: shivammathur/setup-php@v2
+      - uses: shivammathur/setup-php@f3e473d116dcccaddc5834248c87452386958240 # 2.37.2
         with:
           php-version: '8.4'
           coverage: none
@@ -34,11 +39,15 @@ jobs:
           npm run lock:verify
           npm ci --no-audit --no-fund
       - name: Gate tests that need the installed dependencies
-        run: node --test scripts/gates.test.mjs
+        run: node --test scripts/gates.test.mjs spec/spec.test.mjs
       - name: ARFA site (arfa.kariricode.org) build, search and static accessibility gates
         run: |
           npm run arfa:build
           npm run arfa:gate
+      - name: Specification site (spec.kariricode.org) build, search and static accessibility gates
+        run: |
+          npm run spec:build
+          npm run spec:gate
       - name: Prepare synthetic preview
         run: |
           node scripts/fixture.mjs /tmp/kariricode-fixture.json
@@ -85,7 +94,7 @@ jobs:
       - name: Capture real portal screenshots
         run: node scripts/capture-portal.mjs "$RUNNER_TEMP/kariricode-real" "$RUNNER_TEMP/portal-screenshots"
       - name: Preserve visual evidence
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         with:
           name: portal-visual-preview
           path: ${{ runner.temp }}/portal-screenshots/
@@ -99,7 +108,7 @@ jobs:
         run: node scripts/check-deployment.mjs "$RUNNER_TEMP/portal-evidence" "$RUNNER_TEMP/portal-preview-store"
       - name: Preserve build evidence
         if: always()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         with:
           name: portal-build-evidence
           path: ${{ runner.temp }}/portal-evidence/

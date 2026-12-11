@@ -87,6 +87,11 @@ const assets = {
 };
 write('assets/.htaccess', HASHED_ASSETS_HTACCESS);
 for (const file of ['kariricode-logo.png', 'favicon.ico', 'favicon-32x32.png', 'apple-touch-icon.png', `${INDEXNOW_KEY}.txt`]) copyFileSync(at('public/' + file), join(out, file));
+// The full ARFA text, byte for byte from the pinned specification repository (scripts/specification.mjs).
+const { loadSpecification } = await import('../scripts/specification.mjs');
+const { dir: specificationDir, arfa: ARFA } = loadSpecification();
+const ARFA_FILE = basename(ARFA.documents[0].path);
+copyFileSync(join(specificationDir, ARFA.documents[0].path), join(out, ARFA_FILE));
 for (const file of readdirSync(at('arfa/public/og'))) {
   mkdirSync(join(out, 'og'), { recursive: true });
   copyFileSync(at('arfa/public/og/' + file), join(out, 'og', file));
@@ -197,6 +202,7 @@ write('llms.txt', [
   `- [ARFA in English, Markdown](${absolute('/index.html.md')})`,
   `- [ARFA em português, Markdown](${absolute('/pt-br/index.html.md')})`,
   `- [Both pages in one file](${absolute('/llms-full.txt')})`,
+  `- [The full ARFA ${ARFA.version} text, as published](${absolute('/' + ARFA_FILE)})`,
   '',
   '## Site',
   '',
