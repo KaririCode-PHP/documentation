@@ -42,7 +42,27 @@ export function safeMarkdown(options = {}) {
     walk(tree);
     normalizeHeadings(tree);
     markLinkRows(tree);
+    markTasks(tree);
   };
+}
+
+// A task list ("- [x] done") renders as disabled checkboxes with no name
+// (WCAG 4.1.2, 1.3.1). The state becomes text a screen reader reads: ☑ done,
+// ☐ to do, and the item is an ordinary list item.
+export function markTasks(tree) {
+  const visit = node => {
+    for (const child of node.children ?? []) {
+      if (child.type === 'listItem' && typeof child.checked === 'boolean') {
+        const mark = { type: 'text', value: child.checked ? '☑ ' : '☐ ' };
+        const first = child.children?.[0];
+        if (first?.type === 'paragraph') first.children = [mark, ...(first.children ?? [])];
+        else child.children = [{ type: 'paragraph', children: [mark] }, ...(child.children ?? [])];
+        child.checked = null;
+      }
+      visit(child);
+    }
+  };
+  visit(tree);
 }
 
 // A paragraph made only of links (a README badge row: "CI · PHP 8.4 · License")

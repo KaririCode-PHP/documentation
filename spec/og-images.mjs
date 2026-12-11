@@ -10,7 +10,7 @@ import { createHash } from 'node:crypto';
 import { mkdir, readFile, readdir, rm, writeFile } from 'node:fs/promises';
 import { fileURLToPath } from 'node:url';
 import { chromium } from 'playwright';
-import { VERSION } from './content.mjs';
+import { STATUS, VERSION } from './content.mjs';
 import sharp from 'sharp';
 
 const root = new URL('../', import.meta.url);
@@ -22,7 +22,7 @@ const HEIGHT = 630;
 const CARDS = {
   en: {
     lang: 'en',
-    badge: 'Final release',
+    badge: STATUS.en,
     subtitle: `Version ${VERSION} · ARFA 1.3 · PHP 8.4+`,
     text: 'Type system, error model, security, code style, aesthetics and the quality gate of every KaririCode component.',
     foot: 'The code-quality standard of the KaririCode Framework',
@@ -30,7 +30,7 @@ const CARDS = {
   },
   'pt-BR': {
     lang: 'pt-BR',
-    badge: 'Versão final',
+    badge: STATUS['pt-BR'],
     subtitle: `Versão ${VERSION} · ARFA 1.3 · PHP 8.4+`,
     text: 'Sistema de tipos, modelo de erros, segurança, estilo de código, estética e o portão de qualidade de cada componente KaririCode.',
     foot: 'O padrão de qualidade de código do KaririCode Framework',

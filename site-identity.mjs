@@ -257,12 +257,13 @@ export function fitTitle(candidates, max = LIMITS.title[1]) {
 
 /**
  * Shortens a long heading by removing its trailing qualifiers ("A: B, C and D"
- * → "A: B, C" → "A: B"; "&" counts as "and"), never below the first separator. Used for <title> only;
- * the visible heading keeps the author's wording.
+ * → "A: B, C" → "A: B"; "&" counts as "and", "from X" is a qualifier too),
+ * never below the first separator. Used for <title> only; the visible heading
+ * keeps the author's wording.
  */
 export function shortenHeading(value, max = LIMITS.title[1]) {
   let text = titleText(value);
-  const separators = [', ', ' and ', ' & ', ' with ', ' by ', ' for ', ' on ', ' in ', ': ', ' (', ' - '];
+  const separators = [', ', ' and ', ' & ', ' with ', ' by ', ' for ', ' from ', ' on ', ' in ', ': ', ' (', ' - '];
   while (text.length > max) {
     let cut = -1;
     for (const s of separators) {
@@ -273,6 +274,21 @@ export function shortenHeading(value, max = LIMITS.title[1]) {
     text = text.slice(0, cut).replace(/[,:;(\s-]+$/, '');
   }
   return text;
+}
+
+/** Words a shortened title does not end on. */
+const DANGLING = new Set(['a', 'an', 'the', 'of', 'to', 'and', 'or', 'for', 'in', 'on', 'with', 'by', 'from', 'as', 'at', 'its']);
+
+/**
+ * The last resort for a heading that has no qualifier to drop: its leading
+ * words, as many as fit, without a dangling article or preposition at the end
+ * ("ADR-022: The coverage counts the launcher processes the tests start" →
+ * "ADR-022: The coverage counts the launcher processes"). For <title> only.
+ */
+export function truncateTitle(value, max = LIMITS.title[1]) {
+  const words = titleText(value).split(' ');
+  while (words.length > 1 && (words.join(' ').length > max || DANGLING.has(words.at(-1).toLowerCase()))) words.pop();
+  return words.join(' ').replace(/[,:;(\s-]+$/, '');
 }
 
 /**

@@ -69,3 +69,13 @@ test('repository-relative links of a document become the portal pages they resol
   assert.match(result,/\[Unknown\]\(missing\.md\)/);
   assert.equal(resolveDocumentLinks(markdown,null),markdown);
 });
+test('a task list says its state in text, not with nameless checkboxes',()=>{
+  const item=(checked,value)=>({type:'listItem',checked,children:[{type:'paragraph',children:[{type:'text',value}]}]});
+  const tree={type:'root',children:[{type:'list',children:[item(true,'Scope agreed'),item(false,'Gate in CI'),item(null,'A plain item')]}]};
+  safeMarkdown()(tree);
+  const [done,open,plain]=tree.children[0].children;
+  assert.deepEqual([done.checked,open.checked,plain.checked],[null,null,null]);
+  assert.equal(done.children[0].children.map(c=>c.value).join(''),'☑ Scope agreed');
+  assert.equal(open.children[0].children.map(c=>c.value).join(''),'☐ Gate in CI');
+  assert.equal(plain.children[0].children.map(c=>c.value).join(''),'A plain item');
+});

@@ -5,9 +5,9 @@
 // structural gates (scripts/seo-gate.mjs, scripts/a11y-static.mjs) run on the
 // built tree with KC_SITE=spec; see `npm run spec:gate`.
 //
-// The unit-test job runs before `npm ci`: the checks of the text and the source
-// run there; the ones that parse Markdown or build the site need the installed
-// packages and run in the step after the install (see the workflow).
+// CI runs these after `npm ci`. Without the installed packages, the checks of
+// the text and the source still run, and the ones that parse Markdown or build
+// the site are skipped.
 import { execFileSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
 import { existsSync, mkdtempSync, readFileSync, readdirSync, rmSync, statSync } from 'node:fs';
@@ -17,7 +17,7 @@ import { strict as assert } from 'node:assert';
 import { after, before, test } from 'node:test';
 import { fileURLToPath } from 'node:url';
 import { FORBIDDEN_CLAIMS, LIMITS, words } from '../site-identity.mjs';
-import { MODULES, OVERVIEW, OVERVIEW_PT, SOURCE, SPEC_DIR, VERSION } from './content.mjs';
+import { MODULES, OVERVIEW, OVERVIEW_PT, RELEASED, SOURCE, SPEC_DIR, STATUS, VERSION } from './content.mjs';
 
 const installed = name => { try { import.meta.resolve(name); return true; } catch { return false; } };
 // The parser packages, and the self-hosted fonts the build copies.
@@ -178,4 +178,16 @@ test('the Markdown twin of each module opens with the H1 and holds the module ve
 test('KC_SITE=spec switches the shared identity to the subdomain', () => {
   const run = env => execFileSync(process.execPath, ['--input-type=module', '-e', "const i = await import('./site-identity.mjs'); console.log(JSON.stringify([i.SITE_ID, i.SITE_URL, i.ORGANIZATION.url, i.LLMS_TITLE, i.HELP_LINKS.accessibility[0]]))"], { cwd: repo, env: { ...process.env, ...env }, encoding: 'utf8' });
   assert.deepEqual(JSON.parse(run({ KC_SITE: 'spec' })), ['spec', 'https://spec.kariricode.org', 'https://kariricode.org/', 'KaririCode Specification', 'https://kariricode.org/accessibility/']);
+});
+
+test('the status and the date come from the pinned manifest, in both languages', () => {
+  const expected = { 'release-candidate': ['Release candidate', 'Versão candidata'], final: ['Final release', 'Versão final'] }[SOURCE.status];
+  assert.ok(expected, 'a status the site can name: ' + SOURCE.status);
+  assert.deepEqual([STATUS.en, STATUS['pt-BR']], expected);
+  assert.match(SOURCE.released, /^\d{4}-\d{2}-\d{2}$/);
+  assert.ok(OVERVIEW.eyebrow.endsWith(STATUS.en) && OVERVIEW_PT.eyebrow.endsWith(STATUS['pt-BR']));
+  assert.deepEqual(OVERVIEW.facts.find(([label]) => label === 'Status'), ['Status', STATUS.en]);
+  assert.deepEqual(OVERVIEW.facts.find(([label]) => label === 'Date'), ['Date', RELEASED.en.month]);
+  assert.deepEqual(OVERVIEW_PT.facts.find(([label]) => label === 'Data'), ['Data', RELEASED['pt-BR'].month]);
+  assert.match(RELEASED.en.day, new RegExp('^' + Number(SOURCE.released.slice(8)) + ' [A-Z][a-z]+ ' + SOURCE.released.slice(0, 4) + '$'));
 });

@@ -10,19 +10,19 @@
     {
       "package": "kariricode/devkit",
       "repository": "KaririCode-PHP/devkit",
-      "revision": "60646a8e7583fbc7b43be61f524b56ddef2fc6f8",
+      "revision": "b099418de1ec101552c333c8d20facaa8e0b8095",
       "tag": null
     },
     {
       "package": "kariricode/framework",
       "repository": "KaririCode-PHP/framework",
-      "revision": "4181330ac21388a4041795aaf6c6a2db0cde2d03",
+      "revision": "3f889d52b615ef7ca861f918437faf6748045c86",
       "tag": null
     },
     {
       "package": "kariricode/parser",
       "repository": "KaririCode-PHP/parser",
-      "revision": "87c9d353b82bae6e87dc707d0ba39d77f5b71dff",
+      "revision": "f9fc3e100af657d46d1343df3cba62e5e0d8a4fc",
       "tag": null
     },
     {
