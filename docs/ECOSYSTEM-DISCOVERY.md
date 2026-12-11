@@ -21,4 +21,4 @@ The initial snapshot and report are versioned separately from the active registr
 
 ## DevKit release gate
 
-DevKit PR #29 has successful CI and Code Quality at the pinned head. Its standalone downstream consumer passed portal PR #4 acceptance. The DevKit PR has been marked ready for maintainer review; this is not a release or merge. Review, merge, tagged release workflow and verification are still required. Preserve the preview toolchain and five admitted snapshots until release evidence is available.
+DevKit PR #29 was merged and released: the toolchain lock now pins DevKit v1.6.0. The five admitted components stay pinned by revision until each has a signed release tag; the DevKit component is already pinned by its tag, v1.6.0.

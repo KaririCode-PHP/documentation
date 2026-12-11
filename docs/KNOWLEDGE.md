@@ -1,6 +1,6 @@
 # Automated knowledge generation
 
-The toolchain lock pins the unreleased DevKit documentation implementation at 69f53d5. It is preview-only; release generation fails closed until the lock is explicitly replaced with an approved release revision. PHP 8.4 is required. No Composer install or project configuration is executed by the bridge.
+The toolchain lock pins the DevKit documentation implementation at the v1.6.0 release (`b099418`), 47 commits after the preview revision `69f53d5` it replaces, and marks it `release`. Release generation still needs release tags for every component and an explicit release approval. PHP 8.4 is required. No Composer install or project configuration is executed by the bridge.
 
 Use isolated fresh checkouts and an explicitly trusted local cache. First run the acquisition command in preview mode, then independently obtain the exact locked DevKit commit from its official HTTPS repository into a clean checkout with origin set to https://github.com/KaririCode-PHP/devkit.git.
 
