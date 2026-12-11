@@ -50,3 +50,17 @@ test('API pages render the docblock as structured text with highlighted examples
   const index=prepare([b]).get('components/kariricode/demo/v1.0.0.md');
   assert.match(index,/## Guides\n\n- \[Guide\]/);
 });
+test('a document links to the API page of the source file it names, in the page and in its Markdown twin',()=>{
+  const b=bundle();
+  const prefix='/components/kariricode/demo/v1.0.0/';
+  const api={path:prefix+'api/'+'b'.repeat(64)+'/',package:'kariricode/demo',version:'v1.0.0',kind:'api-candidate',title:'KaririCode\\Demo\\Runner',source:'src/Runner.php',line:9};
+  const text='# Run a pipeline\n\nBuild a [`Runner`](../../src/Runner.php) and read the [guide](../../README.md).';
+  const howTo={path:prefix+'documents/'+'c'.repeat(64)+'/',package:'kariricode/demo',version:'v1.0.0',kind:'document',title:'Run a pipeline',source:'docs/how-to/run.md',sha256:createHash('sha256').update(text).digest('hex')};
+  b.catalog.routes.push(api,howTo);
+  b.pages.push({route:api,content:{format:'api-reference',name:'KaririCode\\Demo\\Runner',kind:'class',phpDoc:'/** Runs every step of a pipeline. */',methods:[],members:[]}},{route:howTo,content:{format:'markdown',text}});
+  const files=prepare([b]);
+  const page=files.get(howTo.path.slice(1,-1)+'.md');
+  assert.match(page,/\[`Runner`\]\(\/components\/kariricode\/demo\/v1\.0\.0\/api\/b{64}\/\)/);
+  assert.match(page,/\[guide\]\(\/components\/kariricode\/demo\/v1\.0\.0\/documents\/a{64}\/\)/);
+  assert.match(files.get('components/kariricode/demo/v1.0.0.md'),/## How-to guides\n\n- \[Run a pipeline\]/);
+});

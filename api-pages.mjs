@@ -342,6 +342,8 @@ const SUPPORT = {
   evidence: ['Evidence index', 'the SHA-256 identity of every source file the pages were built from.'],
 };
 const DOCUMENT_GROUPS = [['document', 'Guides'], ['decision', 'Decision records'], ['specification', 'Specifications'], ['translation', 'Translations']];
+// The kinds of guide of KaririCode Specification §17.2 (Diátaxis), by the directory a component keeps them in.
+const GUIDE_KINDS = [['docs/tutorials/', 'Tutorials'], ['docs/how-to/', 'How-to guides'], ['docs/explanation/', 'Explanation']];
 
 /** The home of a component version: where to start, then its documents by kind. */
 export function componentHomeBody(scope, meta, { lead = '' } = {}) {
@@ -367,10 +369,15 @@ export function componentHomeBody(scope, meta, { lead = '' } = {}) {
   // Without an API index page, the declarations are listed here, so every page stays reachable.
   const declarations = scope.filter(p => p.content.format === 'api-reference');
   if (!api && declarations.length) parts.push('## API\n\n' + byNamespace(declarations).join('\n\n'));
+  const kindOf = page => GUIDE_KINDS.find(([directory]) => String(page.route.source ?? '').startsWith(directory))?.[1] ?? null;
+  const groups = [];
   for (const [kind, title] of DOCUMENT_GROUPS) {
     const docs = scope.filter(p => p.content.format === 'markdown' && p.route.kind === kind).sort((a, b) => cmp(heading(a), heading(b)));
-    if (docs.length) parts.push('## ' + title + '\n\n' + docs.map(p => entry(p, summaryOf(p))).join('\n'));
+    // Guides are listed by what they are for: to learn, to do, to understand; the rest stay "Guides".
+    if (kind === 'document') for (const [, guideTitle] of GUIDE_KINDS) groups.push([guideTitle, docs.filter(p => kindOf(p) === guideTitle)]);
+    groups.push([title, kind === 'document' ? docs.filter(p => kindOf(p) === null) : docs]);
   }
+  for (const [title, docs] of groups) if (docs.length) parts.push('## ' + title + '\n\n' + docs.map(p => entry(p, summaryOf(p))).join('\n'));
   const listed = new Set(['overview', 'api', ...Object.keys(SUPPORT), ...DOCUMENT_GROUPS.map(g => g[0])]);
   const rest = scope.filter(p => !listed.has(p.route.kind) && p.content.format !== 'api-reference');
   if (rest.length) parts.push('## Other pages\n\n' + rest.map(p => entry(p)).join('\n'));

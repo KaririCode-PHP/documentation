@@ -81,3 +81,20 @@ test('a decision record lists the declarations that cite it', () => {
 test('a one-line signature stays as declared', () => {
   assert.equal(signatureOf('function run(): void'), 'function run(): void');
 });
+
+test('the component home lists guides by what they are for', () => {
+  const { pages, home } = fixture();
+  const guide = (source, c, text) => ({ route: { path: prefix + 'documents/' + hex(c) + '/', package: 'kariricode/demo', version: 'v1.0.0', kind: 'document', title: source, source }, content: { format: 'markdown', text } });
+  const tutorial = guide('docs/tutorials/first-runner.md', 'd', '# Tutorial: your first runner\n\nIn this tutorial you build a runner of three steps and run it on a value.');
+  const howTo = guide('docs/how-to/retry.md', 'e', '# How to retry a step\n\nWrap a step in a retrying step when it may fail for a moment and succeed again.');
+  const explanation = guide('docs/explanation/order.md', 'f', '# Why steps run in order\n\nA runner keeps the order it was given, because each step may depend on the last.');
+  const usage = guide('docs/usage.md', '1', '# Usage\n\nThe usage guide gathers the options of the runner and what each one changes.');
+  const meta = new Map([[tutorial.route.path, { heading: 'Tutorial: your first runner' }], [howTo.route.path, { heading: 'How to retry a step' }], [explanation.route.path, { heading: 'Why steps run in order' }], [usage.route.path, { heading: 'Usage' }]]);
+  const body = componentHomeBody([...pages.filter(p => p !== home), tutorial, howTo, explanation, usage], meta);
+  const at = title => body.indexOf('## ' + title + '\n');
+  assert.ok(at('Tutorials') > at('Start here') && at('How-to guides') > at('Tutorials') && at('Explanation') > at('How-to guides') && at('Guides') > at('Explanation') && at('Decision records') > at('Guides'));
+  assert.match(body, /## Tutorials\n\n- \[Tutorial: your first runner\]\(\/components\/kariricode\/demo\/v1\.0\.0\/documents\/d{64}\/\): In this tutorial you build a runner of three steps and run it on a value\./);
+  assert.match(body, /## How-to guides\n\n- \[How to retry a step\]/);
+  assert.match(body, /## Explanation\n\n- \[Why steps run in order\]/);
+  assert.match(body, /## Guides\n\n- \[Usage\]/);
+});

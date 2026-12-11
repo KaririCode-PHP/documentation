@@ -4,7 +4,7 @@ import { fileURLToPath, pathToFileURL } from 'node:url';
 import { createHash } from 'node:crypto';
 import { apiCatalog, apiIndexBody, apiReferenceBody, componentHomeBody, referencedBy } from './api-pages.mjs';
 import { buildExplorer, explorerHtml } from './architecture-explorer.mjs';
-import { createContentMap } from './content-experience.mjs';
+import { createContentMap, resolveDocumentLinks } from './content-experience.mjs';
 import { buildNavigation } from './navigation.mjs';
 import { projectPortal } from './portal-model.mjs';
 import { labelFences } from './docblock.mjs';
@@ -45,7 +45,8 @@ function render(page, pages, contexts, meta, allMeta = new Map(), catalog = apiC
       // The verified text, with PHP fences labelled; decision records and
       // specifications then list the declarations and documents that cite them.
       const cited = referencedBy(page, catalog, allMeta);
-      body = labelFences(withoutLeadingHeading(content.text)).replace(/\s+$/, '') + (cited ? '\n\n' + cited : '');
+      const linked = resolveDocumentLinks(withoutLeadingHeading(content.text), contexts[route.path.slice(1,-1)+'.md']);
+      body = labelFences(linked).replace(/\s+$/, '') + (cited ? '\n\n' + cited : '');
       break;
     }
     case 'api-reference': {
