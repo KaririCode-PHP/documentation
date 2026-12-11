@@ -37,8 +37,9 @@ remain the source of truth; the portal does not execute their application code.
 
 The portal is in preview. The required documentation toolchain is pinned to the
 KaririCode DevKit v1.6.0 release in [registry/toolchain.json](registry/toolchain.json).
-The initial registry contains reviewed source snapshots, not approved component
-releases. Preview acceptance does not authorize production publication.
+The registry pins contract 2.12.3, exception 2.0.5 and DevKit 1.6.0 by their
+signed release tags, and framework, parser and processor-pipeline by reviewed
+source snapshots. Preview acceptance does not authorize production publication.
 
 The dependency lockfile is committed. The verification workflow exercises the
 real component build, repeatability, static links, browser acceptance and local
@@ -146,9 +147,9 @@ The full documentation shell and engineering centers are not yet fully localized
 
 ## Component registry
 
-[registry/components.json](registry/components.json) selects the pilot components
-and pins their exact Git revisions. An explicit preview flag is required for
-snapshots.
+[registry/components.json](registry/components.json) selects the components and
+pins their exact Git revisions; a component with a release also names its signed
+tag. An explicit preview flag is required for snapshots.
 
 ```bash
 npm run registry:plan -- --preview registry/components.json

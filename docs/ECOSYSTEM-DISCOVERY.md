@@ -2,7 +2,7 @@
 
 ## Purpose
 
-Separate discovery from admission. The observed public inventory has 54 repositories, five already admitted preview components, four reviewed Composer candidates, one legacy namespace requiring review, one archived repository, three non-component repositories and 40 repositories requiring source inspection. Repository visibility was taken from GitHub metadata; no non-public repository names are recorded in the inventory or the report. This is a point-in-time observation, not a claim that every public repository is a working PHP library.
+Separate discovery from admission. The observed public inventory has 54 repositories, six admitted components (three of them by signed release tags), four reviewed Composer candidates, one legacy namespace requiring review, one archived repository, three non-component repositories and 39 repositories requiring source inspection. Repository visibility was taken from GitHub metadata; no non-public repository names are recorded in the inventory or the report. This is a point-in-time observation, not a claim that every public repository is a working PHP library.
 
 ## Workflow
 
@@ -21,4 +21,4 @@ The initial snapshot and report are versioned separately from the active registr
 
 ## DevKit release gate
 
-DevKit PR #29 was merged and released: the toolchain lock now pins DevKit v1.6.0. The five admitted components stay pinned by revision until each has a signed release tag; the DevKit component is already pinned by its tag, v1.6.0.
+DevKit PR #29 was merged and released: the toolchain lock now pins DevKit v1.6.0. Contract 2.12.3 and exception 2.0.5, the first components that conform to Specification 4.5.0, are pinned by their signed tags, and the DevKit component by v1.6.0, now signed too. Framework, parser and processor-pipeline stay pinned by revision until each has a signed release tag.

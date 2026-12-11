@@ -41,10 +41,11 @@ test('committed inventory is classified without promoting a repository',async()=
  const [i,r,v]=await Promise.all(['ecosystem-inventory','components','reviewed-candidates'].map(n=>readFile(new URL('../registry/'+n+'.json',import.meta.url),'utf8').then(JSON.parse)));
  const report=classifyInventory(i,r,v);
  assert.equal(report.repositories.length,54);
- assert.equal(report.totals.admitted,5);
+ // Exception entered by an explicit registry change (2.0.5, signed), not by discovery.
+ assert.equal(report.totals.admitted,6);
  assert.equal(report.totals.candidate,4);
  assert.equal(report.totals['namespace-review'],1);
  assert.equal(report.totals.archived,1);
  assert.equal(report.totals['non-component'],3);
- assert.equal(report.totals['requires-inspection'],40);
+ assert.equal(report.totals['requires-inspection'],39);
 });

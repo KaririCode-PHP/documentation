@@ -1,6 +1,6 @@
 # Component acquisition
 
-The initial registry contains five explicitly selected preview components, with Composer identities and main commit IDs checked against GitHub on 2026-12-07. These are snapshots, not approved releases. The registry intentionally does not enumerate or publish every organization repository.
+The registry contains six explicitly selected components. Contract 2.12.3, exception 2.0.5 and DevKit 1.6.0 are pinned by their signed release tags; framework, parser and processor-pipeline are preview snapshots, pinned by the main commits whose Composer identities were checked against GitHub on 2026-12-07, until each has a signed release. The registry intentionally does not enumerate or publish every organization repository.
 
 ~~~sh
 npm run registry:plan -- --preview registry/components.json

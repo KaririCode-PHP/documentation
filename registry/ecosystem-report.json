@@ -3,12 +3,12 @@
   "organization": "KaririCode-PHP",
   "observedOn": "2026-12-08",
   "totals": {
-    "admitted": 5,
+    "admitted": 6,
     "archived": 1,
     "candidate": 4,
     "namespace-review": 1,
     "non-component": 3,
-    "requires-inspection": 40
+    "requires-inspection": 39
   },
   "repositories": [
     {
@@ -79,8 +79,8 @@
       "repository": "KaririCode-PHP/contract",
       "status": "admitted",
       "package": "kariricode/contract",
-      "revision": "de1903f65d512a5d090c7f42dd0cb70f062de99c",
-      "tag": null
+      "revision": "14b1de474fdb6767243cc6c6d02d76269f862d6c",
+      "tag": "v2.12.3"
     },
     {
       "repository": "KaririCode-PHP/data-structure",
@@ -106,8 +106,8 @@
       "repository": "KaririCode-PHP/devkit",
       "status": "admitted",
       "package": "kariricode/devkit",
-      "revision": "60646a8e7583fbc7b43be61f524b56ddef2fc6f8",
-      "tag": null
+      "revision": "b099418de1ec101552c333c8d20facaa8e0b8095",
+      "tag": "v1.6.0"
     },
     {
       "repository": "KaririCode-PHP/documentation",
@@ -135,13 +135,16 @@
     },
     {
       "repository": "KaririCode-PHP/exception",
-      "status": "requires-inspection"
+      "status": "admitted",
+      "package": "kariricode/exception",
+      "revision": "e4dcabe81e6e41cf18b50017355a0a60e353f44f",
+      "tag": "v2.0.5"
     },
     {
       "repository": "KaririCode-PHP/framework",
       "status": "admitted",
       "package": "kariricode/framework",
-      "revision": "283dcf75b00addd6282f9bf15e314acdc7866154",
+      "revision": "3f889d52b615ef7ca861f918437faf6748045c86",
       "tag": null
     },
     {
@@ -188,7 +191,7 @@
       "repository": "KaririCode-PHP/parser",
       "status": "admitted",
       "package": "kariricode/parser",
-      "revision": "87c9d353b82bae6e87dc707d0ba39d77f5b71dff",
+      "revision": "f9fc3e100af657d46d1343df3cba62e5e0d8a4fc",
       "tag": null
     },
     {
