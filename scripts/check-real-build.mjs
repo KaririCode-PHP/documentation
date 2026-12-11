@@ -1,4 +1,4 @@
-import { readFile, stat } from 'node:fs/promises';
+import { readdir, readFile, stat } from 'node:fs/promises';
 import { join } from 'node:path';
 import assert from 'node:assert/strict';
 import { arfaLabel } from '../conformance.mjs';
@@ -42,4 +42,10 @@ for(const locale of ['en','pt-BR']){
 }
 const center=await readFile(join(dist,'centers/architecture/index.html'),'utf8');
 for(const c of model.components.filter(c=>c.arfa))assert.ok(center.includes(arfaLabel(c.arfa)),'Architecture Center without the declared level of '+c.package);
+// The real pages bring Expressive Code's ec.<hash>.css and .js into _astro/: every file there
+// has a content hash in its name, and the server must cache it for a year.
+const { CACHE, cacheControl } = await import('../geo-integration.mjs');
+const assets=(await readdir(join(dist,'_astro'),{withFileTypes:true})).filter(e=>e.isFile()&&e.name!=='.htaccess').map(e=>e.name);
+for(const name of assets)assert.equal(cacheControl(name),CACHE.immutable,'a year of cache for _astro/'+name);
+assert.ok(assets.some(name=>/^ec\./.test(name)),'Expressive Code assets in _astro/');
 console.log('Verified '+routes+' real component routes and portal entry points; '+declared.length+' declared ARFA levels match the sources and the ARFA page.');
