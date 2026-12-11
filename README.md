@@ -154,7 +154,8 @@ snapshots.
 npm run registry:plan -- --preview registry/components.json
 ```
 
-Acquisition checks repository, revision, tag (when supplied) and Composer identity.
+Acquisition checks repository, revision, tag (when supplied) and Composer identity;
+a supplied tag must be annotated and signed by a key in `registry/allowed_signers`.
 It never chooses the latest tag automatically. See [Registry](docs/REGISTRY.md)
 and [Knowledge generation](docs/KNOWLEDGE.md) for the separate acquisition and
 export commands.

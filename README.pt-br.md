@@ -146,7 +146,8 @@ npm run registry:plan -- --preview registry/components.json
 ```
 
 A aquisição verifica repositório, revisão, tag quando fornecida e identidade
-Composer. Não seleciona automaticamente a tag mais recente. Consulte
+Composer; uma tag fornecida precisa ser anotada e assinada por uma chave de
+`registry/allowed_signers`. Não seleciona automaticamente a tag mais recente. Consulte
 [Registro](docs/REGISTRY.md) e [Geração de conhecimento](docs/KNOWLEDGE.md).
 
 ## Arquitetura

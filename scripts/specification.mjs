@@ -20,6 +20,7 @@ import { existsSync, mkdirSync, readFileSync, rmSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { git } from './git.mjs';
+import { verifySignedTag } from './signed-tag.mjs';
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 export const REGISTRY = JSON.parse(readFileSync(join(ROOT, 'registry/specification.json'), 'utf8'));
@@ -32,7 +33,6 @@ if (REGISTRY.tag !== null && !/^v\d+\.\d+\.\d+$/.test(REGISTRY.tag)) {
 }
 
 const sha256 = bytes => createHash('sha256').update(bytes).digest('hex');
-const SIGNERS = join(ROOT, 'registry/allowed_signers');
 export const checkoutDir = () => join(ROOT, '.cache', 'specification', REGISTRY.revision);
 
 const hasTag = dir => {
@@ -69,13 +69,7 @@ function verifyRelease(dir, version, pin) {
   const ref = `refs/tags/${tag}`;
   if (tag !== `v${version}`) throw new Error(`registry/specification.json names the tag ${tag}, but ${pin} is version ${version}`);
   if (!hasTag(dir)) throw new Error(`The release tag ${tag} of ${pin} is not fetched: run npm run specs:fetch`);
-  if (git(dir, ['cat-file', '-t', ref]) !== 'tag') throw new Error(`${tag} is not an annotated tag, so it carries no signature`);
-  if (git(dir, ['rev-parse', `${ref}^{commit}`]) !== REGISTRY.revision) throw new Error(`${tag} does not point at the pinned ${REGISTRY.revision}`);
-  try {
-    git(dir, ['-c', 'gpg.ssh.program=ssh-keygen', '-c', `gpg.ssh.allowedSignersFile=${SIGNERS}`, 'verify-tag', ref]);
-  } catch (error) {
-    throw new Error(`The signature of ${tag} does not verify against registry/allowed_signers: ${error.message}`);
-  }
+  verifySignedTag(dir, tag, REGISTRY.revision);
   const tagger = /^tagger .+ (\d+) ([+-])(\d{2})(\d{2})$/m.exec(git(dir, ['cat-file', 'tag', ref]));
   if (!tagger) throw new Error(`${tag} has no tagger line`);
   const offset = (tagger[2] === '-' ? -1 : 1) * (Number(tagger[3]) * 60 + Number(tagger[4])) * 60;
