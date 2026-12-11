@@ -91,9 +91,9 @@ export const MODULES = [
     sections: '§13–§19',
     h1: 'Code Standardization',
     title: `Code Standardization: KaririCode Specification ${VERSION}`,
-    description: `Part III of the KaririCode Specification ${VERSION}: complexity budgets, method design, connascence, naming, documentation, antipatterns and testing.`,
-    lede: 'Part III sets the complexity budgets, the method and module design rules that reconcile Martin and Ousterhout, connascence as the coupling metric, the naming conventions, the documentation standard with its four kinds of document and examples that run, the prohibited antipatterns and the testing standard, with property-based and mutation testing.',
-    pt: { name: 'Parte III, Padronização de código', covers: 'Orçamentos de complexidade, desenho de métodos (Martin × Ousterhout), conascença, nomes, documentação, antipadrões e padrão de testes' },
+    description: `Part III of the KaririCode Specification ${VERSION}: complexity budgets, algorithmic cost, performance, method design, naming, documentation and testing.`,
+    lede: 'Part III sets the complexity budgets, the algorithmic cost a measurement proves and how performance is measured, the method and module design rules that reconcile Martin and Ousterhout, connascence as the coupling metric, the naming conventions, the documentation standard with examples that run, the prohibited antipatterns and the testing standard, with property-based and mutation testing.',
+    pt: { name: 'Parte III, Padronização de código', covers: 'Orçamentos de complexidade, custo algorítmico e desempenho medido, desenho de métodos (Martin × Ousterhout), conascença, nomes, documentação, antipadrões e padrão de testes' },
   },
   {
     file: '04-Security.md',
