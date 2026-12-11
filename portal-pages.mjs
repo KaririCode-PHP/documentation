@@ -5,10 +5,23 @@
 
 import { readFileSync } from 'node:fs';
 import { fitDescription, fitTitle, repoFile } from './site-identity.mjs';
+import { arfaLabel } from './conformance.mjs';
+import { arfaSummary } from './arfa/summary.mjs';
 
 let modelCache = null;
 const model = () => (modelCache ??= JSON.parse(readFileSync(repoFile('generated-portal-model.json'), 'utf8')));
 const plural = (n, one, many) => `${n} ${n === 1 ? one : many}`;
+
+/** What the admitted sources declare, e.g. "All 4 components declare ARFA 1.3, level 1 (Core)". */
+export function declaredConformance(components) {
+  const groups = new Map();
+  for (const c of components) if (c.arfa) groups.set(arfaLabel(c.arfa), (groups.get(arfaLabel(c.arfa)) ?? 0) + 1);
+  if (!groups.size) return 'No component declares an ARFA level in its source yet.';
+  const n = components.length;
+  const parts = [...groups].sort(([a], [b]) => (a < b ? -1 : 1)).map(([label, k]) => `${k} ${k === 1 ? 'declares' : 'declare'} ${label}`);
+  if (groups.size === 1 && [...groups.values()][0] === n) return `${n === 1 ? 'The component declares' : `All ${n} components declare`} ${[...groups.keys()][0]} in their source.`;
+  return `Of the ${plural(n, 'component', 'components')}, ${parts.join('; ')} in their source.`;
+}
 
 /** Lead paragraph of each workspace: the answer first, with the measured counts. */
 export function centerLead(center) {
@@ -18,7 +31,7 @@ export function centerLead(center) {
     case 'ecosystem':
       return `The Ecosystem Explorer lists ${n} at pinned source revisions, with ${totals.api} API declarations and ${totals.documents} source documents. Each card links to the README, the API reference and the architecture of its component.`;
     case 'architecture':
-      return `The Architecture Center maps ${totals.edges} declared dependency references across ${n}, with namespace metrics and ${plural(totals.cycles, 'detected cycle', 'detected cycles')}. The graph explorer shows the same static relationships; they are not runtime traces.`;
+      return `The Architecture Center presents ARFA ${arfaSummary().version}, the reference architecture of the ${n}: five principles, a layered data flow and three conformance levels. ${declaredConformance(components)} It also maps ${totals.edges} declared dependency references and ${plural(totals.cycles, 'detected cycle', 'detected cycles')}, static relationships rather than runtime traces.`;
     case 'engineering':
       return `The Engineering Center connects ${totals.documents} source documents, decision records and specifications of ${n} to their contracts, ${plural(totals.traceLinks, 'declared traceability link', 'declared traceability links')} and ${plural(totals.evidence, 'evidence identity', 'evidence identities')}.`;
     case 'observatory':
@@ -42,10 +55,10 @@ function centers() {
     },
     architecture: {
       heading: 'Architecture Center',
-      title: fitTitle(['Architecture Center: dependencies, metrics and cycles', 'Architecture Center']),
+      title: fitTitle(['Architecture Center: ARFA, conformance and dependencies', 'Architecture Center: ARFA and dependencies', 'Architecture Center']),
       description: fitDescription([
-        `The Architecture Center maps ${totals.edges} declared dependency references across ${plural(n, 'component', 'components')}, with namespace metrics and ${plural(totals.cycles, 'cycle', 'cycles')}.`,
-        ['Static relationships from the source, not runtime traces.', 'Static relationships only.'],
+        [`The Architecture Center presents ARFA ${arfaSummary().version}, the reference architecture of the KaririCode components, and the conformance level each one declares.`, `ARFA ${arfaSummary().version}, the reference architecture of the KaririCode components, and the level each one declares.`],
+        [`It maps ${totals.edges} declared dependency references.`, 'Dependencies are static, not runtime traces.'],
       ]),
     },
     engineering: {

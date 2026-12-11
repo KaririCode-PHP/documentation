@@ -4,6 +4,9 @@
 import model from '../../generated-portal-model.json';
 import StitchIcon from './StitchIcon.astro';
 import SiteFooter from './SiteFooter.astro';
+import { arfaSummary } from '../../arfa/summary.mjs';
+import { inline } from '../../arfa/render.mjs';
+import { arfaLabel } from '../../conformance.mjs';
 
 const { center = 'ecosystem', locale = 'en' } = Astro.props;
 const pt = locale === 'pt-BR';
@@ -20,11 +23,77 @@ const stats = [[model.components.length, t('Component versions', 'Versões de co
 const maxRefs = Math.max(1, ...model.components.map((c: any) => c.stats.edges));
 const maxApi = Math.max(1, ...model.components.map((c: any) => c.stats.api));
 const versionLabel = (v: string) => (/^[a-f0-9]{40}$/.test(v) ? 'Snapshot ' + v.slice(0, 12) : v);
+// ARFA, the reference architecture: texts from the specification page (arfa/summary.mjs);
+// the level of each component is the declaration read from its admitted source.
+const arfa = arfaSummary(locale);
+const applied = new Map(arfa.packages.items.map((i: any) => [i.package, i]));
+const declaredGroups = [...model.components.reduce((groups: Map<string, string[]>, c: any) => {
+  const key = c.arfa ? arfaLabel(c.arfa) : '';
+  return groups.set(key, [...(groups.get(key) ?? []), c.package.split('/')[1]]);
+}, new Map<string, string[]>()).entries()].sort(([a], [b]) => (a === '' ? 1 : b === '' ? -1 : a < b ? -1 : 1));
 ---
 <div class="kc-page kc-workspace kc-experience not-content" lang={locale} data-center={center}>
   <div class="kc-container">
     <p class="kc-status-line"><span class="kc-dot" aria-hidden="true"></span>{model.mode === 'preview' ? t('Verified knowledge preview · pinned source revisions', 'Prévia de conhecimento verificado · revisões fixadas') : t('Release knowledge · reviewed source revisions', 'Conhecimento de release · revisões revisadas')}</p>
   </div>
+
+  {center === 'architecture' && (
+    <section class="kc-container" aria-labelledby="kc-arfa-title">
+      <div class="kc-panel">
+        <div class="kc-card kc-callout">
+          <div>
+            <p class="kc-eyebrow">{t('Reference architecture', 'Arquitetura de referência')}</p>
+            <h2 id="kc-arfa-title">ARFA {arfa.version}, Adaptive Reactive Flow Architecture</h2>
+            <p>{t('The components follow ARFA: input prepared at the system boundary, immutable states, composable processors and adaptive control by explicit rules. The specification, with its formal core, is published on its own page.', 'Os componentes seguem a ARFA: entrada preparada na fronteira do sistema, estados imutáveis, processadores componíveis e controle adaptativo por regras explícitas. A especificação, com seu núcleo formal, está publicada em página própria.')}</p>
+          </div>
+          <a class="kc-button kc-button-primary" href={arfa.url}><StitchIcon name="menu_book" size={16} /><span>{t('Read the ARFA specification', 'Ler a especificação ARFA')}</span><StitchIcon name="open_in_new" size={16} /></a>
+        </div>
+
+        <section class="kc-analysis" aria-labelledby="kc-arfa-principles">
+          <div class="kc-analysis-head"><div><p class="kc-eyebrow">{t('ARFA / principles', 'ARFA / princípios')}</p><h2 id="kc-arfa-principles">{arfa.principles.heading}</h2></div><a class="kc-arrow-link" href={arfa.principles.href}>{t('Formal statements', 'Enunciados formais')}<StitchIcon name="open_in_new" size={14} /></a></div>
+          <ol class="kc-arfa-list kc-arfa-principles">
+            {arfa.principles.items.map((p: any) => (
+              <li class="kc-card">
+                <h3><span class="kc-chip kc-mono kc-tone-primary">{p.code}</span><a href={p.href}>{p.name}</a></h3>
+                <p set:html={inline(p.text)} />
+              </li>
+            ))}
+          </ol>
+        </section>
+
+        <section class="kc-analysis" aria-labelledby="kc-arfa-layers">
+          <div class="kc-analysis-head"><div><p class="kc-eyebrow">{t('ARFA / architecture', 'ARFA / arquitetura')}</p><h2 id="kc-arfa-layers">{t('Layers and data flow', 'Camadas e fluxo de dados')}</h2></div><a class="kc-arrow-link" href={arfa.architecture.href}>{t('Separation of concerns', 'Separação de responsabilidades')}<StitchIcon name="open_in_new" size={14} /></a></div>
+          <ol class="kc-arfa-list kc-arfa-layers" aria-label={arfa.architecture.label}>
+            {arfa.architecture.layers.map((l: any) => (
+              <li class="kc-card">
+                <h3>{l.name}</h3>
+                <span class="kc-arfa-detail">{l.detail}</span>
+                <p set:html={inline(l.role)} />
+              </li>
+            ))}
+          </ol>
+          <p class="kc-note" set:html={inline(arfa.architecture.feedback)} />
+        </section>
+
+        <section class="kc-analysis" aria-labelledby="kc-arfa-levels">
+          <div class="kc-analysis-head"><div><p class="kc-eyebrow">{t('ARFA / conformance', 'ARFA / conformidade')}</p><h2 id="kc-arfa-levels">{arfa.conformance.heading}</h2></div><a class="kc-arrow-link" href={arfa.conformance.href}>{t('Features by level', 'Recursos por nível')}<StitchIcon name="open_in_new" size={14} /></a></div>
+          <ol class="kc-arfa-list kc-arfa-levels">
+            {arfa.conformance.levels.map((l: any) => (
+              <li class="kc-card">
+                <h3><span class="kc-chip kc-mono kc-tone-secondary">{t('Level', 'Nível')} {l.level}</span>{l.name}</h3>
+                <p set:html={inline(l.adds)} />
+                <p class="kc-note"><strong>Runtime:</strong> <span set:html={inline(l.runtime)} /></p>
+              </li>
+            ))}
+          </ol>
+          <p class="kc-note">{t('Each level contains the one before. A package declares its level in composer.json, and the catalog below shows the declaration read from each admitted source revision.', 'Cada nível contém o anterior. Um pacote declara seu nível no composer.json, e o catálogo abaixo mostra a declaração lida de cada revisão de fonte admitida.')}</p>
+          <ul class="kc-arfa-declared" aria-label={t('Declared conformance of the admitted components', 'Conformidade declarada dos componentes admitidos')}>
+            {declaredGroups.map(([label, names]) => <li><span class:list={['kc-chip kc-mono', label && 'kc-tone-secondary']}>{label || t('No ARFA declaration', 'Sem declaração ARFA')}</span><span class="kc-mono-sm">{names.join(', ')}</span></li>)}
+          </ul>
+        </section>
+      </div>
+    </section>
+  )}
 
   {center === 'architecture' && (
     <section class="kc-container">
@@ -77,6 +146,12 @@ const versionLabel = (v: string) => (/^[a-f0-9]{40}$/.test(v) ? 'Snapshot ' + v.
             <header class="kc-decision-head"><span class="kc-eyebrow">{t('Package', 'Pacote')}</span><span class="kc-chip kc-mono" title={c.version}>{versionLabel(c.version)}</span></header>
             <h3><a href={c.overview}>{c.package}</a></h3>
             <p class="kc-body-sm">{descriptors[c.package] ?? t('Source-verified component documentation.', 'Documentação de componente verificada na fonte.')}</p>
+            {center === 'architecture' && (
+              <div class="kc-arfa-component">
+                <span class:list={['kc-chip kc-mono', c.arfa && 'kc-tone-secondary']}>{c.arfa ? arfaLabel(c.arfa) : t('No ARFA declaration', 'Sem declaração ARFA')}</span>
+                {c.arfa && applied.get(c.package)?.level === c.arfa.level && <p class="kc-body-sm" set:html={inline(applied.get(c.package).how)} />}
+              </div>
+            )}
             <div class="kc-component-stats">
               {center === 'architecture' ? <><span><strong>{c.stats.edges}</strong> references</span><span><strong>{c.stats.cycles}</strong> cycles</span></> : center === 'engineering' || center === 'observatory' ? <><span><strong>{c.stats.traceLinks}</strong> trace links</span><span><strong>{c.stats.evidence}</strong> evidence sources</span></> : <><span><strong>{c.stats.documents}</strong> {t('docs', 'documentos')}</span><span><strong>{c.stats.api}</strong> {t('API declarations', 'declarações de API')}</span></>}
             </div>

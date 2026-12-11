@@ -4,6 +4,7 @@ import { fileURLToPath } from 'node:url';
 import { spawnSync } from 'node:child_process';
 import { git } from './git.mjs';
 import { plan } from './registry.mjs';
+import { arfaDeclaration } from '../conformance.mjs';
 
 const here=fileURLToPath(new URL('./',import.meta.url));
 const registry=JSON.parse(await readFile(new URL('../registry/components.json',import.meta.url),'utf8'));
@@ -41,6 +42,10 @@ try {
       const input=join(unit,'registry.json'),checkout=join(unit,'checkout'),artifacts=join(unit,'artifacts');
       await writeFile(input,JSON.stringify({schemaVersion:'1.0',components:[{package:entry.package,repository:entry.repository,revision:entry.revision,tag:entry.tag}]}),{flag:'wx'});
       run('acquire.mjs',['--preview',input,checkout]);
+      // The ARFA level the package declares, read from the verified checkout
+      // (exact revision, clean tree, composer name checked by acquire.mjs).
+      row.stage='conformance';
+      row.arfa=arfaDeclaration(JSON.parse(await readFile(join(checkout,entry.directory,'composer.json'),'utf8')));
       row.stage='knowledge';
       run('generate.mjs',['--preview',checkout,tool,artifacts,cache]);
       const manifest=JSON.parse(await readFile(join(artifacts,'manifest.json'),'utf8'));

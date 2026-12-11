@@ -79,7 +79,7 @@ function render(page, pages, contexts, meta, allMeta = new Map()) {
   return head + lead + body.replace(/\s+$/, '') + '\n\n## Provenance\n\n' + metadata + navigation + languages;
 }
 
-export function prepare(bundles, preview = false, includeResources = false) {
+export function prepare(bundles, preview = false, includeResources = false, conformance = {}) {
   const pages = [];
   const paths = new Set();
   for (const bundle of bundles) {
@@ -107,7 +107,7 @@ export function prepare(bundles, preview = false, includeResources = false) {
   const files = new Map([['index.md',frontmatter('KaririCode Engineering Portal') + 'Brazilian roots. Global engineering.\n\n## Components\n\n'
     + pages.filter(p => p.route.kind === 'overview' && p.content.format === 'navigation').map(p => '- ' + link(p) + ' — ' + text(p.route.version)).join('\n') + '\n']]);
   for (const page of pages) files.set(page.route.path.slice(1,-1) + '.md', render(page,pages,resources.contexts,metadataByPath.get(page.route.path),metadataByPath));
-  return includeResources ? {files,resources,navigation:buildNavigation(pages),portal:projectPortal(pages,preview)} : files;
+  return includeResources ? {files,resources,navigation:buildNavigation(pages),portal:projectPortal(pages,preview,conformance)} : files;
 }
 
 async function main(args) {
@@ -115,9 +115,12 @@ async function main(args) {
   if (preview) args.shift();
   let federation = null;
   if (args[0]?.startsWith('--federation=')) federation = JSON.parse(await readFile(args.shift().slice(13),'utf8'));
-  if (!args.length) throw new Error('Usage: node prepare.mjs [--preview] [--federation=FILE] BUNDLE...');
+  // ARFA declarations by package, as recorded by the acceptance runner.
+  let conformance = {};
+  if (args[0]?.startsWith('--conformance=')) conformance = JSON.parse(args.shift().slice(14));
+  if (!args.length) throw new Error('Usage: node prepare.mjs [--preview] [--federation=FILE] [--conformance=JSON] BUNDLE...');
   const bundles = await Promise.all(args.map(async path => JSON.parse(await readFile(path,'utf8'))));
-  const {files,resources,navigation,portal} = prepare(bundles,preview,true);
+  const {files,resources,navigation,portal} = prepare(bundles,preview,true,conformance);
   const explorer = explorerHtml(buildExplorer(bundles,federation,preview));
   const root = fileURLToPath(new URL('./src/content/docs/',import.meta.url));
   await mkdir(dirname(root), { recursive: true });

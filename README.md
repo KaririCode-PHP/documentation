@@ -134,7 +134,7 @@ Do not combine the two preparation examples in the same generated workspace.
 | Workspace | Purpose |
 |---|---|
 | Ecosystem Explorer | Discover component versions, guides and API surfaces |
-| Architecture Center | Inspect declared dependencies, cycles and namespace metrics |
+| Architecture Center | Read the ARFA principles, layers and conformance levels, the level each component declares, and its declared dependencies, cycles and namespace metrics |
 | Engineering Center | Navigate specifications, contracts, traceability and evidence |
 | Engineering Observatory | Inspect observed knowledge inventory and its limitations |
 | API reference | Browse extracted declarations and their source identities |

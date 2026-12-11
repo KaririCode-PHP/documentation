@@ -127,7 +127,7 @@ Não combine os dois exemplos de preparação no mesmo workspace gerado.
 | Centro | Finalidade |
 |---|---|
 | Ecosystem Explorer | Descobrir versões, guias e superfícies de API |
-| Architecture Center | Inspecionar dependências, ciclos e métricas de namespaces |
+| Architecture Center | Ler os princípios, as camadas e os níveis de conformidade da ARFA, o nível que cada componente declara, e as dependências, ciclos e métricas de namespaces declarados |
 | Engineering Center | Navegar por especificações, contratos, rastreabilidade e evidências |
 | Engineering Observatory | Inspecionar inventário de conhecimento e suas limitações |
 | API reference | Consultar declarações extraídas e suas fontes |

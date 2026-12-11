@@ -501,6 +501,32 @@ body { -webkit-font-smoothing: antialiased; -moz-osx-font-smoothing: grayscale; 
 }
 @media (min-width: 64rem) { .kc-component-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
 
+/* ARFA in the Architecture Center: principles, layers and levels come from the
+   specification page (arfa/summary.mjs); the declared levels from each source. */
+.kc-arfa-list { display: grid; grid-template-columns: 1fr; gap: 12px; margin: 0; padding: 0; list-style: none; }
+.kc-arfa-list > li { display: flex; flex-direction: column; gap: 6px; min-width: 0; padding: 16px; }
+.kc-arfa-list h3 { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; font: 600 14px/20px var(--kc-font-body); color: var(--kc-on-surface); }
+.kc-arfa-list h3 a { color: var(--kc-on-surface); text-decoration: underline; text-decoration-color: var(--kc-outline); text-underline-offset: 0.2em; }
+.kc-arfa-list h3 a:hover { color: var(--kc-primary); text-decoration-color: currentColor; }
+.kc-arfa-list p { font: 400 13px/20px var(--kc-font-body); color: var(--kc-on-surface-variant); }
+.kc-arfa-list p.kc-note { font-size: 12px; line-height: 18px; }
+.kc-arfa-list code, .kc-analysis .kc-note code, .kc-arfa-component code { font: 500 12px/18px var(--kc-font-mono); overflow-wrap: anywhere; }
+.kc-arfa-layers > li { border-left: 2px solid var(--kc-gold); }
+.kc-arfa-detail { font: 500 12px/16px var(--kc-font-mono); color: var(--kc-primary); overflow-wrap: anywhere; }
+.kc-arfa-declared { display: flex; flex-direction: column; gap: 8px; margin: 0; padding: 0; list-style: none; }
+.kc-arfa-declared li { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 12px; color: var(--kc-on-surface-variant); }
+.kc-arfa-component { display: flex; flex-direction: column; align-items: flex-start; gap: 6px; }
+@media (min-width: 48rem) {
+  .kc-arfa-principles { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .kc-arfa-levels { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}
+@media (min-width: 64rem) {
+  .kc-arfa-principles { grid-template-columns: repeat(6, minmax(0, 1fr)); }
+  .kc-arfa-principles > li { grid-column: span 2; }
+  .kc-arfa-principles > li:nth-child(4) { grid-column: 2 / span 2; }
+  .kc-arfa-layers { grid-template-columns: repeat(5, minmax(0, 1fr)); }
+}
+
 @media (prefers-reduced-motion: reduce) {
   .kc-page *, .kc-header *, .kc-hero * { transition: none !important; scroll-behavior: auto !important; }
 }
