@@ -5,7 +5,7 @@
 // declarations, counts); nothing is invented. Titles and descriptions follow
 // the search gate (site-identity.mjs): unique, fact first, inside the limits.
 
-import { decisionMeta, docLines, firstSentence, markdownParagraph, markdownTitle, readingMinutes, sections } from './portal-highlights.mjs';
+import { decisionMeta, docLines, firstSentence, inlineTags, markdownParagraph, markdownTitle, readingMinutes, sections } from './portal-highlights.mjs';
 import { clean, fitDescription, fitTitle, sentence, shortenHeading, titleText, words, LIMITS } from './site-identity.mjs';
 
 const list = value => (Array.isArray(value) ? value : []);
@@ -22,14 +22,14 @@ const DOCUMENT_KIND = {
 };
 
 /** A phpDoc summary as one complete sentence (no ellipsis), or null. */
-function phpDocSentence(doc) {
+export function phpDocSentence(doc) {
   const buffer = [];
   for (const line of docLines(doc)) {
     if (!line.trim()) { if (buffer.length) break; continue; }
     if (line.trim().startsWith('@')) break;
     buffer.push(line.trim());
   }
-  const value = buffer.length ? firstSentence(buffer.join(' '), 1000) : '';
+  const value = buffer.length ? firstSentence(inlineTags(buffer.join(' ')), 1000) : '';
   return value && !value.endsWith('…') ? sentence(value) : null;
 }
 
@@ -67,7 +67,7 @@ export function documentParagraph(text) {
 }
 
 /** The first sentence of a Markdown document, complete, or null. */
-function documentSentence(text) {
+export function documentSentence(text) {
   const paragraph = documentParagraph(text);
   const value = paragraph ? firstSentence(paragraph, 1000) : '';
   return value && !value.endsWith('…') ? sentence(value) : null;

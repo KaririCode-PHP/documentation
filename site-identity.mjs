@@ -214,8 +214,14 @@ const DASH = /\s*—\s*/g;
 
 /** Collapses whitespace and removes Markdown emphasis that leaks into plain text. */
 export function clean(value) {
+  // Code spans keep their text (`var_dump()`, `__construct()`); elsewhere the
+  // marks of emphasis go, but not an underscore inside a word (snake_case).
   return String(value ?? '')
-    .replace(/[`*_]/g, '')
+    .split(/(`+[^`]+`+)/)
+    .map((part, index) => index % 2
+      ? part.replace(/`/g, '')
+      : part.replace(/[`*]/g, '').replace(/(^|[^\p{L}\p{N}])_+|_+(?![\p{L}\p{N}])/gu, '$1'))
+    .join('')
     .replace(/\s+/g, ' ')
     .trim();
 }
@@ -251,12 +257,12 @@ export function fitTitle(candidates, max = LIMITS.title[1]) {
 
 /**
  * Shortens a long heading by removing its trailing qualifiers ("A: B, C and D"
- * → "A: B, C" → "A: B"), never below the first separator. Used for <title> only;
+ * → "A: B, C" → "A: B"; "&" counts as "and"), never below the first separator. Used for <title> only;
  * the visible heading keeps the author's wording.
  */
 export function shortenHeading(value, max = LIMITS.title[1]) {
   let text = titleText(value);
-  const separators = [', ', ' and ', ' with ', ' by ', ' for ', ' on ', ' in ', ': ', ' (', ' - '];
+  const separators = [', ', ' and ', ' & ', ' with ', ' by ', ' for ', ' on ', ' in ', ': ', ' (', ' - '];
   while (text.length > max) {
     let cut = -1;
     for (const s of separators) {

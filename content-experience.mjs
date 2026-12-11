@@ -1,5 +1,8 @@
 import { createHash } from 'node:crypto';
 import { posix } from 'node:path';
+import { fromMarkdown } from 'mdast-util-from-markdown';
+import { gfmTableFromMarkdown } from 'mdast-util-gfm-table';
+import { gfmTable } from 'micromark-extension-gfm-table';
 
 const sha = bytes => createHash('sha256').update(bytes).digest('hex');
 const list = value => Array.isArray(value) ? value : [];
@@ -14,6 +17,15 @@ export function createContentMap(bundles, pages) {
   const documents = new Map();
   const assets = new Map();
   const groups = new Map();
+  // A link from a document to a source file reaches the API page of the one
+  // declaration that file holds; a file with several declarations is left out.
+  const declarations = new Map();
+  for (const page of pages) {
+    const r = page.route;
+    if (page.content.format !== 'api-reference' || !safeSource(r.source)) continue;
+    const identity=key(r)+'\0'+r.source;
+    declarations.set(identity,declarations.has(identity)?null:r.path);
+  }
   for (const page of pages) {
     const r = page.route;
     if (page.content.format !== 'markdown' || !safeSource(r.source)) continue;
@@ -24,6 +36,7 @@ export function createContentMap(bundles, pages) {
     if (!groups.has(group)) groups.set(group,[]);
     groups.get(group).push(r);
   }
+  for (const [identity,path] of declarations) if (path!==null&&!documents.has(identity)) documents.set(identity,path);
   for (const bundle of bundles) {
     const components=list(bundle.catalog.components);
     if (list(bundle.assets).length && components.length!==1) throw new Error('Ambiguous asset component');
@@ -70,4 +83,34 @@ export function resolveReference(url,context,image=false) {
   if(!map||!Object.hasOwn(map,path))return null;
   const target=map[path];
   return typeof target==='string'?target+fragment:null;
+}
+
+/**
+ * The Markdown of a component document with its repository-relative links
+ * replaced by the portal pages they resolve to, so the page and its Markdown
+ * twin link to what the site publishes. A link that resolves to nothing is
+ * left as written; code, fences and images are not touched.
+ */
+export function resolveDocumentLinks(markdown, context) {
+  const source = String(markdown ?? '');
+  if (!context) return source;
+  const tree = fromMarkdown(source, { extensions: [gfmTable()], mdastExtensions: [gfmTableFromMarkdown()] });
+  const edits = [];
+  const visit = node => {
+    if ((node.type === 'link' || node.type === 'definition') && node.position) {
+      const target = resolveReference(node.url, context);
+      if (target) {
+        const start = node.position.start.offset, end = node.position.end.offset;
+        const raw = source.slice(start, end);
+        const marker = node.type === 'link' ? '](' + node.url : ': ' + node.url;
+        const at = node.type === 'link' ? raw.lastIndexOf(marker) : raw.indexOf(marker);
+        if (at >= 0) edits.push([start + at + 2, start + at + 2 + node.url.length, target]);
+      }
+    }
+    for (const child of node.children ?? []) visit(child);
+  };
+  visit(tree);
+  let result = source;
+  for (const [from, to, target] of edits.sort((a, b) => b[0] - a[0])) result = result.slice(0, from) + target + result.slice(to);
+  return result;
 }

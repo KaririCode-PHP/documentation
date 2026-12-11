@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { BRAND, FORBIDDEN_CLAIMS, LIMITS, fitDescription, fitTitle, jsonLdGraph, langOf, sentence, shortenHeading, titleText, translationOf } from './site-identity.mjs';
+import { BRAND, FORBIDDEN_CLAIMS, LIMITS, clean, fitDescription, fitTitle, jsonLdGraph, langOf, sentence, shortenHeading, titleText, translationOf } from './site-identity.mjs';
 import { pageMetadata, withoutLeadingHeading, documentParagraph } from './seo-pages.mjs';
 import { markLinkRows, normalizeHeadings } from './safe-markdown.mjs';
 
@@ -10,8 +10,11 @@ test('titles: the brand once and only when it fits, never an em dash', () => {
   assert.equal(fitTitle(['A'.repeat(65), 'Short title for the page']), 'Short title for the page | ' + BRAND);
   assert.equal(fitTitle(['A'.repeat(55)]), 'A'.repeat(55), 'fits without the brand: no brand');
   assert.equal(titleText('Observability Model — Metrics'), 'Observability Model: Metrics');
+  assert.equal(clean('Calls to `var_dump()` and `print_r()` in *production* code'), 'Calls to var_dump() and print_r() in production code');
+  assert.equal(clean('The `__construct()` of _one_ snake_case **class**'), 'The __construct() of one snake_case class');
   assert.equal(titleText('ADR-006: Observability Model — Metrics'), 'ADR-006: Observability Model, Metrics');
   assert.equal(shortenHeading('ADR-016: Write Contexts and Compile-Time Deprecations, by Target Version', 60), 'ADR-016: Write Contexts and Compile-Time Deprecations');
+  assert.equal(shortenHeading('Chapter 1: Scientific Methodology & Deterministic Performance Gates', 40), 'Chapter 1: Scientific Methodology');
 });
 
 test('descriptions: complete sentences inside 120-155, first clause richest first', () => {

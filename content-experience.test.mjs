@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
-import { createContentMap, resolveReference } from './content-experience.mjs';
+import { createContentMap, resolveDocumentLinks, resolveReference } from './content-experience.mjs';
 import { safeMarkdown } from './safe-markdown.mjs';
 
 const base='/components/kariricode/demo/v1.0.0/';
@@ -32,4 +32,40 @@ test('rejects asset mismatch and preserves safe AST links and local images',()=>
   assert.equal(tree.children[1].type,'image');
   assert.equal(tree.children[2].type,'text');
   assert.equal(tree.children[3].type,'text');
+});
+test('a link to a source file reaches the API page of its one declaration',()=>{
+  const api=(source,path)=>({route:{...route(source,path),kind:'api-candidate'},content:{format:'api-reference'}});
+  const map=createContentMap([bundle],[page(en),api('src/Runner.php','api/b'),api('src/Pair.php','api/c'),api('src/Pair.php','api/d')]);
+  const context=map.contexts[en.path.slice(1,-1)+'.md'];
+  assert.equal(resolveReference('../src/Runner.php',context),base+'api/b/');
+  assert.equal(resolveReference('../src/Pair.php',context),null);   // two declarations: which one is not said
+});
+test('repository-relative links of a document become the portal pages they resolve to',()=>{
+  const index=route('docs/README.md','documents/c');
+  const api={route:{...route('src/Runner.php','api/b'),kind:'api-candidate'},content:{format:'api-reference'}};
+  const {contexts}=createContentMap([bundle],[page(en),page(index),api]);
+  const markdown=[
+    'See [the guides](README.md#guides), [Runner](../src/Runner.php) and [PHP](https://www.php.net/).',
+    '',
+    '| Guide | About |',
+    '| --- | --- |',
+    '| [Index](README.md) | `[kept](README.md)` |',
+    '',
+    '[runner]: ../src/Runner.php',
+    '',
+    '```php',
+    '// [not a link](README.md)',
+    '```',
+    '',
+    '[Unknown](missing.md)',
+  ].join('\n');
+  const result=resolveDocumentLinks(markdown,contexts[en.path.slice(1,-1)+'.md']);
+  assert.match(result,/\[the guides\]\(\/components\/kariricode\/demo\/v1\.0\.0\/documents\/c\/#guides\)/);
+  assert.match(result,/\[Runner\]\(\/components\/kariricode\/demo\/v1\.0\.0\/api\/b\/\)/);
+  assert.match(result,/\[PHP\]\(https:\/\/www\.php\.net\/\)/);
+  assert.match(result,/\| \[Index\]\(\/components\/kariricode\/demo\/v1\.0\.0\/documents\/c\/\) \| `\[kept\]\(README\.md\)` \|/);
+  assert.match(result,/\[runner\]: \/components\/kariricode\/demo\/v1\.0\.0\/api\/b\//);
+  assert.match(result,/\/\/ \[not a link\]\(README\.md\)/);
+  assert.match(result,/\[Unknown\]\(missing\.md\)/);
+  assert.equal(resolveDocumentLinks(markdown,null),markdown);
 });

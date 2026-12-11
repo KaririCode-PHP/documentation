@@ -137,7 +137,8 @@ Do not combine the two preparation examples in the same generated workspace.
 | Architecture Center | Read the ARFA principles, layers and conformance levels, the level each component declares, and its declared dependencies, cycles and namespace metrics |
 | Engineering Center | Navigate specifications, contracts, traceability and evidence |
 | Engineering Observatory | Inspect observed knowledge inventory and its limitations |
-| API reference | Browse extracted declarations and their source identities |
+| API reference | Read each declaration's docblock as its contract, example and references, with highlighted code, linked decision records and source lines |
+| Guides | Find a component's tutorials, how-to guides and explanations under their own headings, with links to the API pages of the classes they name, in the page and in its Markdown twin |
 | Knowledge search | Search generated documentation through Pagefind |
 
 The English and Portuguese landing pages link to available language variants.
@@ -192,9 +193,9 @@ boundary.
 ## Development
 
 ```bash
-npm test
 npm run lock:verify
 npm ci
+npm test
 node scripts/check-knowledge.mjs
 ```
 

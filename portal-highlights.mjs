@@ -170,6 +170,11 @@ export function readingMinutes(text) {
   return Math.max(1, Math.round(words / 200));
 }
 
+/** PHPDoc inline tags as the text they stand for: {@see Foo::bar()} is Foo::bar(), {@link URL label} is label. */
+export function inlineTags(text) {
+  return String(text ?? '').replace(/\{@inheritdoc\}/gi, '').replace(/\{@(?:see|link)\s+([^\s}]+)(?:\s+([^}]*?))?\s*\}/g, (m, target, label) => label?.trim() || target.replace(/^\\/, ''));
+}
+
 /** phpDoc lines without the comment frame. */
 export function docLines(doc) {
   return String(doc ?? '').split('\n').map(line => line.replace(/^\s*\/\*\*\s?/, '').replace(/^\s*\*\/\s*$/, '').replace(/^\s*\*\s?/, '').replace(/\s+$/, ''));
@@ -182,7 +187,7 @@ export function docSummary(doc) {
     if (line.trim().startsWith('@')) break;
     buffer.push(line.trim());
   }
-  return buffer.length ? firstSentence(buffer.join(' ')) : null;
+  return buffer.length ? firstSentence(inlineTags(buffer.join(' '))) : null;
 }
 
 /** The indented block after "Example:" in a phpDoc, or null. */
