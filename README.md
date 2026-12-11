@@ -35,8 +35,8 @@ remain the source of truth; the portal does not execute their application code.
 
 ## Status
 
-The portal is in preview. The required documentation toolchain is pinned to an
-unreleased DevKit revision in [registry/toolchain.json](registry/toolchain.json).
+The portal is in preview. The required documentation toolchain is pinned to the
+KaririCode DevKit v1.6.0 release in [registry/toolchain.json](registry/toolchain.json).
 The initial registry contains reviewed source snapshots, not approved component
 releases. Preview acceptance does not authorize production publication.
 

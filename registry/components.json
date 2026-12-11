@@ -11,7 +11,7 @@
       "package": "kariricode/devkit",
       "repository": "KaririCode-PHP/devkit",
       "revision": "b099418de1ec101552c333c8d20facaa8e0b8095",
-      "tag": null
+      "tag": "v1.6.0"
     },
     {
       "package": "kariricode/framework",
