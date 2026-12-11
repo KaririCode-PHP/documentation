@@ -1,8 +1,8 @@
 // ARFA conformance that a component declares in its composer.json (ARFA 1.3
-// §6.5). The KaririCode convention is extra.kariricode.arfa; kariricode/contract
-// declares extra.arfa, the path its own conformance test reads, so both are
-// accepted and must agree when both are present. Only a well-formed declaration
-// reaches the portal: anything else fails closed.
+// §6.5), in extra.kariricode.arfa, the place errata E-044 of the KaririCode
+// Specification V4.3.3 sets for gate G4. A declaration left directly under
+// extra is rejected rather than shown as "no declaration", and only a
+// well-formed declaration reaches the portal: anything else fails closed.
 
 /** Level names of ARFA 1.3 (§6.2 to §6.4). Earlier versions had no levels. */
 export const ARFA_LEVELS = Object.freeze({ 1: 'Core', 2: 'Reactive', 3: 'Full' });
@@ -20,12 +20,9 @@ export function arfaDeclaration(composer) {
   const extra = composer?.extra;
   if (extra === undefined || extra === null) return null;
   if (typeof extra !== 'object' || Array.isArray(extra)) throw new Error('Malformed composer extra');
+  if (Object.hasOwn(extra, 'arfa')) throw new Error('ARFA declaration outside extra.kariricode (errata E-044)');
   const namespaced = extra.kariricode?.arfa;
-  const direct = extra.arfa;
-  if (namespaced == null && direct == null) return null;
-  const declared = [namespaced, direct].filter(v => v != null).map(checkArfa);
-  if (declared.length === 2 && (declared[0].version !== declared[1].version || declared[0].level !== declared[1].level)) throw new Error('Conflicting ARFA declarations');
-  return declared[0];
+  return namespaced == null ? null : checkArfa(namespaced);
 }
 
 /** "ARFA 1.3, level 1 (Core)"; level names only for the versions that define them. */
