@@ -26,8 +26,6 @@ jobs:
           node-version: '22'
       - name: Pinned specification and ARFA (registry/specification.json)
         run: npm run specs:fetch
-      - name: Unit tests (no dependencies)
-        run: npm test
       - uses: shivammathur/setup-php@f3e473d116dcccaddc5834248c87452386958240 # 2.37.2
         with:
           php-version: '8.4'
@@ -38,6 +36,10 @@ jobs:
         run: |
           npm run lock:verify
           npm ci --no-audit --no-fund
+      # The page generator reads Markdown with mdast-util-from-markdown, a
+      # locked direct dependency, so the unit tests run after the install.
+      - name: Unit tests
+        run: npm test
       - name: Gate tests that need the installed dependencies
         run: node --test scripts/gates.test.mjs spec/spec.test.mjs
       - name: ARFA site (arfa.kariricode.org) build, search and static accessibility gates

@@ -193,9 +193,9 @@ boundary.
 ## Development
 
 ```bash
-npm test
 npm run lock:verify
 npm ci
+npm test
 node scripts/check-knowledge.mjs
 ```
 
