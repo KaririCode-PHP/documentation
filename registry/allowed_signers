@@ -1,0 +1,5 @@
+# The keys whose SSH signature makes a pinned tag of KaririCode-PHP/specification
+# a release (scripts/specification.mjs runs git verify-tag against this file).
+# Format: ALLOWED SIGNERS in ssh-keygen(1). The key is the author's signing key,
+# the one his GitHub account lists for signing.
+growthcodeoficial@gmail.com namespaces="git" ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIEmLQuEXf0kuj/aWuNAhAHU2T2kcIOgW97yAJ9zmipPO

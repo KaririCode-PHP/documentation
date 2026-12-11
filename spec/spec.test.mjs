@@ -17,7 +17,7 @@ import { strict as assert } from 'node:assert';
 import { after, before, test } from 'node:test';
 import { fileURLToPath } from 'node:url';
 import { FORBIDDEN_CLAIMS, LIMITS, words } from '../site-identity.mjs';
-import { MODULES, OVERVIEW, OVERVIEW_PT, RELEASED, SOURCE, SPEC_DIR, STATUS, VERSION } from './content.mjs';
+import { MODULES, OVERVIEW, OVERVIEW_PT, RELEASE, RELEASED, SOURCE, SPEC_DIR, STATUS, VERSION, effectiveStatus } from './content.mjs';
 
 const installed = name => { try { import.meta.resolve(name); return true; } catch { return false; } };
 // The parser packages, and the self-hosted fonts the build copies.
@@ -180,14 +180,28 @@ test('KC_SITE=spec switches the shared identity to the subdomain', () => {
   assert.deepEqual(JSON.parse(run({ KC_SITE: 'spec' })), ['spec', 'https://spec.kariricode.org', 'https://kariricode.org/', 'KaririCode Specification', 'https://kariricode.org/accessibility/']);
 });
 
-test('the status and the date come from the pinned manifest, in both languages', () => {
-  const expected = { 'release-candidate': ['Release candidate', 'Versão candidata'], final: ['Final release', 'Versão final'] }[SOURCE.status];
-  assert.ok(expected, 'a status the site can name: ' + SOURCE.status);
+test('the status and the date come from the pinned manifest and its signed tag, in both languages', () => {
+  const status = effectiveStatus(SOURCE.status, RELEASE);
+  const expected = { 'release-candidate': ['Release candidate', 'Versão candidata'], final: ['Final release', 'Versão final'] }[status];
+  assert.ok(expected, 'a status the site can name: ' + status);
   assert.deepEqual([STATUS.en, STATUS['pt-BR']], expected);
-  assert.match(SOURCE.released, /^\d{4}-\d{2}-\d{2}$/);
+  const date = RELEASE?.date ?? SOURCE.released;
+  assert.match(date, /^\d{4}-\d{2}-\d{2}$/);
   assert.ok(OVERVIEW.eyebrow.endsWith(STATUS.en) && OVERVIEW_PT.eyebrow.endsWith(STATUS['pt-BR']));
   assert.deepEqual(OVERVIEW.facts.find(([label]) => label === 'Status'), ['Status', STATUS.en]);
   assert.deepEqual(OVERVIEW.facts.find(([label]) => label === 'Date'), ['Date', RELEASED.en.month]);
   assert.deepEqual(OVERVIEW_PT.facts.find(([label]) => label === 'Data'), ['Data', RELEASED['pt-BR'].month]);
-  assert.match(RELEASED.en.day, new RegExp('^' + Number(SOURCE.released.slice(8)) + ' [A-Z][a-z]+ ' + SOURCE.released.slice(0, 4) + '$'));
+  assert.match(RELEASED.en.day, new RegExp('^' + Number(date.slice(8)) + ' [A-Z][a-z]+ ' + date.slice(0, 4) + '$'));
+});
+
+test('a release candidate pinned through its verified, signed tag is the release', () => {
+  assert.equal(effectiveStatus('release-candidate', null), 'release-candidate');
+  assert.equal(effectiveStatus('release-candidate', { tag: 'v4.5.0', date: '2026-12-11' }), 'final');
+  assert.equal(effectiveStatus('final', null), 'final');
+  if (!RELEASE) return;
+  assert.equal(RELEASE.tag, 'v' + VERSION, 'the tag names the version of the pinned manifest');
+  assert.match(RELEASE.date, /^\d{4}-\d{2}-\d{2}$/);
+  assert.ok(OVERVIEW.facts.some(([label, value]) => label === 'Tag' && value.includes('`' + RELEASE.tag + '`') && value.endsWith('signed by the author')));
+  assert.ok(OVERVIEW_PT.facts.some(([label, value]) => label === 'Tag' && value.includes('`' + RELEASE.tag + '`') && value.endsWith('assinada pelo autor')));
+  assert.ok(OVERVIEW.about.blocks[0].p.includes('the signed tag `' + RELEASE.tag + '`'));
 });
