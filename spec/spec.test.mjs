@@ -4,6 +4,10 @@
 // anchor that exist, and the Markdown twins keep each module verbatim. The
 // structural gates (scripts/seo-gate.mjs, scripts/a11y-static.mjs) run on the
 // built tree with KC_SITE=spec; see `npm run spec:gate`.
+//
+// The unit-test job runs before `npm ci`: the checks of the text and the source
+// run there; the ones that parse Markdown or build the site need the installed
+// packages and run in the step after the install (see the workflow).
 import { execFileSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
 import { existsSync, mkdtempSync, readFileSync, readdirSync, rmSync, statSync } from 'node:fs';
@@ -14,8 +18,13 @@ import { after, before, test } from 'node:test';
 import { fileURLToPath } from 'node:url';
 import { FORBIDDEN_CLAIMS, LIMITS, words } from '../site-identity.mjs';
 import { MODULES, OVERVIEW, OVERVIEW_PT, SOURCE } from './content.mjs';
-import { escape, headingId, linkRefs, parse, renderModule, slug } from './markdown.mjs';
-import { siteRefs } from './refs.mjs';
+
+const installed = name => { try { import.meta.resolve(name); return true; } catch { return false; } };
+// The parser packages, and the self-hosted fonts the build copies.
+const hasDeps = ['mdast-util-from-markdown', 'mdast-util-gfm-table', 'micromark-extension-gfm-table'].every(installed) && existsSync(fileURLToPath(new URL('../node_modules/@fontsource-variable/mulish/index.css', import.meta.url)));
+const needsDeps = { skip: !hasDeps && 'needs the installed packages (npm ci)' };
+const md = hasDeps ? await import('./markdown.mjs') : null;
+const siteRefs = hasDeps ? (await import('./refs.mjs')).siteRefs : null;
 
 const repo = fileURLToPath(new URL('../', import.meta.url));
 const read = file => readFileSync(join(repo, 'spec/source', file), 'utf8');
@@ -55,7 +64,8 @@ test('titles and descriptions are unique across the site', () => {
   assert.equal(new Set(MODULES.map(m => m.path)).size, MODULES.length);
 });
 
-test('heading ids: sections, subsections, errata and slugs', () => {
+test('heading ids: sections, subsections, errata and slugs', needsDeps, () => {
+  const { headingId, slug } = md;
   assert.equal(headingId('1. Philosophy'), 's1');
   assert.equal(headingId('29.3 Production-readiness gates'), 's29-3');
   assert.equal(headingId('E-040 [CRITICAL] — Property hooks on readonly'), 'e-040');
@@ -63,7 +73,7 @@ test('heading ids: sections, subsections, errata and slugs', () => {
   assert.ok(slug('a'.repeat(30) + ' ' + 'b'.repeat(40)).length <= 60);
 });
 
-test('every section from §1 to §33 has exactly one anchor, and every detailed erratum one', () => {
+test('every section from §1 to §33 has exactly one anchor, and every detailed erratum one', needsDeps, () => {
   const refs = siteRefs(sources);
   for (let n = 1; n <= 33; n++) assert.ok(refs.sections.has(String(n)), `§${n}`);
   assert.equal(refs.sections.get('8.2'), '/type-system/#s8-2');
@@ -71,18 +81,20 @@ test('every section from §1 to §33 has exactly one anchor, and every detailed 
   for (let n = 23; n <= 47; n++) assert.ok(refs.errata.has(`E-0${n}`), `E-0${n}`);
 });
 
-test('references become links outside code and headings; raw HTML stays text', () => {
+test('references become links outside code and headings; raw HTML stays text', needsDeps, () => {
+  const { escape, linkRefs, renderModule } = md;
   const refs = siteRefs(sources);
   assert.equal(linkRefs('see §8.2 and §23.6', refs), 'see <a href="/type-system/#s8-2">§8.2</a> and <a href="/security/#s23">§23.6</a>');
   assert.equal(linkRefs('E-040, E-012 and E-099', refs), '<a href="/changelog-and-errata/#e-040">E-040</a>, <a href="/changelog-and-errata/#carried-forward">E-012</a> and E-099');
-  const md = renderModule('# T\n\n## 1. A\n\nA <State> and `§4` and §4 and `01-Foundations.md`.\n\n### 1.1 B §4\n', { refs, ui: { tableRegion: 'Table' } });
-  const html = md.sections[0].blocks.join('');
+  const rendered = renderModule('# T\n\n## 1. A\n\nA <State> and `§4` and §4 and `01-Foundations.md`.\n\n### 1.1 B §4\n', { refs, ui: { tableRegion: 'Table' } });
+  const html = rendered.sections[0].blocks.join('');
   assert.match(html, /A &lt;State&gt; and <code>§4<\/code> and <a href="\/foundations\/#s4">§4<\/a> and <a href="\/foundations\/"><code>01-Foundations\.md<\/code><\/a>\./);
   assert.match(html, /<h3 id="s1-1">1\.1 B §4<\/h3>/);
   assert.equal(escape('<a href="x">'), '&lt;a href=&quot;x&quot;&gt;');
 });
 
-test('every module renders all its headings, tables and code blocks', () => {
+test('every module renders all its headings, tables and code blocks', needsDeps, () => {
+  const { parse, renderModule } = md;
   const refs = siteRefs(sources);
   for (const m of MODULES) {
     const tree = parse(sources[m.file]);
@@ -101,10 +113,11 @@ test('every module renders all its headings, tables and code blocks', () => {
 // ---------- the built site ----------
 let out;
 before(() => {
+  if (!hasDeps) return;
   out = mkdtempSync(join(tmpdir(), 'kc-spec-'));
   execFileSync(process.execPath, ['spec/build.mjs', out], { cwd: repo, env: { ...process.env, KC_SITE: 'spec' }, stdio: 'pipe' });
 });
-after(() => rmSync(out, { recursive: true, force: true }));
+after(() => out && rmSync(out, { recursive: true, force: true }));
 
 function* htmlFiles(dir) {
   for (const name of readdirSync(dir)) {
@@ -115,7 +128,7 @@ function* htmlFiles(dir) {
 }
 const ALLOWED = new Set(['html', 'head', 'meta', 'title', 'link', 'script', 'body', 'a', 'header', 'div', 'picture', 'source', 'img', 'nav', 'ul', 'ol', 'li', 'main', 'p', 'h1', 'h2', 'h3', 'h4', 'span', 'dl', 'dt', 'dd', 'article', 'section', 'blockquote', 'strong', 'em', 'code', 'pre', 'table', 'caption', 'thead', 'tbody', 'tr', 'th', 'td', 'footer', 'small', 'figure', 'figcaption', 'br', 'del']);
 
-test('built pages: no script but JSON-LD, no inline style, one H1, unique ids, only known elements', () => {
+test('built pages: no script but JSON-LD, no inline style, one H1, unique ids, only known elements', needsDeps, () => {
   for (const file of htmlFiles(out)) {
     const html = readFileSync(file, 'utf8');
     const scripts = html.match(/<script\b[^>]*>/gi) ?? [];
@@ -129,7 +142,7 @@ test('built pages: no script but JSON-LD, no inline style, one H1, unique ids, o
   }
 });
 
-test('every link inside the site lands on a page and an anchor that exist', () => {
+test('every link inside the site lands on a page and an anchor that exist', needsDeps, () => {
   const idsOf = new Map();
   const pageFor = path => join(out, path.endsWith('/') ? path + 'index.html' : path);
   const ids = path => {
@@ -152,7 +165,7 @@ test('every link inside the site lands on a page and an anchor that exist', () =
   assert.ok(checked > 500, `${checked} links checked`);
 });
 
-test('the Markdown twin of each module opens with the H1 and holds the module verbatim', () => {
+test('the Markdown twin of each module opens with the H1 and holds the module verbatim', needsDeps, () => {
   for (const m of MODULES) {
     const md = readFileSync(join(out, m.path.slice(1), 'index.html.md'), 'utf8');
     assert.equal(md.split('\n')[0], `# ${m.h1}`);

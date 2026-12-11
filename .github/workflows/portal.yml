@@ -34,7 +34,7 @@ jobs:
           npm run lock:verify
           npm ci --no-audit --no-fund
       - name: Gate tests that need the installed dependencies
-        run: node --test scripts/gates.test.mjs
+        run: node --test scripts/gates.test.mjs spec/spec.test.mjs
       - name: ARFA site (arfa.kariricode.org) build, search and static accessibility gates
         run: |
           npm run arfa:build
