@@ -16,8 +16,9 @@ export const BRAND = 'KaririCode';
 
 /**
  * The sites this repository builds. The portal (Astro) is the default; the ARFA
- * specification page (arfa/build.mjs) is selected with KC_SITE=arfa, so the
- * same gates (scripts/seo-gate.mjs, scripts/a11y-static.mjs) check both.
+ * specification page (arfa/build.mjs) is selected with KC_SITE=arfa and the
+ * KaririCode Specification site (spec/build.mjs) with KC_SITE=spec, so the same
+ * gates (scripts/seo-gate.mjs, scripts/a11y-static.mjs) check all three.
  */
 const SITES = {
   portal: {
@@ -32,6 +33,13 @@ const SITES = {
     about: 'the ARFA architecture specification of the KaririCode Framework',
     llmsTitle: `${BRAND} ARFA`,
     ogManifest: 'arfa/og-images.json',
+    accessibility: ['https://kariricode.org/accessibility/', 'https://kariricode.org/pt-br/acessibilidade/'],
+  },
+  spec: {
+    url: 'https://spec.kariricode.org',
+    about: `the code-quality specification of the ${BRAND} Framework`,
+    llmsTitle: `${BRAND} Specification`,
+    ogManifest: 'spec/og-images.json',
     accessibility: ['https://kariricode.org/accessibility/', 'https://kariricode.org/pt-br/acessibilidade/'],
   },
 };

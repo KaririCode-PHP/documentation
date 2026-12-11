@@ -7,7 +7,7 @@
   },
   "scripts": {
     "prepare:docs": "node prepare.mjs",
-    "test": "node --test *.test.mjs scripts/*.test.mjs arfa/*.test.mjs",
+    "test": "node --test *.test.mjs scripts/*.test.mjs arfa/*.test.mjs spec/*.test.mjs",
     "dev": "astro dev",
     "build": "astro build",
     "preview": "astro preview",
@@ -33,7 +33,12 @@
     "arfa:build": "node arfa/build.mjs",
     "arfa:gate": "KC_SITE=arfa node scripts/seo-gate.mjs dist-arfa && KC_SITE=arfa node scripts/a11y-static.mjs dist-arfa",
     "arfa:browser": "node scripts/a11y-browser.mjs dist-arfa",
-    "arfa:indexnow": "KC_SITE=arfa node scripts/indexnow.mjs notify dist-arfa"
+    "arfa:indexnow": "KC_SITE=arfa node scripts/indexnow.mjs notify dist-arfa",
+    "spec:og": "node spec/og-images.mjs",
+    "spec:build": "node spec/build.mjs",
+    "spec:gate": "KC_SITE=spec node scripts/seo-gate.mjs dist-spec && KC_SITE=spec node scripts/a11y-static.mjs dist-spec",
+    "spec:browser": "node scripts/a11y-browser.mjs dist-spec",
+    "spec:indexnow": "KC_SITE=spec node scripts/indexnow.mjs notify dist-spec"
   },
   "dependencies": {
     "@astrojs/markdown-remark": "7.3.10",
@@ -42,6 +47,9 @@
     "@fontsource-variable/mulish": "5.3.1",
     "@fontsource-variable/spline-sans-mono": "5.3.1",
     "astro": "7.4.13",
+    "mdast-util-from-markdown": "2.1.0",
+    "mdast-util-gfm-table": "2.0.1",
+    "micromark-extension-gfm-table": "2.1.2",
     "sharp": "0.35.6"
   },
   "devDependencies": {

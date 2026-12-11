@@ -44,7 +44,19 @@ const fail = (check, page, detail) => failures.push({ check, page, detail });
 const stats = { pages: 0, axeRuns: 0, tabStops: 0, backChecks: 0, forcedStops: 0 };
 
 // ---------- the sample: one page of every type ----------
+const SMALL_SITE = 30;
+function* htmlPages(dir, base = '/') {
+  for (const name of readdirSync(dir).sort()) {
+    const p = join(dir, name);
+    if (statSync(p).isDirectory()) yield* htmlPages(p, base + name + '/');
+    else if (name === 'index.html') yield base;
+    else if (name.endsWith('.html')) yield base + name;
+  }
+}
 function sample() {
+  // A small site without component pages (arfa.kariricode.org, spec.kariricode.org) is checked whole.
+  const all = [...htmlPages(root)];
+  if (!existsSync(join(root, 'components')) && all.length <= SMALL_SITE) return all;
   const pages = ['/', '/pt-br/', '/centers/ecosystem/', '/centers/architecture/', '/centers/engineering/', '/centers/observatory/', '/accessibility/', '/pt-br/acessibilidade/', '/architecture-explorer/', '/404.html'];
   const components = join(root, 'components');
   if (existsSync(components)) {

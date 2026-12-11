@@ -439,7 +439,7 @@ export default {
       id: 'kariricode',
       heading: 'ARFA in KaririCode',
       blocks: [
-        { p: 'Each KaririCode package declares the ARFA version and level it conforms to, and a conformance suite (`ArfaConformanceTest`) checks the rules automatically, together with the rules of the KaririCode Specification: final concrete classes, readonly value objects, no mutable static state, typed constants and the declared levels, among others. The packages published on [kariricode.org](https://kariricode.org/) declare level 1:' },
+        { p: 'Each KaririCode package declares the ARFA version and level it conforms to, and a conformance suite (`ArfaConformanceTest`) checks the rules automatically, together with the rules of the [KaririCode Specification](https://spec.kariricode.org/): final concrete classes, readonly value objects, no mutable static state, typed constants and the declared levels, among others. The packages published on [kariricode.org](https://kariricode.org/) declare level 1:' },
         { table: {
           caption: 'Packages on kariricode.org that declare ARFA 1.3 conformance',
           head: ['Package', 'Level', 'How the principles appear'],

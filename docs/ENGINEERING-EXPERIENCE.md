@@ -97,3 +97,7 @@ At the owner's request the Architecture Center presents ARFA, the reference arch
 ## H.7.20 — One place for the ARFA declaration
 
 `kariricode/contract` moved its gate G4 declarations to `extra.kariricode` (contract PR #43, errata E-044 of Spec V4.3.3), the place the other packages already used, and the registry pins that revision. The portal now reads only `extra.kariricode.arfa`. A declaration left directly under `extra` fails the acceptance of that component instead of appearing as "no declaration", so a misplaced level is fixed in its source rather than published wrong.
+
+## H.7.21 — KaririCode Specification site
+
+At the owner's request the KaririCode Specification 4.3.3 gets its own site at `spec.kariricode.org` (see [KaririCode Specification site](SPEC-SITE.md)): an overview around the master index, one page per module, a Portuguese landing page and the Markdown of every page. Unlike the ARFA page, whose text was written for the site, these pages render the nine module files of the specification repository unchanged; their hashes are pinned and the build stops if one differs. References to sections, errata and module files become links, which the unit tests follow to an existing page and anchor. The same search and accessibility gates pass through a third site profile (`KC_SITE=spec`), and the browser gate now checks every page of a small site. The portal links to it from the Architecture menu and the footer, the ARFA page from its package section, and the accessibility statement covers it.

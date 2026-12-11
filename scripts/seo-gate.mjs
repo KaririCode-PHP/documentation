@@ -29,6 +29,7 @@
 //
 // Usage: node scripts/seo-gate.mjs [dist] [--report file.json] [--quiet]
 //        KC_SITE=arfa node scripts/seo-gate.mjs dist-arfa   (the ARFA specification site)
+//        KC_SITE=spec node scripts/seo-gate.mjs dist-spec   (the KaririCode Specification site)
 // Exit 1 on any error, 2 when the tree is missing. Warnings and notes do not fail.
 import { existsSync, mkdirSync, readFileSync, readdirSync, statSync, writeFileSync } from 'node:fs';
 import { dirname, join, relative, sep } from 'node:path';

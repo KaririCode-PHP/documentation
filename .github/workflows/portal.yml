@@ -39,6 +39,10 @@ jobs:
         run: |
           npm run arfa:build
           npm run arfa:gate
+      - name: Specification site (spec.kariricode.org) build, search and static accessibility gates
+        run: |
+          npm run spec:build
+          npm run spec:gate
       - name: Prepare synthetic preview
         run: |
           node scripts/fixture.mjs /tmp/kariricode-fixture.json
