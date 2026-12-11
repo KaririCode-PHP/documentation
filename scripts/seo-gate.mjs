@@ -295,7 +295,10 @@ function checkPage(p, ctx) {
     else {
       if (n < LIMITS.leadWords[0] || n > LIMITS.leadWords[1]) at(sev, 'aeo', 'lead-words', `${n} words (${LIMITS.leadWords.join('-')}): "${p.lead.slice(0, 120)}"`);
       if (/—/.test(p.lead)) at(sev, 'aeo', 'lead-dash', `em dash in the first paragraph: "${p.lead.slice(0, 120)}"`);
-      if (/(?:isn't|is not|not just)(?=[\s,])[^.]{0,60}[.,;:]\s*(?:it's|it is)(?=[\s,.:;])|(?:não é)(?=[\s,])[^.]{0,60}[.,;:]\s*é(?=[\s,.:;])/i.test(p.lead)) at(sev, 'aeo', 'lead-not-x-but-y', `"not X, it is Y" in the first paragraph: "${p.lead.slice(0, 120)}"`);
+      // The contrast sits in the very next clause: "X is not A, it is B". A list of
+      // conditions ("it is not A, its B is C, it is D") is not that pattern, so the
+      // negated part ends at the first clause mark.
+      if (/(?:isn't|is not|not just)(?=[\s,])[^.,;:]{0,60}[.,;:]\s*(?:it's|it is)(?=[\s,.:;])|(?:não é)(?=[\s,])[^.,;:]{0,60}[.,;:]\s*é(?=[\s,.:;])/i.test(p.lead)) at(sev, 'aeo', 'lead-not-x-but-y', `"not X, it is Y" in the first paragraph: "${p.lead.slice(0, 120)}"`);
       if (/^(?:in|on) this (?:page|article|section|guide)|^(?:nesta|neste) (?:página|artigo|seção|guia)|^this (?:page|document) (?:describes|explains|lists)/i.test(p.lead)) at(sev, 'aeo', 'lead-meta-text', `the first paragraph announces the page: "${p.lead.slice(0, 80)}"`);
       if (p.leadHidden) at('error', 'aeo', 'lead-hidden', 'the first paragraph is inside <details>');
     }

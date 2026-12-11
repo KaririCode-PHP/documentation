@@ -4,14 +4,20 @@
     {
       "package": "kariricode/contract",
       "repository": "KaririCode-PHP/contract",
-      "revision": "4d9ee5246dd7fa5cf5a458766d94f7a351f55213",
-      "tag": null
+      "revision": "14b1de474fdb6767243cc6c6d02d76269f862d6c",
+      "tag": "v2.12.3"
     },
     {
       "package": "kariricode/devkit",
       "repository": "KaririCode-PHP/devkit",
       "revision": "b099418de1ec101552c333c8d20facaa8e0b8095",
       "tag": "v1.6.0"
+    },
+    {
+      "package": "kariricode/exception",
+      "repository": "KaririCode-PHP/exception",
+      "revision": "e4dcabe81e6e41cf18b50017355a0a60e353f44f",
+      "tag": "v2.0.5"
     },
     {
       "package": "kariricode/framework",

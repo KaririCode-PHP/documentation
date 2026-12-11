@@ -79,6 +79,21 @@ test('search gate: each broken rule is reported', () => {
     assert.ok(rules.has(rule), rule + ' not reported; got ' + [...rules].join(', '));
 });
 
+test('search gate: "not X, it is Y" is caught; a list of conditions is not', () => {
+  const leads = {
+    '/contrast/': 'kariricode/demo is not a framework of conventions, it is a set of components that each declare their own contract and errors.',
+    '/contraste/': 'O kariricode/demo não é um framework de convenções, é um conjunto de componentes que declaram o próprio contrato e os próprios erros.',
+    '/conditions/': "A component's ErrorCode enum breaks a rule of the registry: it is not an ErrorCode enum at all, its prefix has the wrong shape, it is backed by strings, or one of its cases lies outside its block.",
+    '/condicoes/': 'O enum do componente quebra uma regra do registro: não é um enum ErrorCode, o prefixo tem a forma errada, é sustentado por strings ou um dos casos fica fora do bloco.',
+  };
+  const pages = { '/': home };
+  for (const [path, lead] of Object.entries(leads)) pages[path] = page({ path, lead, description: DESCRIPTION.replace('demo guide', 'demo guide ' + path.slice(1, -1)) });
+  const dir = site(pages);
+  run('seo-gate.mjs', dir, join(dir, 'report.json'));
+  const flagged = JSON.parse(readFileSync(join(dir, 'report.json'), 'utf8')).findings.filter(f => f.rule === 'lead-not-x-but-y').map(f => f.page).sort();
+  assert.deepEqual(flagged, ['/contrast/', '/contraste/']);
+});
+
 test('static accessibility gate: a correct page passes and broken ones are caught', { skip: hasParse5 ? false : 'parse5 is installed by npm ci; this test runs after it' }, () => {
   const good = site({ '/': home, '/demo/': page({ path: '/demo/' }) });
   assert.equal(run('a11y-static.mjs', good, join(good, 'a11y.json')).status, 0, readFileSync(join(good, 'a11y.json'), 'utf8'));

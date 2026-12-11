@@ -35,10 +35,12 @@ dos componentes permanecem como fontes de verdade.
 
 ## Situação
 
-O portal está em preview. A toolchain de documentação está fixada a uma
-revisão ainda não lançada do DevKit em
-[registry/toolchain.json](registry/toolchain.json). O registro inicial contém
-snapshots de código-fonte, não releases aprovadas.
+O portal está em preview. A toolchain de documentação está fixada no release
+v1.6.0 do KaririCode DevKit em
+[registry/toolchain.json](registry/toolchain.json). O registro fixa contract
+2.12.3, exception 2.0.5 e DevKit 1.6.0 pelas tags de release assinadas, e
+framework, parser e processor-pipeline por snapshots de código-fonte revisados.
+A aceitação em preview não autoriza a publicação em produção.
 
 O lockfile está versionado. O workflow verifica componentes reais, repetibilidade
 do build, links, navegador e ativação e rollback locais. Consulte o resultado
@@ -138,15 +140,17 @@ A interface documental e os centros ainda não estão integralmente localizados.
 
 ## Registro de componentes
 
-[registry/components.json](registry/components.json) seleciona os componentes
-piloto e fixa suas revisões Git. Snapshots exigem a opção explícita de preview.
+[registry/components.json](registry/components.json) seleciona os componentes e
+fixa suas revisões Git; um componente com release também nomeia a tag assinada.
+Snapshots exigem a opção explícita de preview.
 
 ```bash
 npm run registry:plan -- --preview registry/components.json
 ```
 
 A aquisição verifica repositório, revisão, tag quando fornecida e identidade
-Composer. Não seleciona automaticamente a tag mais recente. Consulte
+Composer; uma tag fornecida precisa ser anotada e assinada por uma chave de
+`registry/allowed_signers`. Não seleciona automaticamente a tag mais recente. Consulte
 [Registro](docs/REGISTRY.md) e [Geração de conhecimento](docs/KNOWLEDGE.md).
 
 ## Arquitetura

@@ -23,7 +23,7 @@ The current application supports version-scoped navigation, API candidate and ex
 
 ## Registry and acquisition
 
-The explicit registry pins Composer package identity, approved organization repository, exact commit and optional reviewed version tag. Preview is required for snapshots. Release acquisition verifies both the remote tag and fetched commit, and checks the local Composer package name. Acquisition does not execute component code or automatically select a latest release. See [REGISTRY.md](REGISTRY.md).
+The explicit registry pins Composer package identity, approved organization repository, exact commit and optional reviewed version tag. Preview is required for snapshots. Release acquisition verifies both the remote tag and fetched commit, checks that the tag is annotated and signed by a key in `registry/allowed_signers` (Specification §32.2), and checks the local Composer package name. Acquisition does not execute component code or automatically select a latest release. See [REGISTRY.md](REGISTRY.md).
 
 ## Knowledge generation
 

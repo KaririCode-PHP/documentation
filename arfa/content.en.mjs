@@ -440,12 +440,13 @@ export default {
       id: 'kariricode',
       heading: 'ARFA in KaririCode',
       blocks: [
-        { p: 'Each KaririCode package declares the ARFA version and level it conforms to, and a conformance suite (`ArfaConformanceTest`) checks the rules automatically, together with the rules of the [KaririCode Specification](https://spec.kariricode.org/): final concrete classes, readonly value objects, no mutable static state, typed constants and the declared levels, among others. The packages published on [kariricode.org](https://kariricode.org/) declare level 1:' },
+        { p: 'Each KaririCode package declares the ARFA version and level it conforms to, and a conformance suite (`ArfaConformanceTest`, or `SpecConformanceTest` in kariricode/exception) checks the rules automatically, together with the rules of the [KaririCode Specification](https://spec.kariricode.org/): final concrete classes, readonly value objects, no mutable static state, typed constants and the declared levels, among others. The packages published on [kariricode.org](https://kariricode.org/) declare level 1:' },
         { table: {
           caption: 'Packages on kariricode.org that declare ARFA 1.3 conformance',
           head: ['Package', 'Level', 'How the principles appear'],
           rows: [
             ['[kariricode/contract](https://github.com/KaririCode-PHP/contract)', '1,\u00a0Core', 'Interfaces only, with synchronous signatures; contracts carry no transport data (P4); changes are applied to a copy, so readonly DPOs work (P1)'],
+            ['[kariricode/exception](https://github.com/KaririCode-PHP/exception)', '1,\u00a0Core', 'Code blocks and the code table are readonly values (P1); six families name the failure and carry no status code, which the HTTP edge maps (P4); every failure carries a stable code from its component\'s block, printed with its prefix, as EX_1504, and control characters in the message are escaped so it cannot forge a log line (P5)'],
             ['[kariricode/framework](https://github.com/KaririCode-PHP/framework)', '1,\u00a0Core', 'Application, kernel and values are final and readonly (P1); the application knows no protocol (P4); a boot report records environment, providers and duration (P5)'],
             ['[kariricode/processor-pipeline](https://github.com/KaririCode-PHP/processor-pipeline)', '1,\u00a0Core', 'The pipeline and its decorators are readonly (P1); no transport types (P4); one stage identity across exceptions, observer, trace and error keys (P5)'],
             ['[kariricode/parser](https://github.com/KaririCode-PHP/parser)', '1,\u00a0Core', 'All five, read in its domain: immutable trees (P1), a token generator (P2), passes chosen by the caller and memoised trees (P3), a grammar registry (P4), diagnostics and timings per pass (P5)'],

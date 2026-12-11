@@ -2,6 +2,7 @@ import { readFile, mkdir, writeFile } from 'node:fs/promises';
 import { resolve, join } from 'node:path';
 import { git } from './git.mjs';
 import { plan, resolveTag } from './registry.mjs';
+import { verifySignedTag } from './signed-tag.mjs';
 
 async function acquire(config,root) {
   await mkdir(root); // fresh destination only, never overwrite.
@@ -18,6 +19,12 @@ async function acquire(config,root) {
     else git(cwd,['fetch','--no-tags','--depth=1','origin','refs/tags/'+entry.tag+':refs/tags/'+entry.tag]);
     const actual=git(cwd,['rev-parse','--verify',entry.tag===null?'FETCH_HEAD^{commit}':'refs/tags/'+entry.tag+'^{commit}']);
     if(actual!==entry.revision)throw Error('Fetched revision mismatch: '+entry.package);
+    // A tag in the registry names a release, and a release is a signed tag (§32.2):
+    // annotated, on the pinned revision, signed by a key in registry/allowed_signers.
+    if(entry.tag!==null){
+      try{verifySignedTag(cwd,entry.tag,entry.revision);}
+      catch(error){throw Error('Release tag signature: '+entry.package+': '+error.message);}
+    }
     git(cwd,['checkout','--detach','--quiet',actual]);
     if(git(cwd,['rev-parse','HEAD'])!==entry.revision||git(cwd,['status','--porcelain'])!=='')throw Error('Checkout verification failed: '+entry.package);
     const metadata=JSON.parse(await readFile(join(cwd,'composer.json'),'utf8'));
