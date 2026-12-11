@@ -78,6 +78,10 @@ const htaccess = await readFile(root+'/.htaccess','utf8');
 assert.ok(htaccess.includes('Content-Security-Policy')&&htaccess.includes("frame-ancestors 'none'")&&htaccess.includes('Strict-Transport-Security'),'security headers');
 assert.ok(htaccess.includes('RewriteCond %{HTTP_HOST} ^www\\.kariricode\\.org$ [NC]'),'www redirect');
 assert.ok((await readFile(root+'/_astro/.htaccess','utf8')).includes('immutable'),'immutable hashed assets');
+// Every file Astro writes to _astro/ has a content hash in its name, so the root .htaccess,
+// whose <FilesMatch> tiers outrank _astro/.htaccess, must give it a year.
+const { CACHE, cacheControl } = await import('../geo-integration.mjs');
+for (const entry of await readdir(root+'/_astro',{withFileTypes:true})) if (entry.isFile() && entry.name !== '.htaccess') assert.equal(cacheControl(entry.name),CACHE.immutable,'a year of cache for _astro/'+entry.name);
 const robots = await readFile(root+'/robots.txt','utf8');
 assert.ok(robots.includes('User-agent: OAI-SearchBot')&&robots.includes('User-agent: Claude-SearchBot')&&!/^Disallow:\s*\/\s*$/m.test(robots),'search and answer crawlers allowed');
 const llms = await readFile(root+'/llms.txt','utf8');

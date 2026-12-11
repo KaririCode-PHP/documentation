@@ -8,7 +8,7 @@ import { tmpdir } from 'node:os';
 import { createRequire } from 'node:module';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { contentSecurityPolicy, htaccess, inlineScriptHashes, readBuiltPage, searchShortcutHint, withCspMeta } from '../geo-integration.mjs';
+import { CACHE, CACHE_TIERS, cacheControl, contentSecurityPolicy, htaccess, inlineScriptHashes, readBuiltPage, searchShortcutHint, withCspMeta } from '../geo-integration.mjs';
 import { diff, pageSignature } from './indexnow.mjs';
 import { INDEXNOW_KEY, ORGANIZATION, jsonLdGraph, jsonLdText, ogImage, socialTags } from '../site-identity.mjs';
 
@@ -123,6 +123,22 @@ test('build step: inline script hashes, the CSP meta, headers and the search hin
   assert.ok(hashed > server.indexOf('pf_fragment') && hashed < server.indexOf('^(?:kariricode|arfa|spec)-'), 'content-hash tier in order');
   assert.ok(server.slice(hashed, server.indexOf('</FilesMatch>', hashed)).includes('immutable'));
   assert.deepEqual(readBuiltPage('<head><title>T</title><meta name="description" content="D"></head><main><h1>H</h1></main>'), { title: 'T', description: 'D', robots: '', h1: 'H' });
+});
+
+test('cache tiers: the .htaccess writes every tier, and each kind of file gets its lifetime', () => {
+  const server = htaccess('POLICY');
+  for (const tier of CACHE_TIERS) assert.ok(server.includes(`<FilesMatch "${tier.pattern}">\n    Header unset Expires\n    Header set Cache-Control "${tier.value}"`), tier.pattern);
+  const expected = {
+    'Search.astro_astro_type_script_index_0_lang.CIcUPm-U.js': CACHE.immutable, // Vite, eight characters
+    'ec.w36nc.css': CACHE.immutable, // Expressive Code, five base36 characters
+    'ec.0vx5m.js': CACHE.immutable,
+    'portal-scroll-accessibility.js': CACHE.daily, // public/, no hash
+    'pagefind-ui.css': CACHE.daily,
+    'kariricode-en.0123456789.jpg': `${CACHE.immutable}, no-transform`,
+    'favicon.ico': `${CACHE.monthly}, no-transform`,
+    'index.html': CACHE.revalidate,
+  };
+  for (const [name, value] of Object.entries(expected)) assert.equal(cacheControl(name), value, name);
 });
 
 test('IndexNow: a template change is not a change; content is', () => {
