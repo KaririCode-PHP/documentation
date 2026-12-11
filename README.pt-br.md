@@ -221,6 +221,9 @@ As métricas de desempenho são laboratoriais, não Core Web Vitals de usuários
 | [Integridade do build](docs/BUILD-INTEGRITY.md) | Lockfile, inventários e repetibilidade |
 | [Experiência de engenharia](docs/ENGINEERING-EXPERIENCE.md) | Interface institucional e centros |
 | [Qualidade da experiência](docs/EXPERIENCE-QUALITY.md) | Navegador, links, acessibilidade e budgets |
+| [Busca, mecanismos de resposta e acessibilidade](docs/SEARCH-AI-ACCESSIBILITY.md) | SEO, GEO, llms.txt, dados estruturados, gates WCAG 2.2, CSP e IndexNow |
+| [Site da especificação ARFA](docs/ARFA-SITE.md) | arfa.kariricode.org: a página da ARFA 1.3, seu build, gates e publicação |
+| [Site da KaririCode Specification](docs/SPEC-SITE.md) | spec.kariricode.org: a especificação, gerada a partir de uma versão fixada e assinada de KaririCode-PHP/specification, seu build, gates e publicação |
 | [Publicação](docs/PUBLICATION.md) | Prontidão e deployment local |
 | [Migração](docs/MIGRATION.md) | Separação do DevKit |
 | [Padrão README](https://github.com/KaririCode-PHP/devkit/blob/main/docs/README-STANDARD.md) | Convenções editoriais |
