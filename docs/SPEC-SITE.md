@@ -11,8 +11,9 @@ and `arfa.kariricode.org`.
 
 | File | Role |
 |---|---|
-| `registry/specification.json` | The pinned source: the repository `KaririCode-PHP/specification`, a full commit and the SHA-256 of its `manifest.json` |
-| `scripts/specification.mjs` | Fetches that commit into `.cache/specification/<commit>/` (`npm run specs:fetch`, also run before `npm test`) and checks the commit, the manifest hash and the SHA-256 of every document the manifest lists; the builds stop if any differs |
+| `registry/specification.json` | The pinned source: the repository `KaririCode-PHP/specification`, a full commit, the SHA-256 of its `manifest.json` and, for a release, its signed tag in `tag` |
+| `registry/allowed_signers` | The keys whose SSH signature makes a pinned tag a release (ssh-keygen's allowed-signers format): the author's signing key |
+| `scripts/specification.mjs` | Fetches that commit, and the tag when `tag` names one, into `.cache/specification/<commit>/` (`npm run specs:fetch`, also run before `npm test`) and checks the commit, the manifest hash and the SHA-256 of every document the manifest lists; a tag must be annotated, point at the commit, name the manifest's version and verify against `registry/allowed_signers` (`git verify-tag`). The builds stop if any check fails |
 | `spec/content.mjs` | What the site says on its own: title, description, lead and facts of each page, the Portuguese landing page, interface words. The version, status, author, date and last erratum come from the manifest and the modules |
 | `spec/markdown.mjs` | Parses the modules (CommonMark with GFM tables, `mdast-util-from-markdown`) and renders them with the site's rules |
 | `spec/refs.mjs` | Where §N, §N.M, E-NNN and module file names land |
@@ -81,8 +82,11 @@ from the manifest and checks its level and principle names against it.
 
 1. In `registry/specification.json`, set `revision` to the commit of the release
    (its signed tag in `tag`) and `manifestSha256` to the SHA-256 of that commit's
-   `manifest.json`, which the release lists in `SHA256SUMS`.
-2. `npm run specs:fetch` checks the pin.
+   `manifest.json`, which the release lists in `SHA256SUMS`. A release candidate
+   reached through its signed tag is shown as the final release, with the tag and
+   the date of its signature; with `tag` null the site shows the manifest's status
+   and date. A new signing key goes into `registry/allowed_signers`.
+2. `npm run specs:fetch` checks the pin and verifies the tag's signature.
 3. Review the leads in `spec/content.mjs` that describe a module, and the card
    text in `spec/og-images.mjs` (then `npm run spec:og`): the version number
    updates itself, the wording does not.

@@ -19,16 +19,39 @@ export const LAST_ERRATUM = 'E-' + String(Math.max(...[...readFileSync(SPEC_DIR 
   .matchAll(/^### E-(\d{3})\b/gm)].map(m => Number(m[1])))).padStart(3, '0');
 export const SHORT_COMMIT = SOURCE.commit.slice(0, 7);
 
-/** The status the pinned manifest gives the specification, in each language; another status stops the build. */
-const STATUSES = { 'release-candidate': { en: 'Release candidate', 'pt-BR': 'Versão candidata' }, final: { en: 'Final release', 'pt-BR': 'Versão final' } };
-export const STATUS = STATUSES[SOURCE.status] ?? (() => { throw new Error(`Unknown specification status: ${SOURCE.status}`); })();
+/**
+ * The signed release tag of the pin, { tag, date }, when registry/specification.json
+ * names one; scripts/specification.mjs has verified its signature. Null otherwise.
+ */
+export const RELEASE = SOURCE.release;
+/** The tree of the release tag on GitHub, when the pin has one. */
+const TAG_URL = RELEASE ? `https://github.com/${SOURCE.repository}/tree/${RELEASE.tag}` : null;
 
-/** The release date of the manifest (YYYY-MM-DD), as a month and year or as a full date, in each language. */
+/**
+ * The status the site shows. Releases are signed tags (§32.2), and a release
+ * candidate becomes final once its author signs the release tag; so a release
+ * candidate pinned through its verified tag is shown as final. Any other status
+ * is shown as the manifest gives it.
+ */
+export function effectiveStatus(status, release) {
+  return status === 'release-candidate' && release ? 'final' : status;
+}
+
+/** The status, in each language; a status the site cannot name stops the build. */
+const STATUSES = { 'release-candidate': { en: 'Release candidate', 'pt-BR': 'Versão candidata' }, final: { en: 'Final release', 'pt-BR': 'Versão final' } };
+const STATUS_KEY = effectiveStatus(SOURCE.status, RELEASE);
+export const STATUS = STATUSES[STATUS_KEY] ?? (() => { throw new Error(`Unknown specification status: ${STATUS_KEY}`); })();
+
+/**
+ * The release date (YYYY-MM-DD): the date of the signed tag when there is one,
+ * the manifest's date otherwise; as a month and year or as a full date, in each language.
+ */
 const MONTHS = {
   en: ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'],
   'pt-BR': ['janeiro', 'fevereiro', 'março', 'abril', 'maio', 'junho', 'julho', 'agosto', 'setembro', 'outubro', 'novembro', 'dezembro'],
 };
-const [YEAR, MONTH, DAY] = (/^(\d{4})-(\d{2})-(\d{2})$/.exec(String(SOURCE.released)) ?? (() => { throw new Error(`Unreadable specification date: ${SOURCE.released}`); })()).slice(1).map(Number);
+const DATE = RELEASE?.date ?? SOURCE.released;
+const [YEAR, MONTH, DAY] = (/^(\d{4})-(\d{2})-(\d{2})$/.exec(String(DATE)) ?? (() => { throw new Error(`Unreadable specification date: ${DATE}`); })()).slice(1).map(Number);
 export const RELEASED = {
   en: { month: `${MONTHS.en[MONTH - 1]} ${YEAR}`, day: `${DAY} ${MONTHS.en[MONTH - 1]} ${YEAR}` },
   'pt-BR': { month: `${MONTHS['pt-BR'][MONTH - 1].replace(/^./, c => c.toUpperCase())} de ${YEAR}`, day: `${DAY} de ${MONTHS['pt-BR'][MONTH - 1]} de ${YEAR}` },
@@ -212,6 +235,7 @@ export const OVERVIEW = {
   facts: [
     ['Version', `${VERSION} (ARFA 1.3)`],
     ['Status', STATUS.en],
+    ...(RELEASE ? [['Tag', `[\`${RELEASE.tag}\`](${TAG_URL}), signed by the author`]] : []),
     ['Date', RELEASED.en.month],
     ['Author', 'Walmir Silva'],
     ['License', 'MIT'],
@@ -224,7 +248,7 @@ export const OVERVIEW = {
     id: 'about-this-site',
     heading: 'About this site',
     blocks: [
-      { p: `This site renders the nine modules of the specification repository at commit \`${SHORT_COMMIT}\` (${RELEASED.en.day}) without editing them. Only the summary at the top of each page and the facts beside it are written for the site.` },
+      { p: `This site renders the nine modules of the specification repository at ${RELEASE ? `the signed tag \`${RELEASE.tag}\` (commit \`${SHORT_COMMIT}\`, ${RELEASED.en.day})` : `commit \`${SHORT_COMMIT}\` (${RELEASED.en.day})`} without editing them. Only the summary at the top of each page and the facts beside it are written for the site.` },
       { p: 'Each page also exists in Markdown, at `index.html.md` under its address, and [/llms-full.txt](/llms-full.txt) holds the whole specification in one file. Section and errata references (§N, E-NNN) link to where they are defined.' },
     ],
   },
@@ -242,6 +266,7 @@ export const OVERVIEW_PT = {
   facts: [
     ['Versão', `${VERSION} (ARFA 1.3)`],
     ['Situação', STATUS['pt-BR']],
+    ...(RELEASE ? [['Tag', `[\`${RELEASE.tag}\`](${TAG_URL}), assinada pelo autor`]] : []),
     ['Data', RELEASED['pt-BR'].month],
     ['Autor', 'Walmir Silva'],
     ['Licença', 'MIT'],
@@ -287,7 +312,7 @@ export const OVERVIEW_PT = {
       id: 'sobre-este-site',
       heading: 'Sobre este site',
       blocks: [
-        { p: `O site mostra os nove módulos do repositório da especificação no commit \`${SHORT_COMMIT}\` (${RELEASED['pt-BR'].day}), sem editar o texto. Só o resumo no topo de cada página e os dados ao lado dele são escritos para o site.` },
+        { p: `O site mostra os nove módulos do repositório da especificação ${RELEASE ? `na tag assinada \`${RELEASE.tag}\` (commit \`${SHORT_COMMIT}\`, ${RELEASED['pt-BR'].day})` : `no commit \`${SHORT_COMMIT}\` (${RELEASED['pt-BR'].day})`}, sem editar o texto. Só o resumo no topo de cada página e os dados ao lado dele são escritos para o site.` },
         { p: 'Cada página também existe em Markdown, em `index.html.md` sob o mesmo endereço, e o arquivo [/llms-full.txt](/llms-full.txt) reúne a especificação inteira. As referências de seção e de errata (§N, E-NNN) levam ao ponto em que são definidas.' },
       ],
     },
