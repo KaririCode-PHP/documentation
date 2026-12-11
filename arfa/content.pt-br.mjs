@@ -440,12 +440,13 @@ export default {
       id: 'kariricode',
       heading: 'A ARFA no KaririCode',
       blocks: [
-        { p: 'Cada pacote do KaririCode declara a versão e o nível da ARFA que segue, e uma suíte de conformidade (`ArfaConformanceTest`) confere as regras automaticamente, junto com as regras da [KaririCode Specification](https://spec.kariricode.org/pt-br/): classes concretas finais, objetos de valor readonly, nenhum estado estático mutável, constantes tipadas e os níveis declarados, entre outras. Os pacotes publicados em [kariricode.org](https://kariricode.org/pt-br/) declaram o nível 1:' },
+        { p: 'Cada pacote do KaririCode declara a versão e o nível da ARFA que segue, e uma suíte de conformidade (`ArfaConformanceTest`, ou `SpecConformanceTest` no kariricode/exception) confere as regras automaticamente, junto com as regras da [KaririCode Specification](https://spec.kariricode.org/pt-br/): classes concretas finais, objetos de valor readonly, nenhum estado estático mutável, constantes tipadas e os níveis declarados, entre outras. Os pacotes publicados em [kariricode.org](https://kariricode.org/pt-br/) declaram o nível 1:' },
         { table: {
           caption: 'Pacotes em kariricode.org que declaram conformidade com a ARFA 1.3',
           head: ['Pacote', 'Nível', 'Como os princípios aparecem'],
           rows: [
             ['[kariricode/contract](https://github.com/KaririCode-PHP/contract)', '1,\u00a0Core', 'Só interfaces, com assinaturas síncronas; os contratos não carregam dados de transporte (P4); as mudanças são aplicadas a uma cópia, o que permite DPOs readonly (P1)'],
+            ['[kariricode/exception](https://github.com/KaririCode-PHP/exception)', '1,\u00a0Core', 'Os blocos de código e a tabela de códigos são valores readonly (P1); seis famílias nomeiam a falha e não carregam código de status, que a borda HTTP mapeia (P4); toda falha carrega um código estável do bloco do seu componente, impresso com o prefixo, como EX_1504, e os caracteres de controle da mensagem são escapados para que ela não forje uma linha de log (P5)'],
             ['[kariricode/framework](https://github.com/KaririCode-PHP/framework)', '1,\u00a0Core', 'Aplicação, kernel e valores são finais e readonly (P1); a aplicação não conhece protocolo (P4); um relatório de inicialização registra ambiente, providers e duração (P5)'],
             ['[kariricode/processor-pipeline](https://github.com/KaririCode-PHP/processor-pipeline)', '1,\u00a0Core', 'O pipeline e seus decoradores são readonly (P1); nenhum tipo de transporte (P4); a mesma identidade de etapa nas exceções, no observador, no trace e nas chaves de erro (P5)'],
             ['[kariricode/parser](https://github.com/KaririCode-PHP/parser)', '1,\u00a0Core', 'Os cinco, lidos no seu domínio: árvores imutáveis (P1), um gerador de tokens (P2), passadas escolhidas por quem chama e árvores memorizadas (P3), um registro de gramáticas (P4), diagnósticos e tempos por passada (P5)'],
