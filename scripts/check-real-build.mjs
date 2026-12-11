@@ -1,6 +1,8 @@
 import { readFile, stat } from 'node:fs/promises';
 import { join } from 'node:path';
 import assert from 'node:assert/strict';
+import { arfaLabel } from '../conformance.mjs';
+import { arfaSummary } from '../arfa/summary.mjs';
 
 const [workspace,dist='dist']=process.argv.slice(2);
 if(!workspace)throw Error('Expected acceptance workspace');
@@ -20,4 +22,24 @@ for(const component of manifest.components){
   }
 }
 for(const path of ['index.html','architecture-explorer/index.html','centers/ecosystem/index.html','centers/architecture/index.html','centers/engineering/index.html','centers/observatory/index.html','pt-br/index.html'])assert.ok((await stat(join(dist,path))).isFile());
-console.log('Verified '+routes+' real component routes and portal entry points.');
+// ARFA: the published levels are the declarations the acceptance recorded, and
+// the package table of arfa.kariricode.org agrees with them in both languages.
+const model=JSON.parse(await readFile(new URL('../generated-portal-model.json',import.meta.url),'utf8'));
+const recorded=new Map(report.components.map(c=>[c.package,c.arfa]));
+for(const c of model.components){
+  assert.ok(recorded.has(c.package),'Component missing from the acceptance report: '+c.package);
+  assert.deepEqual(c.arfa,recorded.get(c.package),'Published ARFA level differs from the recorded declaration: '+c.package);
+}
+const declared=model.components.filter(c=>c.arfa).map(c=>c.package).sort();
+for(const locale of ['en','pt-BR']){
+  const summary=arfaSummary(locale);
+  for(const item of summary.packages.items){
+    const component=model.components.find(c=>c.package===item.package);
+    assert.ok(component?.arfa,`The ARFA page (${locale}) lists ${item.package}, which declares no level in its admitted source`);
+    assert.deepEqual([component.arfa.version,component.arfa.level],[summary.version,item.level],`The ARFA page (${locale}) gives ${item.package} another level than its source declares`);
+  }
+  assert.deepEqual(summary.packages.items.map(i=>i.package).sort(),declared,`The ARFA page (${locale}) does not list exactly the components that declare a level`);
+}
+const center=await readFile(join(dist,'centers/architecture/index.html'),'utf8');
+for(const c of model.components.filter(c=>c.arfa))assert.ok(center.includes(arfaLabel(c.arfa)),'Architecture Center without the declared level of '+c.package);
+console.log('Verified '+routes+' real component routes and portal entry points; '+declared.length+' declared ARFA levels match the sources and the ARFA page.');

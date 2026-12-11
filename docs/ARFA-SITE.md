@@ -14,10 +14,13 @@ portal, and is checked by the same search and accessibility gates.
 | `arfa/arfa.css` | The Stitch tokens of the portal; dark by default, light when the system asks for it |
 | `arfa/build.mjs` | Writes `dist-arfa/`: pages, Markdown twins, 404, hashed assets, `robots.txt`, sitemap, `llms.txt`, `llms-full.txt`, `.htaccess` |
 | `arfa/og-images.mjs` | Renders the share cards (1200x630 JPEG per language) into `arfa/public/og/` and `arfa/og-images.json` |
-| `arfa/arfa.test.mjs` | Text limits, language parity, escaping, no script and no inline style, the `KC_SITE` profile |
+| `arfa/summary.mjs` | The principles, layers, levels and package table that the portal's Architecture Center shows, read from the content above with absolute links |
+| `arfa/arfa.test.mjs` | Text limits, language parity, escaping, no script and no inline style, the `KC_SITE` profile, the anchors the summary links to |
 
 The content reads the final ARFA 1.3 text (February 2026, with its two review
-rounds applied). Figures that the specification gives as estimates or design
+rounds applied). The package table of the section "ARFA in KaririCode" must agree
+with the levels the packages declare in their admitted sources:
+`scripts/check-real-build.mjs` fails the real build when it does not. Figures that the specification gives as estimates or design
 targets are labelled as such; nothing on the page measures the KaririCode packages.
 
 ## Site profile

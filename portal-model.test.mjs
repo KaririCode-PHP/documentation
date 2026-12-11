@@ -17,3 +17,15 @@ test('framework entry points resolve only admitted routes and available translat
  assert.equal(frameworkEntryPoints([{...c,guide:null}]).guide,c.overview);
  assert.deepEqual(frameworkEntryPoints([]),{guide:'/centers/ecosystem/',api:null,architecture:'/architecture-explorer/',traceability:'/centers/engineering/'});
 });
+
+test('declared ARFA conformance reaches only the admitted component it names',()=>{
+ const overview=(pkg,version)=>({route:{package:pkg,version,path:'/components/'+pkg+'/'+version+'/',kind:'overview',source:null},content:{format:'navigation'}});
+ const pages=[overview('kariricode/a','v1'),overview('kariricode/b','v1')];
+ const m=projectPortal(pages,true,{'kariricode/a':{version:'1.3',level:1,extra:'dropped'},'kariricode/b':null});
+ assert.deepEqual(m.components.map(c=>c.arfa),[{version:'1.3',level:1},null]);
+ assert.deepEqual(projectPortal(pages,true).components.map(c=>c.arfa),[null,null]);
+ assert.throws(()=>projectPortal(pages,true,{'kariricode/c':{version:'1.3',level:1}}),/Unknown component/);
+ assert.throws(()=>projectPortal([...pages,overview('kariricode/a','v2')],true,{'kariricode/a':{version:'1.3',level:1}}),/Ambiguous component/);
+ assert.throws(()=>projectPortal(pages,true,{'kariricode/a':{version:'1.3',level:'1'}}),/Malformed ARFA declaration/);
+ assert.throws(()=>projectPortal(pages,true,[]),/Malformed conformance map/);
+});

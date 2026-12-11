@@ -10,6 +10,8 @@ import { FORBIDDEN_CLAIMS, LIMITS, words } from '../site-identity.mjs';
 import en from './content.en.mjs';
 import pt from './content.pt-br.mjs';
 import { htmlPage, inline, markdown, plain } from './render.mjs';
+import { arfaSummary } from './summary.mjs';
+import { ARFA_LEVELS } from '../conformance.mjs';
 
 const repo = fileURLToPath(new URL('../', import.meta.url));
 const assets = { css: '/assets/arfa.css', logoDark: '/d.avif', logoLight: '/l.avif' };
@@ -65,3 +67,32 @@ test('KC_SITE=arfa switches the shared identity to the subdomain', () => {
   assert.deepEqual(JSON.parse(read({ KC_SITE: 'arfa' })), ['arfa', 'https://arfa.kariricode.org', 'https://kariricode.org/', 'KaririCode ARFA', 'https://kariricode.org/accessibility/']);
   assert.deepEqual(JSON.parse(read({ KC_SITE: '' })), ['portal', 'https://kariricode.org', 'https://kariricode.org/', 'KaririCode', '/accessibility/']);
 });
+
+test('the portal summary points at anchors that exist, in both languages', () => {
+  for (const [locale, page] of [['en', en], ['pt-BR', pt]]) {
+    const summary = arfaSummary(locale);
+    const html = htmlPage({ ...page, assets }, { head: [] });
+    const base = 'https://arfa.kariricode.org' + page.path;
+    assert.equal(summary.version, '1.3');
+    assert.equal(summary.url, base);
+    assert.deepEqual(summary.principles.items.map(p => p.code), ['P1', 'P2', 'P3', 'P4', 'P5']);
+    assert.equal(summary.architecture.layers.length, 5);
+    for (const href of [summary.principles.href, summary.architecture.href, summary.conformance.href, summary.packages.href, ...summary.principles.items.map(p => p.href)]) {
+      assert.ok(href.startsWith(base + '#'), href);
+      assert.ok(html.includes(`id="${href.slice(base.length + 1)}"`), href);
+    }
+    // Level names come from the specification table and match the declarations' labels.
+    assert.deepEqual(summary.conformance.levels.map(l => [l.level, l.name]), Object.entries(ARFA_LEVELS).map(([n, name]) => [Number(n), name]));
+    assert.ok(summary.packages.items.length > 0);
+    for (const item of summary.packages.items) assert.match(item.package, /^kariricode\/[a-z0-9-]+$/);
+    const texts = JSON.stringify(summary);
+    assert.ok(!/\]\((?!https:\/\/)/.test(texts), 'every link in the summary is absolute');
+  }
+});
+
+test('the summary makes relative links absolute to the specification page', () => {
+  const summary = arfaSummary('pt-BR');
+  assert.equal(summary.principles.items[0].href, 'https://arfa.kariricode.org/pt-br/#p1');
+  assert.equal(arfaSummary('en').conformance.href, 'https://arfa.kariricode.org/#conformance');
+});
+

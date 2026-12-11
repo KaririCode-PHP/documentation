@@ -4,7 +4,7 @@ import PortalExperience from '../../components/PortalExperience.astro';
 export function getStaticPaths(){
  return [
   {id:'ecosystem',title:'Ecosystem Explorer',tagline:'Discover components, versions and public API surfaces.'},
-  {id:'architecture',title:'Architecture Center',tagline:'Navigate declared dependencies, namespace metrics and cycles.'},
+  {id:'architecture',title:'Architecture Center',tagline:'The ARFA reference architecture, declared levels and dependencies.'},
   {id:'engineering',title:'Engineering Center',tagline:'Connect source documentation, contracts, decisions and evidence.'},
   {id:'observatory',title:'Engineering Observatory',tagline:'Inspect the measured knowledge inventory and its limitations.'},
  ].map(({id,title,tagline})=>({params:{center:id},props:{id,title,tagline}}));
