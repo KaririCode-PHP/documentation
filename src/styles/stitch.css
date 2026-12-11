@@ -277,6 +277,18 @@ body { -webkit-font-smoothing: antialiased; -moz-osx-font-smoothing: grayscale; 
   .kc-pillar > .kc-pillar-arrow { display: inline-block; }
 }
 @media (min-width: 64rem) { .kc-pillars { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+/* The art of the pillars was drawn for a dark canvas, and their text runs over it. In the light
+   theme the pillars keep a deep green ground, so the art reads as it does in the dark theme and the
+   text is light; in both themes the description takes the brighter text colour. Every line keeps
+   4.5:1 against the pixels behind it (WCAG 1.4.3). */
+.kc-pillar p { color: var(--kc-on-surface); }
+:root[data-theme='light'] .kc-pillar { --kc-pillar-ground: #12533a; background: var(--kc-pillar-ground); border-color: #0c3a28; }
+:root[data-theme='light'] .kc-pillar-fade { background: linear-gradient(to right, var(--kc-pillar-ground), color-mix(in srgb, var(--kc-pillar-ground) 85%, transparent), color-mix(in srgb, var(--kc-pillar-ground) 30%, transparent)); }
+:root[data-theme='light'] .kc-pillar h2 { color: #ffffff; }
+:root[data-theme='light'] .kc-pillar p { color: #e6f0ef; }
+:root[data-theme='light'] .kc-pillar .kc-pillar-arrow, :root[data-theme='light'] .kc-pillar-icon.kc-tone-primary { color: var(--kc-gold); }
+:root[data-theme='light'] .kc-pillar-icon.kc-tone-secondary { color: #95d4b3; }
+:root[data-theme='light'] .kc-pillar-icon.kc-tone-neutral { color: #ffffff; }
 
 /* ---------- Home: catalog and pipeline ---------- */
 .kc-split { display: grid; grid-template-columns: 1fr; gap: 24px; align-items: stretch; }
