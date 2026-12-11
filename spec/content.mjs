@@ -19,6 +19,21 @@ export const LAST_ERRATUM = 'E-' + String(Math.max(...[...readFileSync(SPEC_DIR 
   .matchAll(/^### E-(\d{3})\b/gm)].map(m => Number(m[1])))).padStart(3, '0');
 export const SHORT_COMMIT = SOURCE.commit.slice(0, 7);
 
+/** The status the pinned manifest gives the specification, in each language; another status stops the build. */
+const STATUSES = { 'release-candidate': { en: 'Release candidate', 'pt-BR': 'Versão candidata' }, final: { en: 'Final release', 'pt-BR': 'Versão final' } };
+export const STATUS = STATUSES[SOURCE.status] ?? (() => { throw new Error(`Unknown specification status: ${SOURCE.status}`); })();
+
+/** The release date of the manifest (YYYY-MM-DD), as a month and year or as a full date, in each language. */
+const MONTHS = {
+  en: ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'],
+  'pt-BR': ['janeiro', 'fevereiro', 'março', 'abril', 'maio', 'junho', 'julho', 'agosto', 'setembro', 'outubro', 'novembro', 'dezembro'],
+};
+const [YEAR, MONTH, DAY] = (/^(\d{4})-(\d{2})-(\d{2})$/.exec(String(SOURCE.released)) ?? (() => { throw new Error(`Unreadable specification date: ${SOURCE.released}`); })()).slice(1).map(Number);
+export const RELEASED = {
+  en: { month: `${MONTHS.en[MONTH - 1]} ${YEAR}`, day: `${DAY} ${MONTHS.en[MONTH - 1]} ${YEAR}` },
+  'pt-BR': { month: `${MONTHS['pt-BR'][MONTH - 1].replace(/^./, c => c.toUpperCase())} de ${YEAR}`, day: `${DAY} de ${MONTHS['pt-BR'][MONTH - 1]} de ${YEAR}` },
+};
+
 /** The modules in reading order. `file` is the module under spec/ of the pinned repository. */
 export const MODULES = [
   {
@@ -54,7 +69,7 @@ export const MODULES = [
     h1: 'Code Standardization',
     title: `Code Standardization: KaririCode Specification ${VERSION}`,
     description: `Part III of the KaririCode Specification ${VERSION}: complexity budgets, method design, connascence, naming, documentation, antipatterns and testing.`,
-    lede: 'Part III sets the complexity budgets, the method and module design rules that reconcile Martin and Ousterhout, connascence as the coupling metric, the naming conventions, the documentation criteria, the prohibited antipatterns and the testing standard, with property-based and mutation testing.',
+    lede: 'Part III sets the complexity budgets, the method and module design rules that reconcile Martin and Ousterhout, connascence as the coupling metric, the naming conventions, the documentation standard with its four kinds of document and examples that run, the prohibited antipatterns and the testing standard, with property-based and mutation testing.',
     pt: { name: 'Parte III, Padronização de código', covers: 'Orçamentos de complexidade, desenho de métodos (Martin × Ousterhout), conascença, nomes, documentação, antipadrões e padrão de testes' },
   },
   {
@@ -90,7 +105,7 @@ export const MODULES = [
     h1: 'Process and Governance',
     title: `Process and Governance: KaririCode Specification ${VERSION}`,
     description: `Part VI of the KaririCode Specification ${VERSION}: the 18 principles, quality gate, PHP 8.4, ecosystem, versioning, CI and release integrity, migration.`,
-    lede: 'Part VI turns the standard into a process: the 18 principles, the automated quality gate with the production-readiness gates G1 to G6, the PHP 8.4 features every component uses, integration through kariricode/contract, release governance with CI hardening and release integrity, and the migration steps from the previous version.',
+    lede: 'Part VI turns the standard into a process: the 18 principles, the automated quality gate with the production-readiness gates G1 to G6, the PHP 8.4 features every component uses, integration through kariricode/contract, release governance with the compatibility promise, CI hardening and release integrity, and the migration steps from the previous version.',
     pt: { name: 'Parte VI, Processo e governança', covers: 'Os 18 princípios, o portão de qualidade, recursos do PHP 8.4+, integração com o ecossistema, versionamento e migração' },
   },
   {
@@ -192,12 +207,12 @@ export const OVERVIEW = {
   h1: 'KaririCode Specification',
   title: `KaririCode Specification ${VERSION}: PHP code-quality standard`,
   description: 'The code-quality standard of the KaririCode Framework for PHP 8.4+: types, errors, security, code style, aesthetics and the quality gate, on ARFA 1.3.',
-  eyebrow: `Version ${VERSION} · ARFA 1.3 · Final release`,
+  eyebrow: `Version ${VERSION} · ARFA 1.3 · ${STATUS.en}`,
   lede: `The KaririCode Specification is the code-quality standard every component of the KaririCode Framework follows. Version ${VERSION} applies the ARFA 1.3 architecture to PHP 8.4 and later in eight modules: foundations, type system, code standardization, security, aesthetics, process, errata and the proof of verification.`,
   facts: [
     ['Version', `${VERSION} (ARFA 1.3)`],
-    ['Status', 'Final release'],
-    ['Date', 'September 2026'],
+    ['Status', STATUS.en],
+    ['Date', RELEASED.en.month],
     ['Author', 'Walmir Silva'],
     ['License', 'MIT'],
   ],
@@ -209,7 +224,7 @@ export const OVERVIEW = {
     id: 'about-this-site',
     heading: 'About this site',
     blocks: [
-      { p: `This site renders the nine modules of the specification repository at commit \`${SHORT_COMMIT}\` (30 September 2026) without editing them. Only the summary at the top of each page and the facts beside it are written for the site.` },
+      { p: `This site renders the nine modules of the specification repository at commit \`${SHORT_COMMIT}\` (${RELEASED.en.day}) without editing them. Only the summary at the top of each page and the facts beside it are written for the site.` },
       { p: 'Each page also exists in Markdown, at `index.html.md` under its address, and [/llms-full.txt](/llms-full.txt) holds the whole specification in one file. Section and errata references (§N, E-NNN) link to where they are defined.' },
     ],
   },
@@ -222,12 +237,12 @@ export const OVERVIEW_PT = {
   h1: 'KaririCode Specification',
   title: `KaririCode Specification ${VERSION}: qualidade de código PHP`,
   description: 'O padrão de qualidade de código do KaririCode Framework para PHP 8.4+: tipos, erros, segurança, estilo, estética e portão de qualidade, sobre a ARFA 1.3.',
-  eyebrow: `Versão ${VERSION} · ARFA 1.3 · Versão final`,
+  eyebrow: `Versão ${VERSION} · ARFA 1.3 · ${STATUS['pt-BR']}`,
   lede: `A KaririCode Specification é o padrão de qualidade de código que todo componente do KaririCode Framework segue. A versão ${VERSION} aplica a arquitetura ARFA 1.3 ao PHP 8.4 ou superior em oito módulos: fundamentos, sistema de tipos, padronização de código, segurança, estética, processo, errata e a prova de verificação.`,
   facts: [
     ['Versão', `${VERSION} (ARFA 1.3)`],
-    ['Situação', 'Versão final'],
-    ['Data', 'Setembro de 2026'],
+    ['Situação', STATUS['pt-BR']],
+    ['Data', RELEASED['pt-BR'].month],
     ['Autor', 'Walmir Silva'],
     ['Licença', 'MIT'],
   ],
@@ -272,7 +287,7 @@ export const OVERVIEW_PT = {
       id: 'sobre-este-site',
       heading: 'Sobre este site',
       blocks: [
-        { p: `O site mostra os nove módulos do repositório da especificação no commit \`${SHORT_COMMIT}\` (30 de setembro de 2026), sem editar o texto. Só o resumo no topo de cada página e os dados ao lado dele são escritos para o site.` },
+        { p: `O site mostra os nove módulos do repositório da especificação no commit \`${SHORT_COMMIT}\` (${RELEASED['pt-BR'].day}), sem editar o texto. Só o resumo no topo de cada página e os dados ao lado dele são escritos para o site.` },
         { p: 'Cada página também existe em Markdown, em `index.html.md` sob o mesmo endereço, e o arquivo [/llms-full.txt](/llms-full.txt) reúne a especificação inteira. As referências de seção e de errata (§N, E-NNN) levam ao ponto em que são definidas.' },
       ],
     },

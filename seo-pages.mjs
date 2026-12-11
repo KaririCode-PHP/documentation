@@ -6,7 +6,7 @@
 // the search gate (site-identity.mjs): unique, fact first, inside the limits.
 
 import { decisionMeta, docLines, firstSentence, inlineTags, markdownParagraph, markdownTitle, readingMinutes, sections } from './portal-highlights.mjs';
-import { clean, fitDescription, fitTitle, sentence, shortenHeading, titleText, words, LIMITS } from './site-identity.mjs';
+import { clean, fitDescription, fitTitle, sentence, shortenHeading, titleText, truncateTitle, words, LIMITS } from './site-identity.mjs';
 
 const list = value => (Array.isArray(value) ? value : []);
 const plural = (n, one, many) => `${n} ${n === 1 ? one : many}`;
@@ -263,7 +263,7 @@ function describe(page, pages) {
       const summary = documentSentence(content.text);
       const titles = route.kind === 'overview'
         ? [`${base}: ${pkg} README`, base]
-        : [base.includes(':') ? `${base} (${pkg})` : `${base}: ${pkg}`, `${shortenHeading(base, 60 - pkg.length - 3)} (${pkg})`, base, shortenHeading(base)];
+        : [base.includes(':') ? `${base} (${pkg})` : `${base}: ${pkg}`, `${shortenHeading(base, 60 - pkg.length - 3)} (${pkg})`, base, shortenHeading(base), truncateTitle(base)];
       return {
         heading,
         titles,
