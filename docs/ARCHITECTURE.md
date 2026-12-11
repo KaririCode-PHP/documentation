@@ -15,7 +15,7 @@ The portal consumes schema 1.0 page bundles and optional federation schema 1.1 r
 1. Resolve an explicitly approved component repository and immutable release revision.
 2. Run the compatible DevKit export and hydration commands.
 3. Independently verify admitted exports.
-4. Generate portal content with prepare.mjs.
+4. Generate portal content with prepare.mjs. API pages come from `api-pages.mjs`, which reads each docblock through `docblock.mjs`: the description as Markdown, the paragraphs §17 of the specification asks for (preconditions, thread-safety, side effects, example, references) and the tags; code gets a language so it is highlighted, and references to classes, methods and decision records become links.
 5. Validate the generated content, install locked presentation dependencies, test and build.
 6. Publish only an approved, validated build.
 

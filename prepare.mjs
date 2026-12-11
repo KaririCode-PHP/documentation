@@ -2,11 +2,13 @@ import { readFile, mkdir, writeFile } from 'node:fs/promises';
 import { resolve, dirname } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { createHash } from 'node:crypto';
+import { apiCatalog, apiIndexBody, apiReferenceBody, componentHomeBody, referencedBy } from './api-pages.mjs';
 import { buildExplorer, explorerHtml } from './architecture-explorer.mjs';
 import { createContentMap } from './content-experience.mjs';
 import { buildNavigation } from './navigation.mjs';
 import { projectPortal } from './portal-model.mjs';
-import { pageMetadata, withoutLeadingHeading } from './seo-pages.mjs';
+import { labelFences } from './docblock.mjs';
+import { pageMetadata, phpDocSentence, withoutLeadingHeading } from './seo-pages.mjs';
 
 const routePattern = /^\/components\/[a-z0-9][a-z0-9_.-]*\/[a-z0-9][a-z0-9_.-]*\/[a-zA-Z0-9][a-zA-Z0-9_.-]*(?:\/(?:api|architecture|traceability|evidence|documents)(?:\/[a-f0-9]{64})?)?\/$/;
 const safe = path => typeof path === 'string' && routePattern.test(path) && !path.split('/').some(s => s === '.' || s === '..');
@@ -21,18 +23,12 @@ const pageFrontmatter = meta => '---\ntitle: ' + JSON.stringify(meta.heading)
   + '\nkc: ' + JSON.stringify({ title: meta.title, kind: meta.kind, format: meta.format, package: meta.package, version: meta.version, lang: meta.lang, crumbs: meta.crumbs })
   + '\n---\n\n';
 const link = page => '[' + text(page.route.title) + '](' + page.route.path + ')';
-function code(value, language = '') {
-  const body = String(value ?? '');
-  const length = Math.max(3, ...Array.from(body.matchAll(/\x60+/g), m => m[0].length + 1));
-  const fence = '\x60'.repeat(length);
-  return fence + language + '\n' + body + '\n' + fence + '\n';
-}
 function rows(headers, records) {
   return '| ' + headers.join(' | ') + ' |\n| ' + headers.map(() => '---').join(' | ') + ' |\n'
     + records.map(row => '| ' + row.map(text).join(' | ') + ' |').join('\n') + '\n';
 }
 
-function render(page, pages, contexts, meta, allMeta = new Map()) {
+function render(page, pages, contexts, meta, allMeta = new Map(), catalog = apiCatalog(pages)) {
   const { route, content } = page;
   const metadata = '**Component:** ' + text(route.package) + ' · **Version:** ' + text(route.version)
     + (route.locale ? ' · **Locale:** ' + text(route.locale) : '')
@@ -44,16 +40,20 @@ function render(page, pages, contexts, meta, allMeta = new Map()) {
   const languages = alternatives.length ? '**Translations:** ' + alternatives.map(a => '[' + text(a.locale) + '](' + a.path + ')').join(' · ') + '\n\n' : '';
   let body;
   switch (content.format) {
-    case 'markdown':
+    case 'markdown': {
       if (typeof content.text !== 'string' || digest(content.text) !== route.sha256) throw new Error('Markdown digest mismatch: ' + route.path);
-      body = withoutLeadingHeading(content.text);
+      // The verified text, with PHP fences labelled; decision records and
+      // specifications then list the declarations and documents that cite them.
+      const cited = referencedBy(page, catalog, allMeta);
+      body = labelFences(withoutLeadingHeading(content.text)).replace(/\s+$/, '') + (cited ? '\n\n' + cited : '');
       break;
-    case 'api-reference':
-      body = 'Declared API classification: ' + text(route.kind) + '. Candidates are not a support guarantee.\n\n'
-        + code(content.phpDoc) + '\n## Methods\n\n'
-        + list(content.methods).map(m => '### ' + text(m.name) + '\n\n' + text(m.status) + ' · line ' + text(m.line) + '\n\n' + code(m.signature, 'php') + '\n' + code(m.phpDoc)).join('\n')
-        + '\n## Members\n\n' + rows(['Name','Type','Status','Line'], list(content.members).map(m => [m.name,m.signature,m.status,m.line]));
+    }
+    case 'api-reference': {
+      // The lead already gives the first sentence of the docblock; the body does not repeat it.
+      const said = phpDocSentence(content.phpDoc);
+      body = apiReferenceBody(page, catalog, { said: said && meta?.lead?.includes(said) ? said : null });
       break;
+    }
     case 'architecture':
       body = '[Open interactive architecture explorer](/architecture-explorer/#' + encodeURIComponent(route.package + '@' + route.version + ':declaration') + ')\n\n## Declaration dependencies\n\n' + rows(['From','To','Relation','Status'], list(content.report?.edges).map(e => [e.from,e.to,e.relation,e.status]))
         + '\n## Namespace metrics\n\n' + rows(['Namespace','In','Out','I','A','D'], list(content.report?.namespaces?.nodes).map(n => [n.name,n.incoming,n.outgoing,n.instability,n.abstractness,n.distance]))
@@ -65,10 +65,11 @@ function render(page, pages, contexts, meta, allMeta = new Map()) {
     case 'evidence-index':
       body = 'Source identities only; execution outcomes are not certified.\n\n' + rows(['Path','SHA-256'], list(content.sources).map(s => [s.path,s.sha256]));
       break;
-    case 'navigation':
-      body = pages.filter(p => p.route.package === route.package && p.route.version === route.version && p.route.path !== route.path)
-        .map(p => '- [' + text(allMeta.get(p.route.path)?.heading ?? p.route.title) + '](' + p.route.path + ')').join('\n');
+    case 'navigation': {
+      const scope = pages.filter(p => p.route.package === route.package && p.route.version === route.version && p.route.path !== route.path);
+      body = route.kind === 'api' ? apiIndexBody(scope) : componentHomeBody(scope, allMeta, { lead: meta?.lead });
       break;
+    }
     default: throw new Error('Unsupported content format');
   }
   // The answer comes first (the generated lead), then the content; the
@@ -104,9 +105,10 @@ export function prepare(bundles, preview = false, includeResources = false, conf
   pages.sort((a,b) => a.route.path < b.route.path ? -1 : a.route.path > b.route.path ? 1 : 0);
   const resources = createContentMap(bundles,pages);
   const metadataByPath = pageMetadata(pages);
+  const catalog = apiCatalog(pages);
   const files = new Map([['index.md',frontmatter('KaririCode Engineering Portal') + 'Brazilian roots. Global engineering.\n\n## Components\n\n'
     + pages.filter(p => p.route.kind === 'overview' && p.content.format === 'navigation').map(p => '- ' + link(p) + ' — ' + text(p.route.version)).join('\n') + '\n']]);
-  for (const page of pages) files.set(page.route.path.slice(1,-1) + '.md', render(page,pages,resources.contexts,metadataByPath.get(page.route.path),metadataByPath));
+  for (const page of pages) files.set(page.route.path.slice(1,-1) + '.md', render(page,pages,resources.contexts,metadataByPath.get(page.route.path),metadataByPath,catalog));
   return includeResources ? {files,resources,navigation:buildNavigation(pages),portal:projectPortal(pages,preview,conformance)} : files;
 }
 
