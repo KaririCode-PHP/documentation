@@ -1,5 +1,7 @@
 # KaririCode Engineering Portal
 
+[Comece aqui](https://github.com/KaririCode-PHP/examples/blob/main/adoption/README.md) para testar uma aplicação local, o Sanitizer ou o Devkit isolado. As três opções usam recursos públicos. Consulte o perfil testado e as instruções de atualização no guia.
+
 [![CI](https://github.com/KaririCode-PHP/documentation/actions/workflows/portal.yml/badge.svg)](https://github.com/KaririCode-PHP/documentation/actions/workflows/portal.yml)
 [![Node.js](https://img.shields.io/badge/Node.js-%3E%3D22.12-339933)](package.json)
 [![PHP](https://img.shields.io/badge/PHP-8.4-777BB4)](registry/toolchain.json)
