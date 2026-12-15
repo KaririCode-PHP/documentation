@@ -1,0 +1,54 @@
+// The reviewed examples commit supplies executable renderer code and trusted markup.
+import { execFileSync } from 'node:child_process';
+import { copyFileSync, mkdirSync, readFileSync, writeFileSync, mkdtempSync, rmSync } from 'node:fs';
+import { join } from 'node:path';
+import { git } from './git.mjs';
+
+const { revision } = JSON.parse(readFileSync('registry/journal.json'));
+if (!/^[0-9a-f]{40}$/.test(revision)) throw Error('Expected an examples commit SHA');
+mkdirSync('.cache', { recursive: true });
+const root = mkdtempSync('.cache/journal-');
+try {
+  git(root, ['init', '-q']);
+  git(root, ['fetch', '--depth=1', 'https://github.com/KaririCode-PHP/examples.git', revision]);
+  if (git(root, ['rev-parse', 'FETCH_HEAD']) !== revision) throw Error('Unexpected examples revision');
+  git(root, ['checkout', '-q', '--detach', revision]);
+  const cwd = join(root, 'journal');
+  const env = {};
+  for (const key of ['PATH','HOME','HTTPS_PROXY','HTTP_PROXY','NO_PROXY','https_proxy','http_proxy','no_proxy','npm_config_cache','NODE_EXTRA_CA_CERTS']) {
+    if (process.env[key]) env[key] = process.env[key];
+  }
+  const options = { cwd, stdio: 'inherit', env };
+  execFileSync('npm', ['ci', '--ignore-scripts', '--omit=dev', '--no-audit', '--no-fund'], options);
+  execFileSync(process.execPath, ['build.mjs'], options);
+  const dist = join(cwd, 'dist');
+  const catalog = JSON.parse(readFileSync(join(dist, 'catalog.json')));
+  const assets = 'public/journal-assets';
+  mkdirSync(assets, {recursive:true});
+  for (const file of ['svg.min.js','player.js','licenses.txt','mono.woff2','sans.woff2','serif.woff2']) {
+    copyFileSync(join(dist,file),join(assets,file));
+  }
+  const css = readFileSync(join(dist,'style.css'),'utf8');
+  const start = css.indexOf('* {');
+  if (start < 0) throw Error('Unexpected Journal stylesheet');
+  writeFileSync(join(assets,'style.css'),css.slice(0,start)+'@scope (.journal-reader) {\n'+css.slice(start)+'\n}');
+  if (!catalog.length) throw Error('Empty Journal');
+  for (const entry of catalog) {
+    const pair = catalog.filter(item => item.key === entry.key);
+    if (pair.length !== 2 || !['en','pt-BR'].every(lang=>pair.some(item=>item.locale===lang))) {
+      throw Error('Missing Journal translation for '+entry.key);
+    }
+    const prefix = entry.locale === 'en' ? '/journal/' : '/pt-br/journal/';
+    entry.url = prefix + entry.key + '/';
+    // Starlight owns the page heading and the portal uses directory URLs.
+    entry.body = entry.body.replace(/<h1>.*?<\/h1>/,'').replaceAll('<h3>', '<h2>').replaceAll('</h3>', '</h2>')
+      .replace(/href="([a-z-]+)\.html"/g, (_,file) => {
+        const target = catalog.find(x => x.locale === entry.locale && x.file === file+'.html');
+        if (!target) throw Error('Unresolved article '+file);
+        return 'href="'+prefix+target.key+'/"';
+      });
+  }
+  writeFileSync('generated-journal.json',JSON.stringify(catalog));
+} finally {
+  rmSync(root, {recursive:true,force:true});
+}

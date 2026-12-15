@@ -1,0 +1,28 @@
+---
+import catalog from '../../generated-journal.json';
+const { pt, home=false } = Astro.props;
+const base = pt ? '/pt-br/journal/' : '/journal/';
+const articles = catalog.filter(article => article.locale === (pt ? 'pt-BR' : 'en'));
+---
+<section class="kc-container shelf" aria-label="Engineering Journal">
+  {home && <h2><a href={base}>Engineering Journal ↗</a></h2>}
+  <p>{pt ? 'Escolha uma falha de pagamento, telemetria ou edição concorrente. Acompanhe as mensagens no diagrama e execute o exemplo PHP para conferir o resultado.' : 'Choose a payment retry, a missing sensor reading or a conflicting edit. Follow the messages in the diagram and run the PHP example to check the outcome.'}</p>
+  <div class="editions">
+    {articles.map((article,i) => (
+      <a class="kc-card kc-hoverable edition" href={article.url}>
+        <small>0{i+1} / {article.category} · {article.tag}</small>
+        <strong>{article.title}</strong>
+        <span>{article.deck}</span>
+      </a>
+    ))}
+  </div>
+</section>
+<style>
+  .shelf {margin-block:2rem}
+  .shelf h2 a {color:inherit;text-decoration:none}
+  .editions {display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,16rem),1fr));gap:1rem;margin-top:1rem}
+  .edition {display:flex;flex-direction:column;gap:1rem;text-decoration:none;color:var(--sl-color-white);padding:1.35rem;border:1px solid var(--sl-color-gray-5);border-radius:1rem}
+  .edition small {font:600 .8rem var(--sl-font-mono);color:var(--sl-color-text-accent)}
+  .edition strong {font-size:1.32rem;line-height:1.25}
+  .edition span {font-size:.95rem;line-height:1.55;color:var(--sl-color-gray-2)}
+</style>

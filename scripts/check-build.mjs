@@ -94,3 +94,18 @@ assert.ok((await readFile(root+'/accessibility/index.html','utf8')).includes('WC
 assert.ok(home.includes('href="/accessibility/"'),'accessibility statement linked from the home footer');
 assert.equal((guide.match(/<h1\b/g)??[]).length,1,'one heading per document page');
 console.log('Static output smoke checks passed.');
+
+for (const prefix of ['/', '/pt-br/']) {
+  const landing = await readFile(root+prefix+'index.html','utf8');
+  const journal = prefix+'journal/';
+  assert.ok(landing.includes('href="'+journal+'"'), journal);
+  const shelf = await readFile(root+journal+'index.html','utf8');
+  for (const key of ['checkout','telemetry','workspace']) {
+    const path = journal+key+'/';
+    assert.ok(shelf.includes('href="'+path+'"'), path);
+    const article = await readFile(root+path+'index.html','utf8');
+    assert.ok(article.includes('id="diagram"') && article.includes('/journal-assets/player.js'), path);
+    const pair = (prefix==='/'?'/pt-br/':'/')+'journal/'+key+'/';
+    assert.ok(article.includes('href="'+pair+'"'), pair);
+  }
+}

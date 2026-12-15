@@ -1,0 +1,11 @@
+---
+import JournalPage from '../../components/JournalPage.astro';
+import catalog from '../../../generated-journal.json';
+export function getStaticPaths() {
+  return [
+    {params:{slug:undefined}},
+    ...catalog.filter(item=>item.locale==='en').map(article=>({params:{slug:article.key},props:{article}}))
+  ];
+}
+---
+<JournalPage article={Astro.props.article} />

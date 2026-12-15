@@ -1,4 +1,5 @@
 ---
+import { translationOf } from '../../site-identity.mjs';
 /* Starlight Header override: the Stitch top bar on every route.
    Search (Pagefind) and theme selection remain Starlight's own controls. */
 import Search from '@astrojs/starlight/components/Search.astro';
@@ -26,9 +27,10 @@ const menus: Menu[] = [
   { id: 'documentation', icon: 'layers', label: t('Documentation', 'Documentação'), items: clean([
     { label: t('Framework documentation', 'Documentação do framework'), href: entry.guide },
     !!entry.api && { label: t('API reference', 'Referência de API'), href: entry.api as string },
+    { label: 'Engineering Journal', href: home + 'journal/' },
     { label: t('Getting started', 'Primeiros passos'), href: anchor('getting-started') },
     { label: t('Guides', 'Guias'), href: anchor('guides') },
-    { label: pt ? 'English' : 'Português', href: pt ? '/' : '/pt-br/', hreflang: pt ? 'en' : 'pt-BR' },
+    { label: pt ? 'English' : 'Português', href: translationOf(path)?.path ?? (pt ? '/' : '/pt-br/'), hreflang: pt ? 'en' : 'pt-BR' },
   ]) },
   { id: 'ecosystem', icon: 'hub', label: t('Ecosystem', 'Ecossistema'), items: [
     { label: t('Ecosystem Explorer', 'Explorador do ecossistema'), href: '/centers/ecosystem/' },

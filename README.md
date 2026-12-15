@@ -102,6 +102,20 @@ npm ci
 The repository is a static-site project, not a Composer or published npm package.
 The exact JavaScript dependency graph is in [package-lock.json](package-lock.json).
 
+## Engineering Journal
+
+The home pages feature [English articles](https://kariricode.org/journal/) and
+[Português do Brasil](https://kariricode.org/pt-br/journal/). Both use the
+[examples source](https://github.com/KaririCode-PHP/examples/tree/main/journal).
+Edit the demonstrations, translations and flow specifications there.
+
+After merging examples, review the change to its build script, lockfile, HTML and
+browser assets before pinning the merge SHA in `registry/journal.json` by PR.
+The prebuild and predev steps fetch that exact commit, run its generator using
+locked dependencies and discard the checkout. The resulting static portal includes
+the local diagrams, transcripts, fonts and licenses. Publish the verified portal
+dist directory as a unit. Hosting needs no Node process or runtime GitHub access.
+
 ## Usage
 
 Build and open the real component preview from a clean checkout:
