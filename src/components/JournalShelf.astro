@@ -6,7 +6,7 @@ const articles = catalog.filter(article => article.locale === (pt ? 'pt-BR' : 'e
 ---
 <section class="kc-container shelf" aria-label="Engineering Journal">
   {home && <h2><a href={base}>Engineering Journal ↗</a></h2>}
-  <p>{pt ? 'Escolha uma falha, acompanhe as mensagens e execute o exemplo PHP.' : 'Pick a failure, follow the messages and run the PHP example.'}</p>
+  <p>{pt ? 'Escolha uma falha de pagamento, telemetria ou edição concorrente. Acompanhe as mensagens no diagrama e execute o exemplo PHP para conferir o resultado.' : 'Choose a payment retry, a missing sensor reading or a conflicting edit. Follow the messages in the diagram and run the PHP example to check the outcome.'}</p>
   <div class="editions">
     {articles.map((article,i) => (
       <a class="kc-card kc-hoverable edition" href={article.url}>
