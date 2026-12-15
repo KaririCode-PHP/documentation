@@ -1,4 +1,5 @@
 ---
+import JournalShelf from './JournalShelf.astro';
 /* Home sections of the Stitch design, fed only by the admitted knowledge
    model: components, declarations and their phpDoc examples, README commands,
    guides and dated architecture decisions. Missing data hides its section. */
@@ -87,6 +88,7 @@ const statusLabel = model.mode === 'preview' ? 'Snapshot' : 'Release';
     </div>
   </section>
 
+  <JournalShelf pt={pt} home />
   <section class="kc-container">
     <div class="kc-split">
       <div id="catalog" class="kc-panel kc-catalog">

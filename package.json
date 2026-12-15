@@ -10,6 +10,8 @@
     "specs:fetch": "node scripts/specification.mjs",
     "pretest": "node scripts/specification.mjs",
     "test": "node --test *.test.mjs scripts/*.test.mjs arfa/*.test.mjs spec/*.test.mjs",
+    "prebuild": "node scripts/journal.mjs",
+    "predev": "node scripts/journal.mjs",
     "dev": "astro dev",
     "build": "astro build",
     "preview": "astro preview",

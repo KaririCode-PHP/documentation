@@ -12,3 +12,6 @@ generated-portal-model.json
 dist-arfa/
 dist-spec/
 .cache/
+
+generated-journal.json
+public/journal-assets/

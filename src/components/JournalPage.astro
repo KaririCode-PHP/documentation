@@ -1,0 +1,40 @@
+---
+import StarlightPage from '@astrojs/starlight/components/StarlightPage.astro';
+import JournalShelf from './JournalShelf.astro';
+import { translationOf } from '../../site-identity.mjs';
+
+const { article } = Astro.props;
+const path = Astro.url.pathname.replace(/\/?$/, '/');
+const pt = path.startsWith('/pt-br/');
+const title = article?.title ?? (pt ? 'Engineering Journal em português' : 'Engineering Journal');
+const description = article?.deck ?? (pt
+  ? 'Explore casos de engenharia com exemplos PHP executáveis e diagramas interativos sobre pagamentos, telemetria e isolamento entre organizações.'
+  : 'Explore engineering decisions through runnable PHP examples and interactive diagrams covering payment retries, telemetry and tenant isolation.');
+const alternate = translationOf(path);
+---
+<StarlightPage frontmatter={{title,description,template:'splash',prev:false,next:false}}>
+  <div class="journal-links">
+    {article && <a href={pt?'/pt-br/journal/':'/journal/'}>Engineering Journal</a>}
+    <a href={alternate.path} lang={alternate.lang} hreflang={alternate.lang}>{pt?'English':'Português (Brasil)'}</a>
+  </div>
+  {article ? (
+    <>
+      <link rel="stylesheet" href="/journal-assets/style.css" />
+      <div class="journal-reader not-content" set:html={article.body} />
+      <script type="application/json" id="story" is:inline set:html={JSON.stringify(article.story).replaceAll('<','\\u003c')} />
+      <script is:inline defer src="/journal-assets/svg.min.js"></script>
+      <script is:inline defer src="/journal-assets/player.js"></script>
+      <a href="/journal-assets/licenses.txt">{pt?'Licenças':'Licenses'}</a>
+    </>
+  ) : <JournalShelf pt={pt}/>}
+</StarlightPage>
+<style is:global>
+  .journal-links {display:flex;flex-wrap:wrap;gap:1rem}
+  .journal-reader {background:#faf9f5;color:#112136;line-height:1.6;font-family:Manrope,sans-serif;padding:clamp(.5rem,2vw,2rem);border-radius:1rem;color-scheme:light}
+  .journal-reader .reading {display:block}
+  .journal-reader aside h2,.journal-reader .scope h2 {font-size:1.3rem}
+  .journal-reader aside {margin-bottom:2rem}
+  .journal-reader .intro {padding-top:0}
+  .journal-reader #diagram.expanded {z-index:1000}
+  body:has(.journal-reader .expanded){overflow:hidden}
+</style>
