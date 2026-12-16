@@ -2,14 +2,13 @@
 import StarlightPage from '@astrojs/starlight/components/StarlightPage.astro';
 import JournalShelf from './JournalShelf.astro';
 import { translationOf } from '../../site-identity.mjs';
+import { journalIntroduction } from '../../journal-discovery.mjs';
 
 const { article } = Astro.props;
 const path = Astro.url.pathname.replace(/\/?$/, '/');
 const pt = path.startsWith('/pt-br/');
 const title = article?.title ?? (pt ? 'Engineering Journal em português' : 'Engineering Journal');
-const description = article?.deck ?? (pt
-  ? 'Explore casos de engenharia com exemplos PHP executáveis e diagramas interativos sobre pagamentos, telemetria e isolamento entre organizações.'
-  : 'Explore engineering decisions through runnable PHP examples and interactive diagrams covering payment retries, telemetry and tenant isolation.');
+const description = article?.deck ?? journalIntroduction(pt);
 const alternate = translationOf(path);
 ---
 <StarlightPage frontmatter={{title,description,template:'splash',prev:false,next:false}}>
@@ -20,10 +19,13 @@ const alternate = translationOf(path);
   {article ? (
     <>
       <link rel="stylesheet" href="/journal-assets/style.css" />
-      <div class="journal-reader not-content" set:html={article.body} />
-      <script type="application/json" id="story" is:inline set:html={JSON.stringify(article.story).replaceAll('<','\\u003c')} />
-      <script is:inline defer src="/journal-assets/svg.min.js"></script>
-      <script is:inline defer src="/journal-assets/player.js"></script>
+      <div class="journal-reader not-content" data-examples-revision={article.revision} set:html={article.body} />
+      {article.interactive !== false && <>
+        <script type="application/json" id="story" is:inline set:html={JSON.stringify(article.story).replaceAll('<','\\u003c')} />
+        <script is:inline defer src="/journal-assets/svg.min.js"></script>
+        <script is:inline defer src="/journal-assets/player.js"></script>
+      </>}
+      {article.copyControls === true && <script is:inline defer src="/journal-assets/copy.js"></script>}
       <a href="/journal-assets/licenses.txt">{pt?'Licenças':'Licenses'}</a>
     </>
   ) : <JournalShelf pt={pt}/>}

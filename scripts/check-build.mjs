@@ -1,6 +1,7 @@
 import { readFile, readdir } from 'node:fs/promises';
 import { createHash } from 'node:crypto';
 import assert from 'node:assert/strict';
+import { journalHighlights } from '../journal-discovery.mjs';
 import { resolveBrandAssets } from '../brand-assets.mjs';
 
 const root = process.argv[2] ?? 'dist';
@@ -95,17 +96,31 @@ assert.ok(home.includes('href="/accessibility/"'),'accessibility statement linke
 assert.equal((guide.match(/<h1\b/g)??[]).length,1,'one heading per document page');
 console.log('Static output smoke checks passed.');
 
-for (const prefix of ['/', '/pt-br/']) {
+const catalog = JSON.parse(await readFile(new URL('../generated-journal.json', import.meta.url), 'utf8'));
+assert.ok(catalog.length, 'Journal catalog must not be empty');
+for (const [prefix, locale] of [['/', 'en'], ['/pt-br/', 'pt-BR']]) {
   const landing = await readFile(root+prefix+'index.html','utf8');
   const journal = prefix+'journal/';
   assert.ok(landing.includes('href="'+journal+'"'), journal);
   const shelf = await readFile(root+journal+'index.html','utf8');
-  for (const key of ['checkout','telemetry','workspace']) {
-    const path = journal+key+'/';
-    assert.ok(shelf.includes('href="'+path+'"'), path);
+  const entries = catalog.filter(entry => entry.locale === locale);
+  assert.ok(entries.length, locale+' Journal must not be empty');
+  const highlights = new Set(journalHighlights(entries).map(entry => entry.url));
+  for (const entry of entries) {
+    const path = journal+entry.key+'/';
+    assert.equal(entry.url, path, entry.key);
+    assert.equal(landing.includes('href="'+path+'"'), highlights.has(path), path+' home highlight');
+    assert.ok(shelf.includes('href="'+path+'"'), path+' index link');
     const article = await readFile(root+path+'index.html','utf8');
-    assert.ok(article.includes('id="diagram"') && article.includes('/journal-assets/player.js'), path);
-    const pair = (prefix==='/'?'/pt-br/':'/')+'journal/'+key+'/';
-    assert.ok(article.includes('href="'+pair+'"'), pair);
+    assert.ok(article.includes('class="journal-reader not-content') && /<p(?:\s[^>]*)?>\s*[^<\s]/.test(article.slice(article.indexOf('class="journal-reader not-content'))), path+' readable article');
+    const interactive = entry.interactive !== false;
+    for (const marker of ['id="diagram"', 'id="story"', '/journal-assets/player.js', '/journal-assets/svg.min.js']) {
+      assert.equal(article.includes(marker), interactive, path+' '+marker);
+    }
+    assert.equal(article.includes('/journal-assets/copy.js'), entry.copyControls === true, path+' copy controls');
+    const pair = catalog.find(other => other.key === entry.key && other.locale !== locale);
+    assert.ok(pair, path+' translation exists');
+    assert.ok(article.includes('href="'+pair.url+'"') && article.includes('hreflang="'+pair.locale+'"'), path+' translated route');
   }
 }
+console.log('Journal catalog output checks passed.');

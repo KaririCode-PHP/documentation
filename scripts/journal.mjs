@@ -1,6 +1,6 @@
 // The reviewed examples commit supplies executable renderer code and trusted markup.
 import { execFileSync } from 'node:child_process';
-import { copyFileSync, mkdirSync, readFileSync, writeFileSync, mkdtempSync, rmSync } from 'node:fs';
+import { copyFileSync, existsSync, mkdirSync, readFileSync, writeFileSync, mkdtempSync, rmSync } from 'node:fs';
 import { join } from 'node:path';
 import { git } from './git.mjs';
 
@@ -28,6 +28,9 @@ try {
   for (const file of ['svg.min.js','player.js','licenses.txt','mono.woff2','sans.woff2','serif.woff2']) {
     copyFileSync(join(dist,file),join(assets,file));
   }
+  const copyControls = existsSync(join(dist, 'copy.js'));
+  if (copyControls) copyFileSync(join(dist, 'copy.js'), join(assets, 'copy.js'));
+  else rmSync(join(assets, 'copy.js'), {force:true});
   const css = readFileSync(join(dist,'style.css'),'utf8');
   const start = css.indexOf('* {');
   if (start < 0) throw Error('Unexpected Journal stylesheet');
@@ -39,13 +42,14 @@ try {
       throw Error('Missing Journal translation for '+entry.key);
     }
     const prefix = entry.locale === 'en' ? '/journal/' : '/pt-br/journal/';
+    entry.copyControls = copyControls;
     entry.url = prefix + entry.key + '/';
     // Starlight owns the page heading and the portal uses directory URLs.
     entry.body = entry.body.replace(/<h1>.*?<\/h1>/,'').replaceAll('<h3>', '<h2>').replaceAll('</h3>', '</h2>')
-      .replace(/href="([a-z-]+)\.html"/g, (_,file) => {
+      .replace(/href="([a-z0-9-]+)\.html(#[^"]*)?"/g, (_,file,fragment) => {
         const target = catalog.find(x => x.locale === entry.locale && x.file === file+'.html');
         if (!target) throw Error('Unresolved article '+file);
-        return 'href="'+prefix+target.key+'/"';
+        return 'href="'+prefix+target.key+'/'+(fragment ?? '')+'"';
       });
   }
   writeFileSync('generated-journal.json',JSON.stringify(catalog));
