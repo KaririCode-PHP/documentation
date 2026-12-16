@@ -2,14 +2,13 @@
 import StarlightPage from '@astrojs/starlight/components/StarlightPage.astro';
 import JournalShelf from './JournalShelf.astro';
 import { translationOf } from '../../site-identity.mjs';
+import { journalIntroduction } from '../../journal-discovery.mjs';
 
 const { article } = Astro.props;
 const path = Astro.url.pathname.replace(/\/?$/, '/');
 const pt = path.startsWith('/pt-br/');
 const title = article?.title ?? (pt ? 'Engineering Journal em português' : 'Engineering Journal');
-const description = article?.deck ?? (pt
-  ? 'Explore decisões de engenharia por tema, com exemplos de código, resultados e limites.'
-  : 'Explore engineering decisions by topic, with code examples, results and limits.');
+const description = article?.deck ?? journalIntroduction(pt);
 const alternate = translationOf(path);
 ---
 <StarlightPage frontmatter={{title,description,template:'splash',prev:false,next:false}}>

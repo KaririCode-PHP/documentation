@@ -13,3 +13,9 @@ export function journalGroups(articles) {
   }
   return Array.from(topics, ([category, articles]) => ({category, articles}));
 }
+
+export function journalIntroduction(pt) {
+  return pt
+    ? 'Explore decisões de engenharia com exemplos em PHP. Escolha um tema, rode o código e confira os resultados e os limites de cada tutorial.'
+    : 'Explore engineering decisions through PHP examples. Pick a topic, run the code, and check the results and limits of each tutorial yourself.';
+}

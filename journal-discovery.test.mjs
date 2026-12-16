@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { journalHighlights, journalGroups } from './journal-discovery.mjs';
+import { journalHighlights, journalGroups, journalIntroduction } from './journal-discovery.mjs';
 
 const entries = [
   {key:'a', category:'Commerce'},
@@ -20,4 +20,12 @@ test('the index collects every article under its existing category in catalog or
     {category:'IoT', articles:[entries[1],entries[4]]},
     {category:'SaaS', articles:[entries[3]]},
   ]);
+});
+
+test('both landing introductions satisfy the publication description and lead rules', () => {
+  for (const pt of [false, true]) {
+    const intro = journalIntroduction(pt);
+    assert.ok(intro.length >= 120 && intro.length <= 155);
+    assert.ok(intro.split(/\s+/).length >= 20);
+  }
 });

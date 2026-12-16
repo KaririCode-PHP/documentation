@@ -1,5 +1,5 @@
 ---
-import { journalHighlights, journalGroups } from '../../journal-discovery.mjs';
+import { journalHighlights, journalGroups, journalIntroduction } from '../../journal-discovery.mjs';
 import catalog from '../../generated-journal.json';
 const { pt, home=false } = Astro.props;
 const base = pt ? '/pt-br/journal/' : '/journal/';
@@ -8,7 +8,7 @@ const groups = home ? [{category:null, articles:journalHighlights(articles)}] : 
 ---
 <section class="kc-container shelf" aria-label="Engineering Journal">
   {home && <h2><a href={base}>Engineering Journal ↗</a></h2>}
-  <p>{pt ? 'Explore decisões de engenharia por tema, com exemplos e resultados que você pode conferir.' : 'Explore engineering decisions by topic, with examples and results you can verify.'}</p>
+  <p>{journalIntroduction(pt)}</p>
   {groups.map(({category,articles}) => (
     <div class="topic">
       {category && <h2>{category}</h2>}
