@@ -4,6 +4,7 @@ import { resolve, join, extname, relative } from 'node:path';
 import { chromium } from 'playwright';
 import { createRequire } from 'node:module';
 import assert from 'node:assert/strict';
+import { checkJournalBrowser } from './journal-browser.mjs';
 import { inventory } from './site-integrity.mjs';
 
 const require=createRequire(import.meta.url);
@@ -251,25 +252,7 @@ try{
     }catch(e){report.issues.push('Mobile interaction @ '+width+': '+String(e.message??e))}
     finally{await phone.close()}
   }
-  for (const [prefix,width,lang] of [['/',1280,'en'],['/pt-br/',390,'pt-BR']]) {
-    const reader=await browser.newPage({viewport:{width,height:900},reducedMotion:'reduce'});
-    reader.setDefaultTimeout(5000);
-    try {
-      for (const key of ['checkout','telemetry','workspace']) {
-        await reader.goto(origin+prefix+'journal/'+key+'/');
-        assert.equal(await reader.locator('html').getAttribute('lang'),lang);
-        await reader.locator('#board svg').waitFor();
-        const before=await reader.locator('#count').textContent();
-        await reader.locator('#next').click();
-        assert.notEqual(await reader.locator('#count').textContent(),before);
-        await reader.locator('#targets button').first().click();
-        assert.ok(await reader.locator('#detail').isVisible());
-        await reader.keyboard.press('Escape');
-        assert.ok(await reader.evaluate(()=>document.documentElement.scrollWidth-innerWidth<=2),key+' overflow');
-      }
-    } catch(e) {report.issues.push('Journal '+lang+': '+String(e.message??e))}
-    finally {await reader.close()}
-  }
+  await checkJournalBrowser(browser, origin, report);
   report.passed=report.issues.length===0;
 }catch(e){report.issues.push(String(e.message??e))}
 finally{

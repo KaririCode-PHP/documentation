@@ -23,3 +23,21 @@ npm run deploy:preview -- rollback /tmp/portal-preview-store PREVIOUS_ID
 ~~~
 
 The verification job exercises this adapter with the real accepted static output and a simulated second build identity. No deployment credentials or production endpoint are used. Evidence is trusted local CI output; the adapter does not authenticate signatures or independently re-run the entire publication policy. A server-specific adapter and independent approval are still required.
+
+
+## Verify the public Journal after an authorized deployment
+
+The Journal is included in the portal build. Do not upload a synthetic fixture
+or treat preview acceptance as release approval. Keep the build inventory and
+the exact approved revision with the hosting rollback record. Visibly verify
+the site and run this read-only check from the built checkout:
+
+~~~sh
+node scripts/journal-live-smoke.mjs https://kariricode.org generated-journal.json
+~~~
+
+The check requires both homes to link to their shelves, verifies all article
+links and locale pairs, compares each reader's Examples revision when the
+catalog marks it, and checks sitemap coverage and the expected local player
+assets. It also works against a loopback preview. It does not upload, activate
+or roll back a deployment; the hosting provider's procedure remains separate.
