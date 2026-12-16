@@ -256,4 +256,4 @@ ao DevKit. As PRs devem passar pelos gates aplicáveis.
 
 ## Licença
 
-[MIT](LICENSE) © Walmir Silva / KaririCode Framework
+[MIT](https://github.com/KaririCode-PHP/devkit/blob/main/LICENSE) © Walmir Silva / KaririCode Framework

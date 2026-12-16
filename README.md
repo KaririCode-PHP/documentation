@@ -281,4 +281,4 @@ verification gates.
 
 ## License
 
-[MIT](LICENSE) © Walmir Silva / KaririCode Framework
+[MIT](https://github.com/KaririCode-PHP/devkit/blob/main/LICENSE) © Walmir Silva / KaririCode Framework
