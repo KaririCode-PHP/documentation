@@ -1,7 +1,11 @@
 # KC-EX-R03 · Checkout confirmation recovery
 
-**Study:** 0.1.0 · **State:** verified local example, Journal pending review and publication.
+**Study:** 0.1.0 · **State:** integrated in Examples; Journal not yet published in production.
 **Example revision:** `d31c447535000a177280984f9d299069a0656d8a` · **Contract:** `72ca9291e9a412367c33de4d624e7d3caede9fa7c6988abbb9f96f08ca5c7`.
+
+**Integrated example:** [Examples #55](https://github.com/KaririCode-PHP/examples/pull/55), merge `18b7ede1e5930625df6a72ef491a1c1f9dac91c6`. The evidence links below deliberately keep the tested candidate revision.
+
+**Journal source pin:** `65652f36ec621f7b3badbab320654a41bb6498fc`, the merged [Portuguese title fix](https://github.com/KaririCode-PHP/examples/pull/58). This pin does not publish the site.
 
 ## Business question
 
@@ -53,8 +57,8 @@ commands, and links the code, contract and measured evidence. It does not load a
 diagram runtime of its own. A link to the existing checkout animation helps
 readers who want to see the concept before running the failure tests.
 
-Before changing `registry/journal.json`, review and merge the Examples change,
-then pin the actual merge revision in a separate Documentation change, as
-described in the repository README. Verify both locale routes, their language
+Pin only a merged Examples revision in `registry/journal.json`, including any
+editorial fixes required by the portal gates. Keep the tested evidence SHA
+separate from the publication pin, as described in the repository README. Verify both locale routes, their language
 switch, stable source links and no-JavaScript reading. The portal preview is
 not a Hostinger release; publication requires the separate deployment flow.

@@ -1,7 +1,7 @@
 # KC-EX-R08 · Resumable settlement reconciliation
 
-**State:** executable candidate; awaiting integration in [Examples #56](https://github.com/KaririCode-PHP/examples/pull/56).
-**Source revision:** `71c07f957cf799767f97f3c97563679923b92a3f`.
+**State:** integrated in [Examples #56](https://github.com/KaririCode-PHP/examples/pull/56), merge `133c12202f3a614427a826a0ef8b2796dcae49db`.
+**Original evidence revision:** `71c07f957cf799767f97f3c97563679923b92a3f`.
 
 ## Business question
 

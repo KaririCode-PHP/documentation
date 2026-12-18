@@ -7,8 +7,8 @@ Examples catalog; this index does not add another publishing mechanism.
 
 | Study | Business problem | Status |
 | --- | --- | --- |
-| [KC-EX-R03: checkout confirmation recovery](checkout-recovery.md) | Recover the receipt after the server commits but fails before responding | Verified in a local fixture; Journal awaiting review and pinning |
-| [KC-EX-R08: resumable settlement reconciliation](settlement-reconciliation.md) | Resume a settlement import without double counting or hiding differences | Verified candidate; awaiting Examples integration |
+| [KC-EX-R03: checkout confirmation recovery](checkout-recovery.md) | Recover the receipt after the server commits but fails before responding | Integrated in Examples; Journal prepared for portal validation |
+| [KC-EX-R08: resumable settlement reconciliation](settlement-reconciliation.md) | Resume a settlement import without double counting or hiding differences | Integrated in Examples; locally reproduced and checked in CI |
 
 ## Triage decisions
 
