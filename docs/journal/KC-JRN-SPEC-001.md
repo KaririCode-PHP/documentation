@@ -1,6 +1,6 @@
 # KC-JRN-SPEC-001 · Jornadas de System Design no KaririCode Journal
 
-**Versão:** 0.1.0 · **Status:** proposta com piloto funcional; sem implementação no portal · **Data:** 18/12/2026
+**Versão:** 0.2.0 · **Status:** piloto no portal (os três episódios do checkout são artigos do Journal em EN e PT-BR, com navegação entre capítulos); hub de jornadas e índice por sintoma ainda propostos · **Data:** 18/12/2026
 **Escopo:** padrão editorial, experiência navegável, contrato de evidência e integração com o portal. Não altera ARFA, a especificação central do KaririCode ou a API do Framework.
 
 ## 1. Decisão
@@ -46,7 +46,7 @@ A prosa dá contexto; números e código recebem links para auditoria. Frases cu
 
 ## 3. Experiência, URLs e estados
 
-**Hub:** entrada “Seguir uma jornada” e entrada “Encontrar meu problema”. Exemplo proposto: `/pt-br/journal/jornadas/` e `/journal/journeys/`. Cada mapa lista o que o leitor sabe ao começar e o que pode decidir ao terminar. Busca indexa sintoma, situação e conceito, com rótulos humanos.
+**Hub:** entrada “Seguir uma jornada” e entrada “Encontrar meu problema”. Exemplo proposto: `/pt-br/journal/jornadas/` e `/journal/journeys/`. Cada mapa lista o que o leitor sabe ao começar e o que pode decidir ao terminar. Busca indexa sintoma, situação e conceito, com rótulos humanos. Situação atual: o hub e a busca por sintoma não existem; os episódios publicados usam as rotas de artigo do Journal (`/journal/<slug>/` e `/pt-br/journal/<slug>/`).
 
 **Episódio:** rota por slug editorial estável, com anterior/próximo e retorno ao mapa; o índice de problemas referencia a mesma URL. URL compartilhada abre episódio/cena válidos. Estado efêmero da simulação não substitui o texto e não depende de conta. Slugs antigos permanecem válidos por alias/redirect; locale tem canonical próprio e alternates quando há par real.
 
@@ -66,9 +66,17 @@ Separação de responsabilidades:
 | **Documentation** | protocolo versionado, decisão, metadados, origem e evidências brutas (ou links perenes) | uma segunda cópia do código executável |
 | **Journal** | narrativa, interação, resumo de resultados e links para código/evidência | resultado inventado pela animação ou métricas manuais sem origem |
 
-Campos mínimos: `schemaVersion`, `journey.id`, `businessGoal`, `invariants[]`, `episodes[]`; por episódio, `id`, `localeSlugs`, `symptoms[]`, `entryState`, `episodeDecision`, `scenarios[]`, `codeRef`, `evidenceRef`, `limitations[]`. Evidência identifica versão, SHA do protocolo, identidade do caso e execução. Simulação declara cenário e aponta quais etapas são ilustrativas. Cenas não executam regras de negócio: interpretam estados e evidências.
+Campos do manifesto (`schemaVersion` 0.1), conferidos por `verifyJourneyManifest` em `journal-journey.mjs`:
 
-**Invariantes da série:** IDs são únicos; atalhos resolvem episódio; referências anteriores formam grafo acíclico; todo episódio define entrada independente; todo estado mostrado como medido tem caso executado; escolhas ainda não executadas recebem status explícito; nenhum agregado implica representatividade de produção.
+- **Raiz:** `schemaVersion`, `sourceRevision` (commit do Examples, 40 hex) e `protocol`, com `path`, `sha256` e `record` (o arquivo em que o executor gravou o SHA do protocolo usado na coleta).
+- **`journey`:** `id`, `businessGoal` e `invariants[]`.
+- **Por episódio:** `id`; `localeSlugs` e `symptoms`, ambos por idioma (`en` e `pt-BR`); `requires[]`; `entryState`; `episodeDecision`; `cases[]`, com os IDs de caso do protocolo; `invariants[]`, subconjunto das invariantes da jornada; `codeRef`; `evidenceRef`; `limitations[]`.
+
+A ordem do array é a ordem de leitura: um episódio só exige episódios anteriores. `codeRef` e `evidenceRef` apontam para a `sourceRevision`, com caminho sem segmentos `.` ou `..`. Opções, oráculo e recomendação de cada episódio ficam no JSON da história no Examples (`journal/*.json`), que o portal renderiza; o manifesto aponta para a evidência e não duplica esse conteúdo.
+
+A evidência é identificada pela revisão (`sourceRevision`), pelo SHA do protocolo (`protocol.sha256`, conferido contra o arquivo e contra `protocol.record`) e pela identidade do caso (`cases[]`, conferida contra as linhas do JSONL). As linhas não trazem identificador de execução: a execução é o próprio arquivo, e a segunda coleta (`jornada-repeticao.jsonl`) é idêntica. Simulação declara cenário e aponta quais etapas são ilustrativas. Cenas não executam regras de negócio: interpretam estados e evidências.
+
+**Invariantes da série:** IDs e slugs são únicos por idioma; as referências entre episódios formam grafo acíclico e seguem a ordem do array; toda invariante da jornada é exercitada por algum episódio; todo episódio define entrada independente; todo caso citado está pré-registrado no protocolo e tem linhas `observed_as_expected` na evidência; todo arquivo citado existe na revisão; escolhas ainda não executadas recebem status explícito; nenhum agregado implica representatividade de produção. Os testes unitários conferem a estrutura sem rede. O prebuild (`scripts/journal.mjs`) busca a `sourceRevision` e confere arquivos, protocolo e casos antes de gerar o Journal. Atalhos para episódio dependem do hub, ainda não implementado.
 
 **Rastreio de issues:** link, versão do relato, comportamento observado, regra comprovada ou inferida, como reproduzir em versão relevante e classificação (defeito, configuração/uso, documentação, comportamento deliberado, já corrigido ou não reproduzido). Anonimizar fixtures; não copiar dados pessoais ou logs sensíveis. Mesmo quando a pilha é concorrente, não atribuir à biblioteca um defeito reproduzido apenas no código de aplicação. O piloto desta proposta usa o caso corporativo e o laboratório já existentes; não é uma alegação nova sobre um issue de concorrente.
 
@@ -93,6 +101,10 @@ Para a transição `T(S, k, p)`:
 - **Queda pós-commit e pré-resposta:** estado durável já mudou; retry não altera o estado nem cria outro recibo.
 - **Sobreposição local:** dois PIDs distintos alcançam a barreira antes de liberar a primeira transação; só uma aceitação. Não equivale a certificação distribuída.
 
+**Quem chama o endpoint.** O remetente da confirmação (provedor ou gateway interno) chama o endpoint e repete a mesma confirmação com outro `event_id`. A resposta a uma repetição precisa entregar o recibo e também encerrar o reenvio. Remetentes de webhook costumam tratar 4xx como falha e reenviar; a Stripe, por exemplo, reenvia por até três dias em produção. Esse critério reforça a alternativa B: A e C respondem 409 a uma confirmação já aplicada e, com esse tipo de remetente, provocam novas entregas. O X01 não mediu reentregas.
+
+**Decisão aberta D-01 · código do conflito.** Na v0.1, o 409 cobre dois casos: repetição já aplicada nas alternativas A e C (`already_confirmed`) e mesma identidade com outra intenção (`conflicting_confirmation`). Só o corpo separa os dois. O draft-ietf-httpapi-idempotency-key-header-08 usa 422 para chave reaproveitada com outro conteúdo e reserva o 409 para requisição original ainda em andamento. Ele ainda é um rascunho, e a chave do laboratório é o `payment_id` no corpo, não o header `Idempotency-Key`. Opções: 422 para outra intenção; 409 com um tipo de problema (RFC 9457) que separe os casos; ou 2xx com quarentena e alerta, já que um 4xx faz o remetente reenviar uma mensagem que não vai mudar. Qualquer mudança exige nova versão do protocolo e nova coleta. Até lá, a evidência da v0.1 vale como está.
+
 **Escolha de implementação:** reutilizar caso de uso e lock do checkout com Framework 6.1.0. HTTP entra pelo router/kernel; a política de retorno não invade a regra; read-only no CLI não altera a confirmação; SQLite garante a transação nas condições testadas. A comparação controla exatamente o que muda: política de retorno na repetição ou consulta do operador. O adaptador comparativo é restrito ao harness.
 
 ## 6. Experimentos e regras de julgamento
@@ -107,9 +119,9 @@ Objetivo obrigatório do piloto: **recuperação automática no mesmo canal, sem
 
 Reexecutar o contrato anterior de seis cenários, sem a política comparativa, no adaptador KaririCode original. Se houver falha, não avançar com o piloto; o novo episódio não pode perder as garantias do anterior. Guardar também o teste de timeout de bloqueio isolado quando disponível. Este controle não compara stacks.
 
-### X03 · Integridade do padrão editorial (executado no pacote)
+### X03 · Integridade do padrão editorial (executado no Documentation)
 
-O pacote piloto verificou IDs, referências, pré-requisitos acíclicos e correspondência com o JSONL do laboratório. Este repositório verifica a ficha e suas referências imutáveis sem baixar evidência durante os testes unitários. Controles negativos: quebrar referência de episódio, introduzir ciclo, atribuir resultado a caso inexistente e apontar para arquivo de origem inexistente. Reabrir a saída em cópia limpa antes de integrar ao portal. Um linter não decide se o texto é claro ou a evidência é suficiente.
+O README de resultados fixado em `eeffcab` cita um `validacao.log` que nunca foi publicado, e o validador do pacote piloto não está em nenhum repositório. A verificação passou a morar aqui. Os testes de `journal-journey.test.mjs` rodam sem rede e rejeitam: referência a episódio inexistente, ciclo, episódio fora da ordem de `requires`, `requires` ausente, slug duplicado, evidência presa a branch, caminho com `..`, invariante sem episódio, invariante desconhecida, caso fora do protocolo, caso sem linha na evidência, linha que não foi `observed_as_expected`, arquivo inexistente na revisão e protocolo com SHA divergente. O prebuild repete as checagens de evidência contra a `sourceRevision` real antes de gerar o Journal, e o build falha se algo divergir. Um linter não decide se o texto é claro ou a evidência é suficiente.
 
 ### X04 · Usabilidade e transferência (protocolo, não executado com pessoas)
 
@@ -126,7 +138,7 @@ Só compare alternativas com o mesmo requisito funcional. Se o objetivo é recup
 3. **Redação:** fatos e limites revisados; comparar de maneira justa. PT-BR/EN só liberados quando ambos estiverem completos.
 4. **Build:** validar schema, referências, links, comandos, publicação/versionamento; rodar navegação, teclado, celular, movimento reduzido e JS desligado. Separar teste de navegador e validação de compreensão por pessoas.
 5. **Adoção:** aprovar piloto com leitores antes de expandir. Evoluir manifesto compatível antes de romper schemas/rotas. Usar os gates já aplicáveis de Examples/Documentation e do DevKit; não declarar conformidade de perfil de componente num laboratório.
-6. **Operação:** integração via revisão de PR separada. Publicação exige build verificado, aprovação, via Hostinger MCP e smoke das rotas; não ocorreu nesta entrega.
+6. **Operação:** integração via revisão de PR separada. Publicação exige build verificado, aprovação, envio pela Hostinger MCP e smoke das rotas com `scripts/journal-live-smoke.mjs`.
 
 **Pronto para integrar** não significa **no ar**. Para promoção no menu, as duas entradas e os episódios precisam responder corretamente, com os links do código e feedback da navegação verificados. Se o primeiro leitor entende o resultado mas não encontra o PHP, corrigir a experiência antes de acrescentar outro capítulo.
 
@@ -148,4 +160,6 @@ O portal admite apenas episódios reconhecidos e renderizados em ambos os idioma
 - [Checkout Recovery do KaririCode](https://github.com/KaririCode-PHP/examples/tree/main/field-guide/labs/checkout-recovery): caso e implementação pública de origem.
 - [Idempotent Receiver](https://www.enterpriseintegrationpatterns.com/patterns/messaging/IdempotentReceiver.html): vocabulário para entregas repetidas, não solução automática da regra de negócio.
 - [Stripe: tratamento de eventos duplicados](https://docs.stripe.com/webhooks#handle-duplicate-events): evidência pública da classe de problema; não descreve a execução deste piloto.
+- [Stripe: reenvio automático](https://docs.stripe.com/webhooks#automatic-retries): respostas 4xx contam como entrega falha, e o reenvio dura até três dias em produção.
+- [draft-ietf-httpapi-idempotency-key-header-08](https://www.ietf.org/archive/id/draft-ietf-httpapi-idempotency-key-header-08.html): rascunho do IETF; 422 para chave reaproveitada com outro conteúdo e 409 para requisição original ainda em andamento.
 - [WCAG 2.2](https://www.w3.org/TR/WCAG22/): referência de critérios de acessibilidade.

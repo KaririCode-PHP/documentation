@@ -24,6 +24,7 @@ remain the source of truth; the portal does not execute their application code.
 - [Features](#features)
 - [Requirements](#requirements)
 - [Installation](#installation)
+- [Engineering Journal](#engineering-journal)
 - [Usage](#usage)
 - [Engineering workspaces](#engineering-workspaces)
 - [Component registry](#component-registry)
@@ -104,8 +105,12 @@ The exact JavaScript dependency graph is in [package-lock.json](package-lock.jso
 
 ## Engineering Journal
 
-See [KC-JRN-SPEC-001](docs/journal/KC-JRN-SPEC-001.md) for the proposed System
-Design journeys and the checkout experiment. No new public routes yet.
+[KC-JRN-SPEC-001](docs/journal/KC-JRN-SPEC-001.md) defines the System Design
+journeys. The checkout journey publishes three episodes in English and
+Portuguese: `checkout-confirmation`, `checkout-recovery` and `checkout-conflict`.
+The prebuild admits them only if [the journey manifest](docs/journal/checkout-journey.json)
+matches its pinned Examples evidence: cited files, protocol SHA-256 and observed
+cases. The journey hub and the symptom index are still proposals.
 
 The home pages feature [English articles](https://kariricode.org/journal/) and
 [Português do Brasil](https://kariricode.org/pt-br/journal/). Both use the
