@@ -1,0 +1,50 @@
+---
+import StitchIcon from './StitchIcon.astro';
+import { resolveBrandAssets } from '../../brand-assets.mjs';
+import model from '../../generated-portal-model.json';
+const { pt } = Astro.props;
+const t = (en: string, br: string) => pt ? br : en;
+const { panorama } = resolveBrandAssets(process.cwd() + '/public');
+const version = model.highlights?.install?.php;
+---
+<section class="kc-hero product-hero" aria-labelledby="_top">
+  <div class="kc-container product-hero-grid">
+    <div class="product-intro">
+      <div class="product-tags">
+        <a class="brazil-link" href="#brazil">
+          <img class="kc-flag" src="/flags/brazil.svg" width="30" height="21" alt="" />
+          <span>{t('Born in Brazil. Open to the world.', 'Nascido no Brasil. Aberto ao mundo.')}</span>
+        </a>
+        {version && <span class="kc-chip kc-mono">PHP {version}+</span>}
+      </div>
+      <h1 id="_top">KaririCode Framework</h1>
+      <strong class="product-promise">{t('Start with what you need. Keep your business rules as your project grows.', 'Comece com o necessário. Mantenha suas regras quando o projeto mudar.')}</strong>
+      <p class="product-lede">{t('Build a PHP application or choose a single library. When a terminal command needs an HTTP endpoint, use the same business rule for both.', 'Crie uma aplicação PHP ou escolha uma única biblioteca. Quando um comando de terminal precisar virar uma API, use a mesma regra de negócio nos dois canais.')}</p>
+      <div class="kc-hero-actions">
+        <a href="#getting-started" class="kc-button kc-button-primary kc-primary"><StitchIcon name="rocket_launch" size={19} />{t('Start a project', 'Criar meu primeiro projeto')}</a>
+        <a href="#catalog" class="kc-button kc-button-secondary kc-secondary"><StitchIcon name="inventory_2" size={18} />{t('Explore libraries', 'Explorar bibliotecas')}</a>
+      </div>
+    </div>
+    <a class="product-scene" href="#pricing">
+      <div class="kc-hero-art" aria-hidden="true">
+        <img src={panorama.src} width={panorama.width} height={panorama.height} alt="" decoding="async" fetchpriority="high" />
+        <div class="kc-hero-fade"></div>
+      </div>
+      <div class="scene-label">
+        <div><small>{t('One rule, two channels', 'Uma regra, dois canais')}</small><span>{t('Try the same PHP code in the API and CLI', 'Teste a mesma regra em PHP na API e no terminal')}</span></div>
+        <span class="scene-go"><StitchIcon name="arrow_forward" size={21} /></span>
+      </div>
+    </a>
+  </div>
+</section>
+<script>
+  const scene = document.querySelector<HTMLElement>('.product-scene');
+  if (scene && matchMedia('(hover: hover) and (prefers-reduced-motion: no-preference)').matches) {
+    scene.addEventListener('pointermove', e => {
+      const r = scene.getBoundingClientRect();
+      scene.style.transform = 'perspective(1100px) rotateY(' + (3.5 * ((e.clientX-r.left)/r.width - .5)) +
+        'deg) rotateX(' + (-3.5 * ((e.clientY-r.top)/r.height - .5)) + 'deg)';
+    });
+    scene.addEventListener('pointerleave', () => { scene.style.transform = ''; });
+  }
+</script>

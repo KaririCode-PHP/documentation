@@ -262,7 +262,7 @@ body { -webkit-font-smoothing: antialiased; -moz-osx-font-smoothing: grayscale; 
 .kc-pillar-icon.kc-tone-primary { color: var(--kc-primary); }
 .kc-pillar-icon.kc-tone-secondary { color: var(--kc-secondary); }
 .kc-pillar-icon.kc-tone-neutral { color: var(--kc-on-surface); }
-.kc-pillar h2 { font: 600 16px/22px var(--kc-font-display); color: var(--kc-on-surface); }
+.kc-pillar :is(h2,h3) { font: 600 16px/22px var(--kc-font-display); color: var(--kc-on-surface); }
 .kc-pillar p { max-width: 20rem; font: 400 12px/18px var(--kc-font-body); letter-spacing: 0.1px; color: var(--kc-on-surface-variant); }
 .kc-pillar .kc-tone-icon { color: var(--kc-primary); }
 .kc-pillar .kc-pillar-arrow { position: relative; z-index: 1; color: var(--kc-primary); transition: transform var(--kc-state); }
@@ -272,7 +272,7 @@ body { -webkit-font-smoothing: antialiased; -moz-osx-font-smoothing: grayscale; 
 @media (min-width: 40rem) { .kc-pillars { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; } }
 @media (min-width: 48rem) {
   .kc-pillar { min-height: 10rem; gap: 12px; }
-  .kc-pillar h2 { font-size: 18px; line-height: 24px; font-weight: 700; }
+  .kc-pillar :is(h2,h3) { font-size: 18px; line-height: 24px; font-weight: 700; }
   .kc-pillar-head .kc-pillar-arrow { display: none; }
   .kc-pillar > .kc-pillar-arrow { display: inline-block; }
 }
@@ -284,7 +284,7 @@ body { -webkit-font-smoothing: antialiased; -moz-osx-font-smoothing: grayscale; 
 .kc-pillar p { color: var(--kc-on-surface); }
 :root[data-theme='light'] .kc-pillar { --kc-pillar-ground: #12533a; background: var(--kc-pillar-ground); border-color: #0c3a28; }
 :root[data-theme='light'] .kc-pillar-fade { background: linear-gradient(to right, var(--kc-pillar-ground), color-mix(in srgb, var(--kc-pillar-ground) 85%, transparent), color-mix(in srgb, var(--kc-pillar-ground) 30%, transparent)); }
-:root[data-theme='light'] .kc-pillar h2 { color: #ffffff; }
+:root[data-theme='light'] .kc-pillar :is(h2,h3) { color: #ffffff; }
 :root[data-theme='light'] .kc-pillar p { color: #e6f0ef; }
 :root[data-theme='light'] .kc-pillar .kc-pillar-arrow, :root[data-theme='light'] .kc-pillar-icon.kc-tone-primary { color: var(--kc-gold); }
 :root[data-theme='light'] .kc-pillar-icon.kc-tone-secondary { color: #95d4b3; }

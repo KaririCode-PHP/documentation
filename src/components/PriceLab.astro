@@ -1,0 +1,52 @@
+---
+import StitchIcon from './StitchIcon.astro';
+const {pt} = Astro.props;
+const t = (en:string, br:string) => pt ? br : en;
+const presets = [12000,14990,25000];
+const format=(n:number)=>(n/100).toFixed(2).replace('.',pt?',':'.');
+---
+<section class="product-band" id="pricing">
+  <div class="kc-container" data-pricing>
+    <div class="section-heading">
+      <span class="section-marker">{t('02 / Try a change', '02 / Mude uma coisa')}</span>
+      <h2>{t('Change one price. Check both results.', 'Altere o preço e confira o resultado nos dois canais.')}</h2>
+      <p>{t('This browser demo calculates the total for two items. The API and terminal show the same value in cents.', 'Esta demonstração no navegador calcula o total de dois itens. A API e o terminal mostram o mesmo valor em centavos.')}</p>
+    </div>
+    <div class="price-layout">
+      <div class="price-editor">
+        <div class="file-bar"><StitchIcon name="code" size={18} />src/Domain/PricingRule.php</div>
+        <div class="price-controls">
+          <label for="unit-price">{t('Unit price (BRL)','Preço unitário (R$)')}</label>
+          <div><input id="unit-price" inputmode="decimal" maxlength="10" value={format(14990)} aria-describedby="price-hint" />
+            {presets.map(n=><button type="button" data-price={format(n)} aria-pressed={n===14990?'true':'false'}>{format(n)}</button>)}
+          </div>
+          <span id="price-hint" role="status" hidden>{t('Enter a price from 0 to 999,999.99, with up to two decimals.', 'Informe um valor de 0 a 999.999,99 com até duas casas decimais.')}</span>
+        </div>
+        <pre tabindex="0"><code><span>&lt;?php</span>{'\n'}<b>function</b> total(int $quantity): int {'{\n    '}<b>return</b> $quantity * <em data-unit>14990</em>{';\n}'}</code></pre>
+      </div>
+      <div class="price-results" aria-live="polite" aria-atomic="true">
+        <div><div class="file-bar"><StitchIcon name="api" size={18}/>HTTP API <span>GET /quote?qty=2</span></div>
+          <pre tabindex="0"><code>{'{ "total_cents": '}<em data-total>29980</em>{', "currency": "BRL" }'}</code></pre>
+        </div>
+        <div><div class="file-bar"><StitchIcon name="terminal" size={18}/>{t('Terminal','Terminal')} <span>CLI</span></div>
+          <pre tabindex="0"><code>$ php quote.php 2{'\n'}<span>total_cents=</span><em data-total>29980</em></code></pre>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+<script>
+  const price=document.querySelector<HTMLInputElement>('#unit-price')!;
+  const buttons=document.querySelectorAll<HTMLButtonElement>('[data-price]');
+  function update() {
+    const parts=/^(\d{1,6})(?:[.,](\d{1,2}))?$/.exec(price.value.trim());
+    const cents=parts?Number(parts[1])*100+Number((parts[2]??'').padEnd(2,'0')):null;
+    price.setAttribute('aria-invalid',String(cents===null));
+    document.getElementById('price-hint')!.hidden=cents!==null;
+    document.querySelector('[data-unit]')!.textContent=cents===null?'?':String(cents);
+    document.querySelectorAll('[data-total]').forEach(o=>{o.textContent=cents===null?'…':String(cents*2)});
+    buttons.forEach(button=>button.setAttribute('aria-pressed',String(button.dataset.price===price.value)));
+  }
+  buttons.forEach(b=>b.addEventListener('click',()=>{price.value=b.dataset.price!;update()}));
+  price.addEventListener('input',update);
+</script>

@@ -9,7 +9,7 @@ const route = Astro.locals.starlightRoute;
 const pt = route.lang === 'pt-BR';
 const path = Astro.url.pathname;
 // Home and workspace pages render SiteFooter, which carries the same links.
-const siteFooter = Boolean(route.entry.data.hero) && (path === '/' || path === '/pt-br/' || path.startsWith('/centers/'));
+const siteFooter = Boolean(route.entry.data.hero) && (path === '/' || path === '/pt-br/' || path.startsWith('/centers/') || path.endsWith('/journal/'));
 ---
 <Default />
 {!siteFooter && (

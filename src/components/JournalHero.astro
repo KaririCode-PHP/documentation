@@ -1,0 +1,27 @@
+---
+import StitchIcon from './StitchIcon.astro';
+import catalog from '../../generated-journal.json';
+const { pt } = Astro.props;
+const t = (en:string,br:string) => pt?br:en;
+const issues = catalog.filter(a=>a.locale===(pt?'pt-BR':'en'));
+const metrics = [
+  [issues.length,t('Tutorials','Tutoriais')],
+  [new Set(issues.map(a=>a.category)).size,t('Domains','Domínios')],
+  [issues.filter(a=>a.interactive!==false).length,t('Simulations','Simulações')],
+];
+---
+<section class="kc-hero journal-hero" aria-labelledby="_top">
+  <div class="kc-container">
+    <div class="product-intro">
+      <div class="product-tags">
+        <span class="journal-brand"><StitchIcon name="menu_book" size={18}/>KaririCode Journal</span>
+        <span class="kc-chip kc-mono">{t('PHP examples','Exemplos em PHP')}</span>
+      </div>
+      <h1 id="_top">{Astro.props.title}</h1>
+      <p class="product-lede">{t('Follow an order through a lost response, process events that arrive out of order or keep customer data separate. Each guide includes a PHP example to try.','Recupere um recibo após uma falha, processe eventos fora de ordem ou isole dados de clientes. Cada tutorial traz um exemplo em PHP para você testar.')}</p>
+    </div>
+    <dl class="journal-stats">
+      {metrics.map(([value,label])=><div><dt>{label}</dt><dd>{value}</dd></div>)}
+    </dl>
+  </div>
+</section>

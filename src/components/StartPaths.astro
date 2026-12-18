@@ -1,0 +1,56 @@
+---
+import StitchIcon from './StitchIcon.astro';
+const {pt} = Astro.props;
+const t = (en:string, br:string) => pt ? br : en;
+const paths = [
+  ['deployed_code', t('New project', 'Projeto novo'), t('Build an application','Criar uma aplicação'),
+   t('Install the PHP kernel, connect a container and register the providers your application needs.', 'Instale o núcleo PHP, conecte um contêiner e registre os provedores de que a aplicação precisa.'),
+   'composer require kariricode/framework', '#getting-started',t('See installation steps','Ver instalação')],
+  ['terminal','CLI → HTTP',t('Share a business rule','Reutilizar uma regra'),
+   t('Calculate an order total in the terminal and expose the same calculation through an HTTP endpoint.', 'Calcule o total do pedido no terminal e exponha o mesmo cálculo em um endpoint HTTP.'),
+   "php -r 'echo 2 * 14990, PHP_EOL;'", '#pricing',t('Try the two channels','Testar os dois canais')],
+  ['layers',t('Standalone library','Uso isolado'),t('Extend an existing project','Ampliar um projeto existente'),
+   t('Start with a shared interface or add a parser to your tooling. Keep the framework you already use.', 'Comece com uma interface compartilhada ou adicione um parser às suas ferramentas. Mantenha o framework que já usa.'),
+   'composer require kariricode/contract', '#catalog',t('Find a library','Buscar uma biblioteca')],
+];
+---
+<section class="kc-container start-paths" id="paths">
+  <div class="section-heading">
+    <span class="section-marker">{t('01 / Choose a starting point','01 / Escolha por onde começar')}</span>
+    <h2>{t('What do you want to build?', 'O que você quer fazer?')}</h2>
+    <p>{t('Pick a starting point for the project you have today.', 'Escolha o caminho que resolve o seu problema hoje.')}</p>
+  </div>
+  <div class="product-grid">
+    {paths.map(([icon,tag,title,body,command,link,action])=>(
+      <article class="path-card">
+        <div class="path-top"><span class="path-icon"><StitchIcon name={icon} size={23}/></span><span class="kc-chip">{tag}</span></div>
+        <h3>{title}</h3><p>{body}</p>
+        <div class="path-command"><code>{command}</code>
+          <button type="button" data-copy-command aria-label={t('Copy command','Copiar comando')+' '+command}>
+            <StitchIcon name="content_copy" size={17}/><span role="status" class="sr-only"></span>
+          </button>
+        </div>
+        <a class="product-link" href={link}>{action}<StitchIcon name="arrow_forward" size={17}/></a>
+      </article>
+    ))}
+  </div>
+</section>
+<script>
+  for(const button of document.querySelectorAll<HTMLButtonElement>('[data-copy-command]')) {
+    button.addEventListener('click',async()=>{
+      const label=button.querySelector<HTMLElement>('[role=status]')!;
+      const code=button.parentElement!.querySelector('code')!;
+      const pt=document.documentElement.lang==='pt-BR';
+      try {
+        await navigator.clipboard.writeText(code.textContent??'');
+        label.textContent=pt?'Copiado':'Copied';
+      } catch {
+        const selection=window.getSelection();
+        selection?.selectAllChildren(code);
+        label.textContent=pt?'Selecionado':'Selected';
+      }
+      label.className='copy-result';
+      setTimeout(()=>{label.textContent='';label.className='sr-only'},1800);
+    })
+  }
+</script>
