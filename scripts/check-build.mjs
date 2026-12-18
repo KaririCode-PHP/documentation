@@ -93,6 +93,18 @@ assert.ok(twin.startsWith('# Fixture guide\n\n> ')&&twin.includes('Synthetic doc
 assert.equal((await readFile(root+'/'+INDEXNOW_KEY+'.txt','utf8')).trim(),INDEXNOW_KEY,'IndexNow key file');
 assert.ok((await readFile(root+'/accessibility/index.html','utf8')).includes('WCAG 2.2')&&(await readFile(root+'/pt-br/acessibilidade/index.html','utf8')).includes('NBR 17225'),'accessibility statements');
 assert.ok(home.includes('href="/accessibility/"'),'accessibility statement linked from the home footer');
+for (const [prefix, locale, pages] of [
+  ['/', 'en', ['privacy/', 'terms/']],
+  ['/pt-br/', 'pt-BR', ['privacidade/', 'termos-de-uso/']],
+]) {
+  const localeHome = await readFile(root+prefix+'index.html','utf8');
+  for (const path of pages) {
+    assert.ok(localeHome.includes('href="'+prefix+path+'"'),'legal page linked from the '+locale+' footer');
+    const page = await readFile(root+prefix+path+'index.html','utf8');
+    assert.ok(page.includes('lang="'+locale+'"') && page.includes('mailto:support@kariricode.org'),'localized page with a private contact');
+    assert.equal((page.match(/<h1\b/g)??[]).length,1,'one legal heading');
+  }
+}
 assert.equal((guide.match(/<h1\b/g)??[]).length,1,'one heading per document page');
 console.log('Static output smoke checks passed.');
 

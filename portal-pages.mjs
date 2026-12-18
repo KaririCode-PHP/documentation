@@ -3,6 +3,7 @@
 // (seo-pages.mjs); these pages are written here, in one place, with every
 // number read from the admitted knowledge model.
 
+import { legalMetadata } from './legal-pages.mjs';
 import { readFileSync } from 'node:fs';
 import { fitDescription, fitTitle, repoFile } from './site-identity.mjs';
 import { arfaLabel } from './conformance.mjs';
@@ -85,6 +86,14 @@ function centers() {
  * title (<title>), description, lang, type (Open Graph), crumbs, noindex.
  */
 export function portalPage(path) {
+  const legal = Object.hasOwn(legalMetadata, path) ? legalMetadata[path] : null;
+  if (legal) {
+    const pt = legal.lang === 'pt-BR';
+    return { ...legal, type: 'article', crumbs: [
+      { name: pt ? 'Início' : 'Home', path: pt ? '/pt-br/' : '/' },
+      { name: legal.heading, path },
+    ] };
+  }
   if (path === '/') {
     return {
       heading: 'KaririCode Framework',

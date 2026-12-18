@@ -1,0 +1,60 @@
+---
+import StarlightPage from '@astrojs/starlight/components/StarlightPage.astro';
+import { portalPage } from '../../portal-pages.mjs';
+import { legalPagePaths } from '../../legal-pages.mjs';
+const { kind, locale } = Astro.props;
+const pt = locale === 'pt-BR';
+const privacy = kind === 'privacy';
+const page = portalPage(legalPagePaths[kind][locale]);
+const support = 'mailto:support@kariricode.org';
+const lgpd = 'https://planalto.gov.br/ccivil_03/_ato2015-2018/2018/lei/l13709compilado.htm';
+const hostPrivacy = pt ? 'https://www.hostinger.com/br/legal/politica-de-privacidade' : 'https://www.hostinger.com/legal/privacy-policy';
+const license = 'https://github.com/KaririCode-PHP/documentation/blob/main/LICENSE';
+---
+<StarlightPage frontmatter={{ title: page.heading, description: page.description, template: 'splash', prev: false, next: false }}>
+  {privacy ? (pt ? <>
+    <p class="kc-lede">Você pode ler a documentação e o Journal sem se cadastrar. Atualmente, o portal não usa publicidade, analytics, telemetria de visitantes nem identificadores de rastreamento.</p>
+    <h2 id="escopo">O que este aviso cobre</h2>
+    <p>Este aviso cobre o portal kariricode.org, incluindo documentação, Journal e demonstrações. Não cobre ferramentas que você instala, serviços de terceiros ou outros sites acessados por links.</p>
+    <h2 id="navegador">O que fica no navegador</h2>
+    <p>Quando você escolhe o tema claro ou escuro, o portal guarda essa preferência no navegador (<code>localStorage</code>). Não usamos essa preferência para identificar você e não a enviamos a um servidor. Você pode removê-la limpando os dados do site. O idioma é definido pelo endereço da página. A busca consulta um índice estático no navegador, sem enviar o termo a um serviço externo de busca.</p>
+    <h2 id="hospedagem">O que passa pela hospedagem</h2>
+    <p>Para entregar as páginas, a infraestrutura recebe dados técnicos da conexão, como endereço IP e a página solicitada. A hospedagem pode manter registros técnicos para operar, proteger e diagnosticar o serviço ou cumprir obrigações legais. Isso não é medição de audiência pelo portal. Veja a <a href={hostPrivacy}>política de privacidade da Hostinger</a>. Não usamos esses registros para criar perfis de visitantes.</p>
+    <h2 id="contato">Se você entrar em contato</h2>
+    <p>O projeto KaririCode, mantido por Walmir Silva, recebe pelo canal <a href={support}>support@kariricode.org</a> o endereço de e-mail e as informações que você decidir enviar. Usamos a mensagem para atender ao pedido e mantemos o necessário para esse atendimento ou para obrigações legais aplicáveis. Use o mesmo endereço para pedir informações ou exercer os direitos previstos na <a href={lgpd}>LGPD</a>, quando aplicáveis. Não envie senhas, tokens, logs de produção ou dados pessoais em issues públicas.</p>
+    <h2 id="atualizacoes">Se a prática mudar</h2>
+    <p>Atualizaremos este aviso antes de ativar novas formas de coleta e pediremos autorização quando a lei exigir. Não há banner de consentimento para rastreadores porque o portal não usa rastreadores de audiência ou publicidade atualmente.</p>
+  </> : <>
+    <p class="kc-lede">You can read the documentation and Journal without creating an account. The portal currently uses no advertising, analytics, visitor telemetry, or tracking identifiers.</p>
+    <h2 id="scope">What this notice covers</h2>
+    <p>This notice covers kariricode.org, including its documentation, Journal, and demos. It does not cover tools you install, third-party services, or external sites you visit through links.</p>
+    <h2 id="browser">What stays in your browser</h2>
+    <p>When you choose a light or dark theme, the portal keeps that preference in your browser (<code>localStorage</code>). We do not use it to identify you or send it to a server. You can remove it by clearing the site data. The page address determines the language. Search runs against a static index in your browser without sending your query to an external search service.</p>
+    <h2 id="hosting">What hosting infrastructure receives</h2>
+    <p>To deliver pages, the infrastructure receives technical connection data, such as the IP address and requested page. The host may retain technical logs to operate, protect or diagnose the service, or comply with legal obligations. This is not audience measurement by the portal. See <a href={hostPrivacy}>Hostinger’s privacy policy</a>. We do not use these logs to build visitor profiles.</p>
+    <h2 id="contact">If you contact us</h2>
+    <p>The KaririCode project, maintained by Walmir Silva, receives your email address and any information you choose to send to <a href={support}>support@kariricode.org</a>. We use your message to respond and keep what is needed for that purpose or applicable legal obligations. Use the same address to ask questions or exercise applicable rights under <a href={lgpd}>Brazil’s General Data Protection Law</a>. Do not post passwords, tokens, production logs, or personal data in public issues.</p>
+    <h2 id="updates">If our practices change</h2>
+    <p>We will update this notice before introducing new collection and ask for consent where the law requires it. The portal does not show a tracking consent banner because it currently does not use audience or advertising trackers.</p>
+  </>) : (pt ? <>
+    <p class="kc-lede">A documentação, os tutoriais, as simulações e os scripts ajudam a aprender e testar. Valide cada material no seu ambiente antes de usá-lo em um sistema real.</p>
+    <h2 id="licencas">Licenças e uso</h2>
+    <p>Os materiais têm a licença indicada no repositório ou arquivo de origem. A <a href={license}>licença MIT deste repositório</a> se aplica apenas ao que ela cobre e exige a preservação dos avisos de direitos autorais e de licença nas cópias ou partes substanciais. Dependências de terceiros podem ter outras condições. Estes termos não retiram permissões concedidas pelas licenças aplicáveis.</p>
+    <h2 id="validacao">Antes de executar código ou scripts</h2>
+    <p>Leia o código e os comandos, confirme versões e dependências e teste primeiro em ambiente isolado, com dados fictícios, permissões mínimas e backup. Não use credenciais ou dados de clientes nos exemplos. Um teste, benchmark ou simulação do Journal descreve o cenário documentado, não garante o mesmo resultado no seu ambiente. Você decide se o material é adequado, seguro e autorizado para o seu uso.</p>
+    <h2 id="garantias">Garantias e responsabilidade</h2>
+    <p>Na máxima medida permitida pela lei, os materiais são fornecidos no estado em que se encontram, sem garantias expressas ou implícitas de disponibilidade, exatidão, segurança ou adequação a um fim específico. Na mesma medida, os mantenedores não respondem por perdas, indisponibilidade ou danos decorrentes da execução, adaptação, integração ou uso desses materiais, inclusive em produção. Nada nestes termos exclui responsabilidade que a lei não permita excluir, nem limita direitos obrigatórios.</p>
+    <h2 id="terceiros">Links, versões e contato</h2>
+    <p>O portal pode apontar para sites e serviços de terceiros sujeitos a termos próprios. Os exemplos podem mudar com as versões: confira a revisão referenciada no artigo. Para dúvidas sobre estes termos, escreva para <a href={support}>support@kariricode.org</a>.</p>
+  </> : <>
+    <p class="kc-lede">Documentation, tutorials, simulations, and scripts are for learning and testing. Verify each item in your environment before using it in a real system.</p>
+    <h2 id="licenses">Licenses and use</h2>
+    <p>Each item is subject to the license in its source repository or file. <a href={license}>This repository’s MIT license</a> applies only to what it covers and requires retention of copyright and license notices in copies or substantial portions. Third-party dependencies may have different terms. These terms do not remove permissions granted by applicable licenses.</p>
+    <h2 id="verification">Before running code or scripts</h2>
+    <p>Read the code and commands, confirm versions and dependencies, and test first in an isolated environment with synthetic data, least privilege, and backups. Do not use customer data or credentials in the examples. A Journal test, benchmark, or simulation describes the documented scenario; it does not guarantee the same result in your environment. You decide whether the material is suitable, safe, and authorized for your use.</p>
+    <h2 id="liability">Warranty and liability</h2>
+    <p>To the fullest extent permitted by law, the materials are provided as is, without express or implied warranties of availability, accuracy, security, or fitness for a particular purpose. To the same extent, the maintainers are not liable for loss, downtime, or damage arising from running, adapting, integrating, or using these materials, including in production. Nothing in these terms excludes liability that cannot lawfully be excluded or limits mandatory rights.</p>
+    <h2 id="third-parties">External links, versions, and contact</h2>
+    <p>The portal may link to third-party sites and services with their own terms. Examples may change with versions: check the revision referenced in the article. For questions about these terms, write to <a href={support}>support@kariricode.org</a>.</p>
+  </>)}
+</StarlightPage>
