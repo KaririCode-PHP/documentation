@@ -1,21 +1,22 @@
 ---
 import StarlightPage from '@astrojs/starlight/components/StarlightPage.astro';
 import JournalShelf from './JournalShelf.astro';
+import SiteFooter from './SiteFooter.astro';
 import { translationOf } from '../../site-identity.mjs';
 import { journalIntroduction } from '../../journal-discovery.mjs';
 
 const { article } = Astro.props;
 const path = Astro.url.pathname.replace(/\/?$/, '/');
 const pt = path.startsWith('/pt-br/');
-const title = article?.title ?? (pt ? 'Engineering Journal em português' : 'Engineering Journal');
+const title = article?.title ?? (pt ? 'Tutoriais práticos para problemas reais' : 'Practical guides for real business problems');
 const description = article?.deck ?? journalIntroduction(pt);
 const alternate = translationOf(path);
 ---
-<StarlightPage frontmatter={{title,description,template:'splash',prev:false,next:false}}>
-  <div class="journal-links">
-    {article && <a href={pt?'/pt-br/journal/':'/journal/'}>Engineering Journal</a>}
+<StarlightPage frontmatter={{title,description,template:'splash',prev:false,next:false,...(!article ? {hero:{title}} : {})}}>
+  {article && <div class="journal-links">
+    <a href={pt?'/pt-br/journal/':'/journal/'}>KaririCode Journal</a>
     <a href={alternate.path} lang={alternate.lang} hreflang={alternate.lang}>{pt?'English':'Português (Brasil)'}</a>
-  </div>
+  </div>}
   {article ? (
     <>
       <link rel="stylesheet" href="/journal-assets/style.css" />
@@ -28,7 +29,7 @@ const alternate = translationOf(path);
       {article.copyControls === true && <script is:inline defer src="/journal-assets/copy.js"></script>}
       <a href="/journal-assets/licenses.txt">{pt?'Licenças':'Licenses'}</a>
     </>
-  ) : <JournalShelf pt={pt}/>}
+  ) : <><JournalShelf pt={pt}/><SiteFooter locale={pt?'pt-BR':'en'}/></>}
 </StarlightPage>
 <style is:global>
   .journal-links {display:flex;flex-wrap:wrap;gap:1rem}

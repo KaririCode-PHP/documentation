@@ -1,5 +1,8 @@
 ---
-import JournalShelf from './JournalShelf.astro';
+import StartPaths from './StartPaths.astro';
+import PriceLab from './PriceLab.astro';
+import catalog from '../../generated-journal.json';
+import { journalHighlights } from '../../journal-discovery.mjs';
 /* Home sections of the Stitch design, fed only by the admitted knowledge
    model: components, declarations and their phpDoc examples, README commands,
    guides and dated architecture decisions. Missing data hides its section. */
@@ -21,6 +24,7 @@ const tone = (i: number) => (i % 2 === 0 ? 'kc-tone-secondary' : 'kc-tone-tertia
 const highlights: any = (model as any).highlights ?? { api: [], guides: [], decisions: [], install: null };
 
 const catalogMeta: Record<string, { icon: string; key: string; domain: string; tags: string[]; desc: string }> = {
+  'kariricode/exception': { icon: 'verified_user', key: 'contracts', domain:t('Contracts','Contratos'), tags:['throwable','errors','failure'], desc:t('Share exception types between packages so callers can handle errors consistently.', 'Compartilhe tipos de exceção entre pacotes para tratar erros de forma consistente.') },
   'kariricode/contract': { icon: 'api', key: 'contracts', domain: t('Contracts', 'Contratos'), tags: ['interface', 'PSRs', 'arfa'], desc: t('Interfaces shared by the components, so they depend on contracts instead of on each other.', 'Interfaces compartilhadas pelos componentes, que passam a depender de contratos e não uns dos outros.') },
   'kariricode/framework': { icon: 'deployed_code', key: 'kernel', domain: t('Kernel', 'Kernel'), tags: ['kernel', 'psr-15', 'middleware'], desc: t('Application kernel: two-phase provider boot and a PSR-15 HTTP pipeline.', 'Kernel de aplicação: boot de providers em duas fases e pipeline HTTP PSR-15.') },
   'kariricode/parser': { icon: 'account_tree', key: 'libraries', domain: t('Libraries', 'Bibliotecas'), tags: ['ast', 'pratt', 'lsp'], desc: t('Error-tolerant PHP parser with a Pratt expression engine and LSP diagnostics.', 'Parser PHP tolerante a erros, com motor de expressões Pratt e diagnósticos LSP.') },
@@ -66,43 +70,30 @@ const dateFormat = new Intl.DateTimeFormat(pt ? 'pt-BR' : 'en-US', { year: 'nume
 const formatDate = (iso: string) => dateFormat.format(new Date(iso + 'T00:00:00Z'));
 const itemLabel: Record<string, string> = { Context: t('Context', 'Contexto'), Decision: t('Decision', 'Decisão'), Consequences: t('Consequences', 'Consequências') };
 const itemTone: Record<string, string> = { Context: '', Decision: 'kc-tone-secondary', Consequences: 'kc-tone-tertiary' };
+const editions = journalHighlights(catalog.filter(a => a.locale === locale));
+const shelf = pt ? '/pt-br/journal/' : '/journal/';
 const statusLabel = model.mode === 'preview' ? 'Snapshot' : 'Release';
 ---
 <div class="kc-page not-content" lang={locale} data-kc-home>
-  <section class="kc-container" aria-label={t('Portal pillars', 'Pilares do portal')}>
-    <div class="kc-pillars">
-      {pillars.map((p) => (
-        <a class="kc-card kc-hoverable kc-pillar kc-center" href={'/centers/' + p.id + '/'}>
-          <img class="kc-workspace-art" src={art[p.id].src} width={art[p.id].width} height={art[p.id].height} alt="" decoding="async" />
-          <span class="kc-pillar-fade" aria-hidden="true"></span>
-          <div class="kc-pillar-body">
-            <div class="kc-pillar-head">
-              <div><StitchIcon name={p.icon} size={18} class={'kc-pillar-icon ' + p.tone} /><h2>{p.title}</h2></div>
-              <StitchIcon name="arrow_forward" size={16} class="kc-pillar-arrow" />
-            </div>
-            <p>{p.desc}</p>
-          </div>
-          <StitchIcon name="arrow_forward" size={16} class="kc-pillar-arrow" />
-        </a>
-      ))}
+  <StartPaths pt={pt} />
+  <section class="kc-container product-catalog" id="catalog">
+    <div class="catalog-top">
+      <div class="section-heading">
+        <h2>{t('Find a library by task', 'Encontre uma biblioteca por tarefa')}</h2>
+        <p>{t('Search the catalog by package name, keyword or task.', 'Busque por nome de pacote, palavra-chave ou tarefa.')}</p>
+      </div>
+      <label class="kc-filter-field"><StitchIcon name="search" size={18}/><span class="sr-only">{t('Search libraries','Buscar bibliotecas')}</span>
+        <input data-package-search type="search" placeholder={t('Try “parser” or “middleware”','Tente “parser” ou “middleware”')}/>
+      </label>
     </div>
-  </section>
-
-  <JournalShelf pt={pt} home />
-  <section class="kc-container">
-    <div class="kc-split">
-      <div id="catalog" class="kc-panel kc-catalog">
-        <div class="kc-panel-head">
-          <div class="kc-panel-title kc-neutral-title"><StitchIcon name="deployed_code" size={22} /><div><h2>{t('Component Catalog', 'Catálogo de componentes')}</h2><p>{t('Admitted components of the KaririCode Framework, at pinned revisions.', 'Componentes admitidos do KaririCode Framework, em revisões fixadas.')}</p></div></div>
-          <a class="kc-panel-link" href="/centers/ecosystem/">{t('View all components', 'Ver todos os componentes')}<StitchIcon name="arrow_forward" size={16} /></a>
-        </div>
+    <div class="product-list">
         <div class="kc-tabs" role="group" aria-label={t('Component categories', 'Categorias de componentes')} data-kc-catalog-filters>
           <button type="button" class="kc-tab" data-filter="all" aria-pressed="true">{t('All', 'Todos')} ({components.length})</button>
           {categories.map((c) => <button type="button" class="kc-tab" data-filter={c.key} aria-pressed="false">{c.label} ({c.count})</button>)}
         </div>
         <div class="kc-catalog-cards" id="kc-catalog-cards">
           {components.map((c: any, i: number) => (
-            <article class="kc-card kc-hoverable kc-catalog-card" data-category={c.meta.key} data-kc-catalog-card data-kc-extra={i >= 4 ? '' : undefined} hidden={i >= 4}>
+            <article class="kc-card kc-hoverable kc-catalog-card" data-category={c.meta.key} data-kc-catalog-card data-keywords={c.meta.tags.join(' ')}>
               <div class="kc-card-main">
                 <header>
                   <span><StitchIcon name={c.meta.icon} size={16} /><h3><a href={c.overview}>{c.package}</a></h3></span>
@@ -114,8 +105,69 @@ const statusLabel = model.mode === 'preview' ? 'Snapshot' : 'Release';
             </article>
           ))}
         </div>
+        <p class="kc-empty" role="status" data-package-empty hidden>{t('No matches. Try a shorter search or another category.','Sem resultados. Tente outro termo ou outra categoria.')}</p>
+    </div>
+  </section>
+  <PriceLab pt={pt} />
+  <section class="kc-container recovery" id="journal">
+    <div class="section-heading">
+      <span class="section-marker">{t('03 / Engineering Journal','03 / Engineering Journal')}</span>
+      <h2>{t('What happens when the response gets lost?', 'E se a resposta se perder?')}</h2>
+    </div>
+    <div class="recovery-grid">
+      <article class="path-card">
+        <h3>{t('One payment, one receipt','Um pagamento, um recibo')}</h3>
+        <ol>{[
+          t('The provider confirms the payment. The order commits.', 'O provedor confirma o pagamento. O sistema grava o pedido.'),
+          t('The connection drops before the receipt arrives.', 'A conexão cai antes da entrega do recibo.'),
+          t('A retry with the same key returns the stored receipt. Stock changes only once.', 'A nova tentativa usa a mesma chave e recebe o recibo gravado. O estoque só muda uma vez.'),
+        ].map(line=><li>{line}</li>)}</ol>
+        <a class="product-link" href={shelf}>{t('Explore the Journal','Explorar o Journal')}<StitchIcon name="arrow_forward" size={17}/></a>
+      </article>
+      <div class="path-card">
+        <h3>{t('Try a practical guide','Experimente um tutorial')}</h3>
+        {editions.map((a:any)=><a href={a.url} class="edition-link"><span><small>{a.category} / {a.tag}</small>{a.title}</span><StitchIcon name="arrow_forward" size={18}/></a>)}
       </div>
+      {install && <article class="path-card compatibility">
+        <h3>{t('Versions and requirements','Versões e requisitos')}</h3>
+        <dl>
+          {install.php && <div><dt>PHP</dt><dd>{install.php}+</dd></div>}
+          {install.composer && <div><dt>Composer</dt><dd>{install.composer}</dd></div>}
+          {['kariricode/framework','kariricode/devkit'].filter(pkg=>components.some(c=>c.package===pkg)).map(pkg=>
+            <div><dt>{pkg==='kariricode/framework'?'Framework':'DevKit'}</dt><dd>{versionOf(pkg)}</dd></div>)}
+        </dl>
+        <p>{t('Short hashes identify the source commits used for this documentation.', 'Os hashes curtos identificam os commits usados nesta documentação.')}</p>
+        <a class="product-link" href="#component-index">{t('Check component versions','Conferir versões')}<StitchIcon name="arrow_forward" size={17}/></a>
+      </article>}
+    </div>
+  </section>
+  <section class="kc-container product-pillars" id="brazil" aria-label={t('Portal pillars', 'Pilares do portal')}>
+    <div class="section-heading">
+      <span class="section-marker">{t('04 / Engineering portal','04 / Portal de engenharia')}</span>
+      <h2>{t('Explore the framework','Explore o framework')}</h2>
+    </div>
+    <div class="kc-pillars">
+      {pillars.map((p) => (
+        <a class="kc-card kc-hoverable kc-pillar kc-center" href={'/centers/' + p.id + '/'}>
+          <img class="kc-workspace-art" src={art[p.id].src} width={art[p.id].width} height={art[p.id].height} alt="" decoding="async" />
+          <span class="kc-pillar-fade" aria-hidden="true"></span>
+          <div class="kc-pillar-body">
+            <div class="kc-pillar-head">
+              <div><StitchIcon name={p.icon} size={18} class={'kc-pillar-icon ' + p.tone} /><h3>{p.title}</h3></div>
+              <StitchIcon name="arrow_forward" size={16} class="kc-pillar-arrow" />
+            </div>
+            <p>{p.desc}</p>
+          </div>
+          <StitchIcon name="arrow_forward" size={16} class="kc-pillar-arrow" />
+        </a>
+      ))}
+    </div>
+  </section>
 
+  <section class="kc-container portal-reference" aria-label={t('Engineering references','Referências de engenharia')}>
+    <details data-reference>
+      <summary>{t('API, installation, guides and decisions', 'API, instalação, guias e decisões')}<StitchIcon name="expand_more" size={21}/></summary>
+      <div class="reference-body">
       <div id="pipeline" class="kc-panel kc-pipeline kc-knowledge-panel">
         <div class="kc-panel-title"><StitchIcon name="sync_alt" size={22} /><div><h2>{t('Knowledge Pipeline', 'Pipeline de conhecimento')}</h2><p>{t('From source to engineering knowledge, with traceability.', 'Da fonte ao conhecimento de engenharia, com rastreabilidade.')}</p></div></div>
         <div class="kc-stages">
@@ -124,9 +176,7 @@ const statusLabel = model.mode === 'preview' ? 'Snapshot' : 'Release';
           <article class="kc-stage kc-stage-final kc-pipeline-node"><span class="kc-stage-icon"><StitchIcon name="layers" size={18} /></span><div><h3>{t('Engineering Knowledge', 'Conhecimento de engenharia')}</h3><p class="kc-body-sm">{t('Unified, traceable, architecture-first knowledge', 'Conhecimento unificado, rastreável e orientado à arquitetura')}</p></div></article>
         </div>
       </div>
-    </div>
-  </section>
-
+      </div>
   {api.length > 0 && (
     <section id="api-reference" class="kc-container">
       <div class="kc-panel" data-kc-viewer-group="api">
@@ -161,6 +211,7 @@ const statusLabel = model.mode === 'preview' ? 'Snapshot' : 'Release';
     </section>
   )}
 
+  {!install && <a class="product-link" id="getting-started" href={entry.guide}>{t('Framework documentation','Documentação do framework')}</a>}
   {install && (
     <section id="getting-started" class="kc-container">
       <div class="kc-panel" data-kc-viewer-group="install">
@@ -289,6 +340,8 @@ const statusLabel = model.mode === 'preview' ? 'Snapshot' : 'Release';
       <p class="kc-empty" data-kc-index-empty hidden>{t('No package or namespace matches the filter.', 'Nenhum pacote ou namespace corresponde ao filtro.')}</p>
     </div>
   </section>
+    </details>
+  </section>
 </div>
 <SiteFooter locale={locale} />
 
@@ -300,11 +353,29 @@ const statusLabel = model.mode === 'preview' ? 'Snapshot' : 'Release';
       onChange(button.dataset.filter ?? 'all');
     });
   };
-  const catalog = document.querySelector('[data-kc-catalog-filters]');
-  if (catalog) pressGroup(catalog, 'aria-pressed', (value) => {
-    // Like the design, "All" previews the first four cards; a category shows every match.
-    document.querySelectorAll<HTMLElement>('[data-kc-catalog-card]').forEach((card) => { card.hidden = value === 'all' ? card.hasAttribute('data-kc-extra') : card.dataset.category !== value; });
-  });
+  const groups = document.querySelector('[data-kc-catalog-filters]');
+  const query = document.querySelector<HTMLInputElement>('[data-package-search]');
+  let category = 'all';
+  const normalize = (s:string) => s.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
+  const applyFilters = () => {
+    const terms=normalize(query?.value??'').trim().split(/\s+/);
+    let count=0;
+    document.querySelectorAll<HTMLElement>('[data-kc-catalog-card]').forEach(card=>{
+      const haystack=normalize((card.textContent??'')+' '+card.dataset.keywords);
+      card.hidden=(category!=='all' && card.dataset.category!==category) || !terms.every(t=>haystack.includes(t));
+      if(!card.hidden)count++;
+    });
+    document.querySelector<HTMLElement>('[data-package-empty]')!.hidden=count>0;
+  };
+  if(groups) pressGroup(groups,'aria-pressed',value=>{category=value;applyFilters()});
+  query?.addEventListener('input',applyFilters);
+  const reveal = () => {
+    const target = document.getElementById(location.hash.slice(1));
+    const details = target?.closest<HTMLDetailsElement>('[data-reference]');
+    if (details && !details.open) { details.open=true;target?.scrollIntoView(); }
+  };
+  addEventListener('hashchange',reveal);
+  reveal();
   const decisions = document.querySelector('[data-kc-decision-filters]');
   if (decisions) pressGroup(decisions, 'aria-pressed', (value) => {
     document.querySelectorAll<HTMLElement>('.kc-decision[data-package]').forEach((item) => item.classList.toggle('kc-hidden', value !== 'all' && item.dataset.package !== value));

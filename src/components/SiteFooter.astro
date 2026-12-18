@@ -1,11 +1,24 @@
 ---
+import {translationOf} from '../../site-identity.mjs';
 import StitchIcon from './StitchIcon.astro';
 const { locale = 'en' } = Astro.props;
 const pt = locale === 'pt-BR';
 const t = (en: string, br: string) => (pt ? br : en);
+const home=pt?'/pt-br/':'/';
+const journal=home+'journal/';
+const path=Astro.url.pathname;
+const destinations=[
+  [t('Product','Produto'), [['Framework',home],[t('Libraries','Bibliotecas'),home+'#catalog'],[t('Installation','Instalação'),home+'#getting-started']]],
+  [t('Learn','Aprender'), [['Journal',journal],[t('Tutorials','Tutoriais'),journal+'#tutorials'],[t('API and CLI example','Exemplo de API e CLI'),home+'#pricing']]],
+  [t('Engineering','Engenharia'), [[t('Architecture','Arquitetura'),'/centers/architecture/'],[t('Dependencies','Dependências'),'/architecture-explorer/'],[t('Observatory','Observatório'),'/centers/observatory/']]],
+  [t('Open source','Projeto aberto'), [[t('Component index','Índice de componentes'),home+'#component-index'],[t('Portal source','Código do portal'),'https://github.com/KaririCode-PHP/documentation'],[t('Examples','Exemplos'),'https://github.com/KaririCode-PHP/examples']]],
+] as [string,string[][]][];
 ---
 <footer class="kc-site-footer">
   <div class="kc-container">
+    {(path===home||path===journal) && <nav class="product-map" aria-label={t('Explore the portal','Explorar o portal')}>
+      {destinations.map(([title,links])=><div><strong>{title}</strong>{links.map(([label,href])=><a href={href}>{label}</a>)}</div>)}
+    </nav>}
     <div class="kc-footer-brand">
       <span><StitchIcon name="code" size={18} />KaririCode Framework</span>
       <i aria-hidden="true">|</i>
@@ -23,7 +36,7 @@ const t = (en: string, br: string) => (pt ? br : en);
       <a href="https://github.com/KaririCode-PHP/documentation/issues">{t('Report an issue', 'Relatar um problema')} ↗</a>
       <a href={pt ? 'https://arfa.kariricode.org/pt-br/' : 'https://arfa.kariricode.org/'}>{t('ARFA specification', 'Especificação ARFA')} ↗</a>
       <a href={pt ? 'https://spec.kariricode.org/pt-br/' : 'https://spec.kariricode.org/'}>{t('KaririCode Specification', 'Especificação KaririCode')} ↗</a>
-      <a href={pt ? '/' : '/pt-br/'} hreflang={pt ? 'en' : 'pt-BR'}>{pt ? 'English' : 'Português'}</a>
+      <a href={translationOf(path)?.path ?? (pt ? '/' : '/pt-br/')} hreflang={pt ? 'en' : 'pt-BR'}>{pt ? 'English' : 'Português'}</a>
     </nav>
   </div>
 </footer>

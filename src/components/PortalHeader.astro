@@ -1,7 +1,7 @@
 ---
 import { translationOf } from '../../site-identity.mjs';
 /* Starlight Header override: the Stitch top bar on every route.
-   Search (Pagefind) and theme selection remain Starlight's own controls. */
+   Pagefind provides the search dialog. */
 import Search from '@astrojs/starlight/components/Search.astro';
 import { Icon } from '@astrojs/starlight/components';
 import StitchIcon from './StitchIcon.astro';
@@ -18,45 +18,29 @@ const home = pt ? '/pt-br/' : '/';
 const onHome = path === '/' || path === '/pt-br/';
 const anchor = (id: string) => (onHome ? '' : home) + '#' + id;
 const entry = frameworkEntryPoints(model.components, pt ? 'pt-BR' : 'en');
-const framework = model.components.find((c: any) => c.package === 'kariricode/framework');
 type Item = { label: string; href: string; hreflang?: string };
 type Menu = { id: string; icon: string; label: string; href?: string; items?: Item[] };
 const clean = (items: Array<Item | false | null | undefined>) => items.filter(Boolean) as Item[];
+const alternate = translationOf(path) ?? (pt ? { path: '/', lang: 'en' } : { path: '/pt-br/', lang: 'pt-BR' });
 const menus: Menu[] = [
-  { id: 'home', icon: 'home', label: t('Home', 'Início'), href: home },
+  { id: 'home', icon: 'home', label: 'Framework', href: home },
+  { id: 'libraries', icon: 'inventory_2', label: t('Libraries', 'Bibliotecas'), href: anchor('catalog') },
   { id: 'documentation', icon: 'layers', label: t('Documentation', 'Documentação'), items: clean([
     { label: t('Framework documentation', 'Documentação do framework'), href: entry.guide },
     !!entry.api && { label: t('API reference', 'Referência de API'), href: entry.api as string },
-    { label: 'Engineering Journal', href: home + 'journal/' },
     { label: t('Getting started', 'Primeiros passos'), href: anchor('getting-started') },
-    { label: t('Guides', 'Guias'), href: anchor('guides') },
-    { label: pt ? 'English' : 'Português', href: translationOf(path)?.path ?? (pt ? '/' : '/pt-br/'), hreflang: pt ? 'en' : 'pt-BR' },
-  ]) },
-  { id: 'ecosystem', icon: 'hub', label: t('Ecosystem', 'Ecossistema'), items: [
-    { label: t('Ecosystem Explorer', 'Explorador do ecossistema'), href: '/centers/ecosystem/' },
-    { label: t('Component catalog', 'Catálogo de componentes'), href: anchor('catalog') },
+    !!model.highlights?.guides?.length && { label: t('Guides', 'Guias'), href: anchor('guides') },
     { label: t('Component index', 'Índice de componentes'), href: anchor('component-index') },
-  ] },
-  { id: 'architecture', icon: 'account_tree', label: t('Architecture', 'Arquitetura'), items: [
+    entry.architecture !== '/architecture-explorer/' && { label: t('Framework architecture', 'Arquitetura do framework'), href: entry.architecture },
     { label: t('Architecture Center', 'Centro de arquitetura'), href: '/centers/architecture/' },
     { label: t('Dependency explorer', 'Explorador de dependências'), href: '/architecture-explorer/' },
-    { label: t('ARFA specification', 'Especificação ARFA'), href: pt ? 'https://arfa.kariricode.org/pt-br/' : 'https://arfa.kariricode.org/' },
-    { label: t('KaririCode Specification', 'Especificação KaririCode'), href: pt ? 'https://spec.kariricode.org/pt-br/' : 'https://spec.kariricode.org/' },
-    { label: t('Decision records', 'Registros de decisão'), href: anchor('decisions') },
-  ] },
-  { id: 'engineering', icon: 'code', label: t('Engineering', 'Engenharia'), items: clean([
     { label: t('Engineering Center', 'Centro de engenharia'), href: '/centers/engineering/' },
-    !!framework?.traceability && { label: t('Traceability', 'Rastreabilidade'), href: framework.traceability },
-    !!framework?.evidence && { label: t('Evidence', 'Evidências'), href: framework.evidence },
+    { label: t('Observatory', 'Observatório'), href: '/centers/observatory/' },
   ]) },
-  { id: 'observatory', icon: 'biotech', label: t('Observatory', 'Observatório'), href: '/centers/observatory/' },
+  { id: 'journal', icon:'menu_book', label:'Journal', href: home + 'journal/' },
 ];
-const current = onHome ? 'home'
-  : path.startsWith('/centers/ecosystem') ? 'ecosystem'
-  : path.startsWith('/centers/architecture') || path.startsWith('/architecture-explorer') ? 'architecture'
-  : path.startsWith('/centers/engineering') ? 'engineering'
-  : path.startsWith('/centers/observatory') ? 'observatory'
-  : path.startsWith('/components/') ? 'documentation' : null;
+const current = onHome ? 'home' : path.includes('/journal/') ? 'journal'
+  : path.startsWith('/centers/ecosystem') ? 'libraries' : 'documentation';
 ---
 <div class="kc-header">
   <a class="kc-brand" href={home} title="KaririCode Engineering Portal">
@@ -77,7 +61,12 @@ const current = onHome ? 'home'
   </nav>
   <div class="kc-header-actions">
     <Search />
-    <a class="kc-icon-button kc-wide-only" href={entry.guide} aria-label={t('Help: framework documentation', 'Ajuda: documentação do framework')}><StitchIcon name="help" size={18} /></a>
+    <a class="kc-language" href={alternate.path} hreflang={alternate.lang} lang={alternate.lang}
+      title={pt ? 'Read in English' : 'Ler em português do Brasil'} aria-label={pt ? 'EN · English' : 'PT-BR · Português do Brasil'}>
+      {!pt && <img src="/flags/brazil.svg" width="20" height="14" alt="" />}
+      {pt && <StitchIcon name="translate" size={17} />}
+      <span>{pt ? 'EN' : 'PT-BR'}</span>
+    </a>
     <button type="button" class="kc-theme-switch" role="switch" aria-checked="true" aria-label={t('Dark theme', 'Tema escuro')} title={t('Switch between light and dark theme', 'Alternar entre tema claro e escuro')} data-kc-theme-switch>
       <span class="kc-theme-track" aria-hidden="true">
         <span class="kc-theme-knob"></span>
@@ -86,10 +75,12 @@ const current = onHome ? 'home'
       </span>
     </button>
     <a class="kc-icon-button kc-github kc-wide-only" href="https://github.com/KaririCode-PHP" aria-label={t('KaririCode on GitHub', 'KaririCode no GitHub')}><Icon name="github" size="1.1rem" /></a>
+    <a class="kc-start" href={anchor('getting-started')}>{t('Get started', 'Começar')}</a>
     {!route.hasSidebar && (
       <details class="kc-mobile-navigation">
         <summary class="kc-icon-button" aria-label={t('Toggle navigation menu', 'Abrir ou fechar o menu')}><StitchIcon name="menu" size={18} /></summary>
         <nav class="kc-mobile-panel" aria-label={t('Mobile portal navigation', 'Navegação mobile do portal')}>
+          <a href={anchor('getting-started')}><StitchIcon name="rocket_launch" size={18} />{t('Get started','Começar')}</a>
           {menus.map((m) => m.items ? (
             <>
               <span class="kc-mobile-group">{m.label}</span>
@@ -106,22 +97,16 @@ const current = onHome ? 'home'
 </div>
 
 <script>
-  // Light/dark switch. Uses Starlight's stored preference ('light', 'dark', or '' for the system theme).
+  // Share the explicit choice with every portal page.
   const storageKey = 'starlight-theme';
   const root = document.documentElement;
   const switches = [...document.querySelectorAll<HTMLButtonElement>('[data-kc-theme-switch]')];
-  const stored = () => { try { return localStorage.getItem(storageKey); } catch { return null; } };
   const syncSwitches = () => { for (const s of switches) s.setAttribute('aria-checked', String(root.dataset.theme !== 'light')); };
   for (const s of switches) s.addEventListener('click', () => {
     const next = root.dataset.theme === 'light' ? 'dark' : 'light';
     root.dataset.theme = next;
     try { localStorage.setItem(storageKey, next); } catch {}
     document.querySelectorAll<HTMLSelectElement>('starlight-theme-select select').forEach((select) => { select.value = next; });
-    syncSwitches();
-  });
-  matchMedia('(prefers-color-scheme: light)').addEventListener('change', (event) => {
-    const choice = stored();
-    if (choice !== 'light' && choice !== 'dark') root.dataset.theme = event.matches ? 'light' : 'dark';
     syncSwitches();
   });
   new MutationObserver(syncSwitches).observe(root, { attributes: true, attributeFilter: ['data-theme'] });

@@ -1,0 +1,8 @@
+{/* Paint the chosen theme before the first frame, including when storage is blocked. */}
+<script is:inline>
+  (() => {
+    let theme = 'dark';
+    try { if (localStorage.getItem('starlight-theme') === 'light') theme = 'light'; } catch {}
+    document.documentElement.dataset.theme = theme;
+  })();
+</script>
