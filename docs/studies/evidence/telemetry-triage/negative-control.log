@@ -1,0 +1,1 @@
+Negative control, disposable clone: replacing gap with recorded in Checkpoint caused the probe to fail immediately on early reading 4 (step 3).

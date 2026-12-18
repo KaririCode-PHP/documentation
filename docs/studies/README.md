@@ -10,11 +10,13 @@ Examples catalog; this index does not add another publishing mechanism.
 | [KC-EX-R03: checkout confirmation recovery](checkout-recovery.md) | Recover the receipt after the server commits but fails before responding | Verified in a local fixture; Journal awaiting review and pinning |
 | [KC-EX-R08: resumable settlement reconciliation](settlement-reconciliation.md) | Resume a settlement import without double counting or hiding differences | Verified candidate; awaiting Examples integration |
 
-## Next candidate, not an approved lab
+## Triage decisions
 
-Start from the **existing telemetry guide**. Ask what happens to a late or
-out-of-order reading after restart. Review the existing implementation and a
-primary source before proposing anything new. Do not add a lab if the guide
-already proves the same invariant.
+- [KC-EX-TEL-01: telemetry gap replay (Português)](telemetry-triage.pt-BR.md):
+  the current Field Guide already handles a late missing sequence after a fresh
+  process opens the same database. Nine checked steps matched on Examples main
+  and the Framework 6.1 migration candidate. Do not open a duplicate lab.
+  Revisit only if a distinct event-time, permanently missing event or delivery
+  requirement is documented.
 
 Apply the [admission and release gate](contribution-gate.md) to each new study.
