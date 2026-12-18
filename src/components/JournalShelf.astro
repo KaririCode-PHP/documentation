@@ -46,7 +46,9 @@ const tokenize = (s:string) => s.split(/('[^']*'|\/\/[^\n]*|\$\w+|\b(?:public|fu
   {featured && <section class="kc-container" aria-labelledby="case-title">
     <div class="journal-feature">
       <div class="journal-head">
-        <span class="section-marker">{t('Featured tutorial','Tutorial em destaque')}</span>
+        <span class="section-marker">{featured.journey
+          ? t('Checkout journey · Episode ', 'Jornada do checkout · Episódio ') + featured.journey.order
+          : t('Featured tutorial','Tutorial em destaque')}</span>
         <span class="kc-chip">{featured.category} · PHP / SQLite</span>
       </div>
       <h2 id="case-title">{featured.title}</h2>
@@ -73,7 +75,9 @@ const tokenize = (s:string) => s.split(/('[^']*'|\/\/[^\n]*|\$\w+|\b(?:public|fu
             t('The receipt survives a lost HTTP response.','O recibo continua disponível após a perda da resposta HTTP.'),
             t('A retry with the same data returns the original receipt.','Uma nova tentativa com os mesmos dados devolve o recibo original.'),
           ].map(line=><li><StitchIcon name="check_circle" size={20}/>{line}</li>)}</ul>
-          <a href={featured.url} class="kc-button kc-button-primary">{t('Open the tutorial','Abrir tutorial')}<StitchIcon name="arrow_forward" size={18}/></a>
+          <a href={featured.url} class="kc-button kc-button-primary">{featured.journey
+            ? t('Compare recovery strategies', 'Comparar formas de recuperação')
+            : t('Open the tutorial','Abrir tutorial')}<StitchIcon name="arrow_forward" size={18}/></a>
         </div>
       </div>
     </div>

@@ -3,6 +3,9 @@ import { execFileSync } from 'node:child_process';
 import { copyFileSync, existsSync, mkdirSync, readFileSync, writeFileSync, mkdtempSync, rmSync } from 'node:fs';
 import { join } from 'node:path';
 import { git } from './git.mjs';
+import { attachJourneyEpisode } from '../journal-journey.mjs';
+
+const journey = JSON.parse(readFileSync('docs/journal/checkout-journey.json', 'utf8'));
 
 const { revision } = JSON.parse(readFileSync('registry/journal.json'));
 if (!/^[0-9a-f]{40}$/.test(revision)) throw Error('Expected an examples commit SHA');
@@ -52,7 +55,7 @@ try {
         return 'href="'+prefix+target.key+'/'+(fragment ?? '')+'"';
       });
   }
-  writeFileSync('generated-journal.json',JSON.stringify(catalog));
+  writeFileSync('generated-journal.json',JSON.stringify(catalog.map(entry => attachJourneyEpisode(entry, journey))));
 } finally {
   rmSync(root, {recursive:true,force:true});
 }

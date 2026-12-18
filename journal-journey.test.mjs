@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
 import test from 'node:test'
+import { attachJourneyEpisode } from './journal-journey.mjs'
 
 const manifest = JSON.parse(
   readFileSync(new URL('./docs/journal/checkout-journey.json', import.meta.url), 'utf8'),
@@ -60,4 +61,17 @@ test('rejects evidence that trails a moving branch', () => {
   const candidate = structuredClone(manifest)
   candidate.episodes[0].evidenceRef = candidate.episodes[0].evidenceRef.replace(candidate.sourceRevision, 'main')
   assert.throws(() => verify(candidate), /Evidence must be pinned/)
+})
+
+
+test('only a matching rendered episode joins the checkout journey', () => {
+  const usual = { interactive: true, story: {}, body: '' }
+  assert.equal(attachJourneyEpisode(usual, manifest), usual)
+  const entry = { interactive: true, story: { episodeId: 'resposta-perdida' }, body: '<p data-journal-episode="resposta-perdida">…</p>' }
+  assert.deepEqual(attachJourneyEpisode(entry, manifest).journey, {
+    id: 'pedido-confirmado', episodeId: 'resposta-perdida', order: 2, planned: 3,
+    evidence: manifest.episodes[1].evidenceRef,
+  })
+  assert.throws(() => attachJourneyEpisode({ ...entry, body: '' }, manifest), /match/)
+  assert.throws(() => attachJourneyEpisode({ ...entry, interactive: false }, manifest), /Invalid/)
 })
