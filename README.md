@@ -104,6 +104,9 @@ The exact JavaScript dependency graph is in [package-lock.json](package-lock.jso
 
 ## Engineering Journal
 
+See [KC-JRN-SPEC-001](docs/journal/KC-JRN-SPEC-001.md) for the proposed System
+Design journeys and the checkout experiment. No new public routes yet.
+
 The home pages feature [English articles](https://kariricode.org/journal/) and
 [Português do Brasil](https://kariricode.org/pt-br/journal/). Both use the
 [examples source](https://github.com/KaririCode-PHP/examples/tree/main/journal).

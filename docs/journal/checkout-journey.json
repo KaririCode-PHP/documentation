@@ -1,0 +1,85 @@
+{
+  "schemaVersion": "0.1",
+  "journey": {
+    "id": "pedido-confirmado",
+    "businessGoal": "Confirmar um pedido sem perder o recibo nem duplicar a baixa",
+    "invariants": [
+      "estoque-uma-vez",
+      "um-recibo",
+      "uma-outbox",
+      "conflito-sem-mutacao"
+    ]
+  },
+  "episodes": [
+    {
+      "id": "confirmacao",
+      "localeSlugs": {
+        "pt-BR": "da-confirmacao-ao-recibo"
+      },
+      "symptoms": [
+        "por onde passa uma confirmação"
+      ],
+      "requires": [],
+      "entryState": "Pedido pendente, estoque com 5 unidades.",
+      "episodeDecision": "Quando responder com o recibo?",
+      "cases": [
+        "normal"
+      ],
+      "codeRef": "https://github.com/KaririCode-PHP/examples/blob/eeffcabd2ea3844e9c468ab4962eac71e31e39d8/field-guide/labs/checkout-recovery/src/Checkout.php",
+      "evidenceRef": "https://github.com/KaririCode-PHP/examples/blob/eeffcabd2ea3844e9c468ab4962eac71e31e39d8/field-guide/labs/checkout-recovery/results/journal-journey/jornada.jsonl",
+      "limitations": [
+        "A confirmação já chegou de um provedor simulado."
+      ]
+    },
+    {
+      "id": "resposta-perdida",
+      "localeSlugs": {
+        "pt-BR": "resposta-perdida"
+      },
+      "symptoms": [
+        "o pedido gravou mas a resposta se perdeu",
+        "a tentativa expirou"
+      ],
+      "requires": [
+        "confirmacao"
+      ],
+      "entryState": "O provedor confirmou um pagamento de R$ 25,00. O serviço pode cair durante a gravação ou após gravar e antes de responder.",
+      "episodeDecision": "Como devolver um recibo após uma queda?",
+      "cases": [
+        "lost_response",
+        "before_commit",
+        "overlap"
+      ],
+      "codeRef": "https://github.com/KaririCode-PHP/examples/blob/eeffcabd2ea3844e9c468ab4962eac71e31e39d8/field-guide/labs/checkout-recovery/tests/JourneyHttp.php",
+      "evidenceRef": "https://github.com/KaririCode-PHP/examples/blob/eeffcabd2ea3844e9c468ab4962eac71e31e39d8/field-guide/labs/checkout-recovery/results/journal-journey/jornada.jsonl",
+      "limitations": [
+        "Queda de processo local, não desligamento da máquina.",
+        "A consulta CLI não substitui recuperação HTTP."
+      ]
+    },
+    {
+      "id": "conflito",
+      "localeSlugs": {
+        "pt-BR": "mesma-chave-outro-conteudo"
+      },
+      "symptoms": [
+        "mesma chave mas outro valor",
+        "segundo pagamento para o mesmo pedido"
+      ],
+      "requires": [
+        "resposta-perdida"
+      ],
+      "entryState": "Pedido pago, estoque com 3 unidades e um recibo gravado.",
+      "episodeDecision": "A nova mensagem é repetição ou conflito?",
+      "cases": [
+        "different_intent"
+      ],
+      "codeRef": "https://github.com/KaririCode-PHP/examples/blob/eeffcabd2ea3844e9c468ab4962eac71e31e39d8/field-guide/labs/checkout-recovery/src/Checkout.php",
+      "evidenceRef": "https://github.com/KaririCode-PHP/examples/blob/eeffcabd2ea3844e9c468ab4962eac71e31e39d8/field-guide/labs/checkout-recovery/results/journal-journey/jornada.jsonl",
+      "limitations": [
+        "Não valida autenticação real do provedor."
+      ]
+    }
+  ],
+  "sourceRevision": "eeffcabd2ea3844e9c468ab4962eac71e31e39d8"
+}
