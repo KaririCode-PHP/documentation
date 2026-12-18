@@ -144,14 +144,19 @@ try{
       const bundle=JSON.parse(await readFile(join(workspace,'knowledge',framework.pages),'utf8'));
       const routes=bundle.catalog.routes;
       const guide=routes.find(r=>r.source==='README.md')??routes.find(r=>r.kind==='overview'&&r.source===null);
-      assert.equal(await page.locator('.kc-hero .kc-primary').getAttribute('href'),guide.path,'primary action opens canonical framework documentation');
       const docs=page.locator('.kc-nav-menu').first();
       assert.equal(await docs.locator('a[href="'+guide.path+'"]').count(),1,'documentation menu links the framework guide');
       const api=routes.find(r=>r.kind==='api'&&r.source==null);
       if(api)assert.equal(await docs.locator('a[href="'+api.path+'"]').count(),1,'documentation menu links the API reference');
-      const architecture=routes.find(r=>r.kind==='architecture'&&r.source==null);
-      if(architecture)assert.equal(await page.locator('.kc-hero .kc-secondary').getAttribute('href'),architecture.path);
     }
+    assert.equal(await page.locator('.kc-hero .kc-primary').getAttribute('href'),'/#try-kariricode');
+    await page.locator('.kc-hero .kc-secondary').click();
+    assert.equal(new URL(page.url()).pathname,'/libraries/');
+    await page.locator('[data-library-query]').fill('CPF');
+    assert.deepEqual(await page.locator('[data-library-row]:visible h2 code').allTextContents(),['kariricode/sanitizer','kariricode/validator']);
+    await page.locator('[data-library-category]').selectOption('data');
+    assert.ok(await page.locator('[data-library-empty]').isVisible());
+    await page.goto(origin+'/');
     assert.ok(await page.evaluate(()=>{
       const at=['.kc-hero','.kc-pillars','#catalog','#pipeline','#component-index','.kc-site-footer'].map(s=>document.querySelector(s));
       return at.every(Boolean)&&at.every((el,i)=>i===0||Boolean(at[i-1].compareDocumentPosition(el)&Node.DOCUMENT_POSITION_FOLLOWING));
@@ -227,7 +232,8 @@ try{
       const summary=mobile.locator('summary');
       await summary.click();
       assert.ok(await mobile.locator('nav').isVisible());
-      assert.equal(await mobile.getByRole('link',{name:'Framework documentation',exact:true}).getAttribute('href'),await phone.locator('.kc-hero .kc-primary').getAttribute('href'));
+      assert.equal(await mobile.getByRole('link',{name:'Libraries',exact:true}).getAttribute('href'),'/libraries/');
+      assert.equal(await mobile.getByRole('link',{name:'Start',exact:true}).getAttribute('href'),'/#try-kariricode');
       await summary.press('Escape');
       assert.equal(await mobile.locator('nav').isVisible(),false);
       assert.ok(await summary.evaluate(el=>el===document.activeElement));

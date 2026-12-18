@@ -1,0 +1,95 @@
+---
+import model from '../../generated-portal-model.json';
+import { catalogDate, categories, libraryEntries } from '../../library-catalog.mjs';
+
+const { locale = 'en' } = Astro.props;
+const pt = locale === 'pt-BR';
+const t = (en: string, br: string) => pt ? br : en;
+const entries = libraryEntries(locale, model.components);
+---
+<section class="kc-container library-catalog" data-library-catalog>
+  <p class="lead">{t(
+    'Find a package by name or by the problem you need to solve. Browse the source, see PHP requirements and open the versioned portal reference where available.',
+    'Busque pelo nome do pacote ou pelo problema que você quer resolver. Veja os requisitos de PHP e onde consultar a documentação.',
+  )}</p>
+
+  <div class="catalog-filters" data-library-controls hidden>
+    <label>{t('Search by package or problem', 'Busque pelo pacote ou problema')}
+      <input type="search" placeholder={t('Example: CPF, jobs, parser', 'Exemplo: CPF, fila, parser')} data-library-query />
+    </label>
+    <label>{t('Category', 'Categoria')}
+      <select data-library-category>
+        <option value="">{t('All categories', 'Todas as categorias')}</option>
+        {Object.entries(categories).map(([key, names]) => <option value={key}>{names[pt ? 1 : 0]}</option>)}
+      </select>
+    </label>
+  </div>
+  <noscript><p>{t('All packages are listed below. Use your browser’s Find command to search.', 'Todos os pacotes estão listados abaixo. Use a busca do navegador para localizar um deles.')}</p></noscript>
+  <p role="status" data-library-count data-label={t('Packages found:', 'Pacotes encontrados:')}>{t('Packages:', 'Pacotes:')} {entries.length}</p>
+  <p data-library-empty hidden>{t('Nothing matched. Try a package name or remove the category filter.', 'Nenhum resultado. Tente o nome do pacote ou remova o filtro de categoria.')}</p>
+
+  <ul class="library-list" role="list">
+    {entries.map((item) => (
+      <li class="kc-card library-row" data-library-row data-group={item.group} data-index={item.index}>
+        <div>
+          <h2><code>{item.name}</code></h2>
+          <p class="catalog-note">{item.category}{item.php && <> · PHP <code>{item.php}</code></>}</p>
+          {item.summary && <p>{item.summary}</p>}
+        </div>
+        <div class="library-links">
+          <a href={item.source} aria-label={t('Source & README for ', 'Código e README de ') + item.name}>{t('Source & README', 'Código e README')}</a>
+          {item.documentation && <a href={item.documentation} aria-label={t('Portal reference for ', 'Referência no portal de ') + item.name}>{t('Portal reference', 'Referência no portal')}</a>}
+          {item.packagist && <a href={item.packagist} aria-label={'Packagist: ' + item.name}>Packagist</a>}
+        </div>
+      </li>
+    ))}
+  </ul>
+  <p class="catalog-note">{t('Inventory date:', 'Data do inventário:')} <time datetime={catalogDate}>{catalogDate}</time>. {t('A listing does not imply a published release or production support.', 'Estar na lista não significa ter uma versão publicada ou suporte em produção.')}</p>
+  <p><a href="/centers/ecosystem/">{t('Explore the versioned engineering catalog', 'Explore o catálogo de engenharia versionado')}</a></p>
+</section>
+
+<script>
+  import { matches } from '../../library-catalog.mjs';
+  for (const root of document.querySelectorAll('[data-library-catalog]')) {
+    const query = root.querySelector<HTMLInputElement>('[data-library-query]');
+    const category = root.querySelector<HTMLSelectElement>('[data-library-category]');
+    const controls = root.querySelector<HTMLElement>('[data-library-controls]');
+    const count = root.querySelector<HTMLElement>('[data-library-count]');
+    const empty = root.querySelector<HTMLElement>('[data-library-empty]');
+    if (!query || !category || !controls || !count || !empty) continue;
+    const rows = [...root.querySelectorAll<HTMLElement>('[data-library-row]')];
+    const update = () => {
+      let total = 0;
+      for (const row of rows) {
+        row.hidden = Boolean(category.value && row.dataset.group !== category.value) || !matches(row.dataset.index ?? '', query.value);
+        if (!row.hidden) total++;
+      }
+      count.textContent = count.dataset.label + ' ' + total;
+      empty.hidden = total !== 0;
+    };
+    query.addEventListener('input', update);
+    category.addEventListener('change', update);
+    controls.hidden = false;
+    update();
+  }
+</script>
+
+<style>
+  .library-catalog { padding-block: 1.25rem 3rem; }
+  .lead { max-width: 66ch; }
+  .catalog-note { color: var(--sl-color-gray-3); font-size: .9rem; }
+  .catalog-filters { display: grid; grid-template-columns: 2fr 1fr; gap: 1rem; margin-block: 1.5rem 1rem; }
+  .catalog-filters label { display: grid; gap: .25rem; font-weight: 650; }
+  input, select { min-width: 0; min-height: 44px; font: inherit; color: var(--sl-color-text); background: var(--sl-color-bg); border: 1px solid var(--sl-color-gray-4); border-radius: .4rem; padding: .35rem .65rem; }
+  .library-list { list-style: none; padding: 0; display: grid; gap: .65rem; }
+  .library-row { display: grid; grid-template-columns: minmax(0,1fr) auto; align-items: start; gap: .75rem 1.25rem; padding: .9rem 1.1rem; margin: 0; }
+  .library-row h2, .library-row p { margin: 0; overflow-wrap: anywhere; }
+  .library-row h2 { font-size: 1.05rem; }
+  .library-links { display: flex; flex-wrap: wrap; gap: .25rem .9rem; }
+  .library-links a { display: inline-flex; align-items: center; min-height: 32px; }
+  [hidden] { display: none !important; }
+  @media (max-width: 48rem) {
+    .catalog-filters, .library-row { grid-template-columns: minmax(0,1fr); }
+    .library-catalog { padding-block-start: .5rem; }
+  }
+</style>

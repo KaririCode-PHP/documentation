@@ -69,6 +69,14 @@ const itemTone: Record<string, string> = { Context: '', Decision: 'kc-tone-secon
 const statusLabel = model.mode === 'preview' ? 'Snapshot' : 'Release';
 ---
 <div class="kc-page not-content" lang={locale} data-kc-home>
+  <section id="try-kariricode" class="kc-container">
+    <div class="kc-card kc-try-card">
+      <h2>{t('Run your first KaririCode app', 'Rode sua primeira aplicação KaririCode')}</h2>
+      <p>{t('Start with a local orders API. The guide gives you the requirements, the commands and the response to expect.', 'Comece com uma API local de pedidos. O guia mostra os requisitos, os comandos e a resposta esperada.')}</p>
+      <a href="https://github.com/KaririCode-PHP/examples/tree/main/adoption">{t('Open the runnable application guide', 'Abrir o guia do exemplo executável')}</a>
+    </div>
+  </section>
+
   <section class="kc-container" aria-label={t('Portal pillars', 'Pilares do portal')}>
     <div class="kc-pillars">
       {pillars.map((p) => (
@@ -94,7 +102,7 @@ const statusLabel = model.mode === 'preview' ? 'Snapshot' : 'Release';
       <div id="catalog" class="kc-panel kc-catalog">
         <div class="kc-panel-head">
           <div class="kc-panel-title kc-neutral-title"><StitchIcon name="deployed_code" size={22} /><div><h2>{t('Component Catalog', 'Catálogo de componentes')}</h2><p>{t('Admitted components of the KaririCode Framework, at pinned revisions.', 'Componentes admitidos do KaririCode Framework, em revisões fixadas.')}</p></div></div>
-          <a class="kc-panel-link" href="/centers/ecosystem/">{t('View all components', 'Ver todos os componentes')}<StitchIcon name="arrow_forward" size={16} /></a>
+          <a class="kc-panel-link" href="/centers/ecosystem/">{t('Browse versioned references', 'Ver referências versionadas')}<StitchIcon name="arrow_forward" size={16} /></a>
         </div>
         <div class="kc-tabs" role="group" aria-label={t('Component categories', 'Categorias de componentes')} data-kc-catalog-filters>
           <button type="button" class="kc-tab" data-filter="all" aria-pressed="true">{t('All', 'Todos')} ({components.length})</button>
@@ -340,3 +348,8 @@ const statusLabel = model.mode === 'preview' ? 'Snapshot' : 'Release';
     if (empty) empty.hidden = shown !== 0;
   });
 </script>
+
+<style>
+  .kc-try-card { padding: 1.25rem; margin-block: 1rem; }
+  .kc-try-card a { text-decoration: underline; }
+</style>

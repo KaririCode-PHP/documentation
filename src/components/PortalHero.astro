@@ -41,7 +41,7 @@ const workspaceLead = workspace >= 0 ? centerLead(workspaces[workspace]) : '';
         {hero?.tagline && <p class="kc-hero-tagline">{isHome && <img class="kc-flag" src="/flags/brazil.svg" width="30" height="21" alt="" />}<span set:html={hero.tagline} /></p>}
       </div>
       {workspaceLead && <p class="kc-hero-lede">{workspaceLead}</p>}
-      {isHome && <p class="kc-hero-lede">{t('An architecture-first PHP engineering framework for building, understanding, and evolving complex systems with traceability, quality, and long-term engineering value.', 'Um framework PHP de engenharia orientado à arquitetura para construir, entender e evoluir sistemas complexos com rastreabilidade, qualidade e valor de engenharia de longo prazo.')}</p>}
+      {isHome && <p class="kc-hero-lede">{t('Build PHP applications with business logic independent of how it is called. Try a working application, or use individual packages in the project you already have.', 'Construa aplicações PHP com regras de negócio independentes de como são chamadas. Rode uma aplicação ou use bibliotecas avulsas no projeto que você já tem.')}</p>}
       {actions.length > 0 && (
         <div class="kc-hero-actions">
           {actions.map((action: any) => (

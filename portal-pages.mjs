@@ -105,6 +105,20 @@ export function portalPage(path) {
       crumbs: null,
     };
   }
+  if (path === '/libraries/' || path === '/pt-br/bibliotecas/') {
+    const pt = path.startsWith('/pt-br/');
+    const heading = pt ? 'Bibliotecas PHP' : 'PHP libraries';
+    return {
+      heading,
+      title: pt ? 'Bibliotecas e ferramentas PHP do KaririCode' : 'KaririCode PHP libraries and tools',
+      description: pt
+        ? 'Encontre bibliotecas e ferramentas PHP do KaririCode por tarefa, categoria ou nome e consulte requisitos, código e referências.'
+        : 'Find KaririCode PHP libraries and developer tools by problem, category or package name, with source, requirements and reference links.',
+      lang: pt ? 'pt-BR' : 'en',
+      type: 'article',
+      crumbs: [{ name: pt ? 'Início' : 'Home', path: pt ? '/pt-br/' : '/' }, { name: heading, path }],
+    };
+  }
   const center = /^\/centers\/([a-z]+)\/$/.exec(path)?.[1];
   if (center) {
     const page = centers()[center];

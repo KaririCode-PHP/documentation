@@ -15,47 +15,36 @@ const path = Astro.url.pathname;
 const pt = path === '/pt-br/' || path.startsWith('/pt-br/');
 const t = (en: string, br: string) => (pt ? br : en);
 const home = pt ? '/pt-br/' : '/';
+const libraries = pt ? '/pt-br/bibliotecas/' : '/libraries/';
 const onHome = path === '/' || path === '/pt-br/';
 const anchor = (id: string) => (onHome ? '' : home) + '#' + id;
 const entry = frameworkEntryPoints(model.components, pt ? 'pt-BR' : 'en');
-const framework = model.components.find((c: any) => c.package === 'kariricode/framework');
 type Item = { label: string; href: string; hreflang?: string };
 type Menu = { id: string; icon: string; label: string; href?: string; items?: Item[] };
 const clean = (items: Array<Item | false | null | undefined>) => items.filter(Boolean) as Item[];
 const menus: Menu[] = [
-  { id: 'home', icon: 'home', label: t('Home', 'Início'), href: home },
+  { id: 'start', icon: 'home', label: t('Start', 'Começar'), href: home + '#try-kariricode' },
+  { id: 'libraries', icon: 'hub', label: t('Libraries', 'Bibliotecas'), href: libraries },
+  { id: 'tutorials', icon: 'code', label: t('Tutorials', 'Tutoriais'), href: home + 'journal/' },
   { id: 'documentation', icon: 'layers', label: t('Documentation', 'Documentação'), items: clean([
     { label: t('Framework documentation', 'Documentação do framework'), href: entry.guide },
     !!entry.api && { label: t('API reference', 'Referência de API'), href: entry.api as string },
-    { label: 'Engineering Journal', href: home + 'journal/' },
-    { label: t('Getting started', 'Primeiros passos'), href: anchor('getting-started') },
     { label: t('Guides', 'Guias'), href: anchor('guides') },
     { label: pt ? 'English' : 'Português', href: translationOf(path)?.path ?? (pt ? '/' : '/pt-br/'), hreflang: pt ? 'en' : 'pt-BR' },
   ]) },
-  { id: 'ecosystem', icon: 'hub', label: t('Ecosystem', 'Ecossistema'), items: [
+  { id: 'engineering', icon: 'account_tree', label: t('Engineering', 'Engenharia'), items: clean([
     { label: t('Ecosystem Explorer', 'Explorador do ecossistema'), href: '/centers/ecosystem/' },
-    { label: t('Component catalog', 'Catálogo de componentes'), href: anchor('catalog') },
-    { label: t('Component index', 'Índice de componentes'), href: anchor('component-index') },
-  ] },
-  { id: 'architecture', icon: 'account_tree', label: t('Architecture', 'Arquitetura'), items: [
     { label: t('Architecture Center', 'Centro de arquitetura'), href: '/centers/architecture/' },
     { label: t('Dependency explorer', 'Explorador de dependências'), href: '/architecture-explorer/' },
     { label: t('ARFA specification', 'Especificação ARFA'), href: pt ? 'https://arfa.kariricode.org/pt-br/' : 'https://arfa.kariricode.org/' },
     { label: t('KaririCode Specification', 'Especificação KaririCode'), href: pt ? 'https://spec.kariricode.org/pt-br/' : 'https://spec.kariricode.org/' },
-    { label: t('Decision records', 'Registros de decisão'), href: anchor('decisions') },
-  ] },
-  { id: 'engineering', icon: 'code', label: t('Engineering', 'Engenharia'), items: clean([
     { label: t('Engineering Center', 'Centro de engenharia'), href: '/centers/engineering/' },
-    !!framework?.traceability && { label: t('Traceability', 'Rastreabilidade'), href: framework.traceability },
-    !!framework?.evidence && { label: t('Evidence', 'Evidências'), href: framework.evidence },
+    { label: t('Observatory', 'Observatório'), href: '/centers/observatory/' },
   ]) },
-  { id: 'observatory', icon: 'biotech', label: t('Observatory', 'Observatório'), href: '/centers/observatory/' },
 ];
-const current = onHome ? 'home'
-  : path.startsWith('/centers/ecosystem') ? 'ecosystem'
-  : path.startsWith('/centers/architecture') || path.startsWith('/architecture-explorer') ? 'architecture'
-  : path.startsWith('/centers/engineering') ? 'engineering'
-  : path.startsWith('/centers/observatory') ? 'observatory'
+const current = path === libraries ? 'libraries'
+  : path.startsWith(home + 'journal/') ? 'tutorials'
+  : path.startsWith('/centers/') || path.startsWith('/architecture-explorer') ? 'engineering'
   : path.startsWith('/components/') ? 'documentation' : null;
 ---
 <div class="kc-header">
