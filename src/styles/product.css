@@ -34,7 +34,24 @@
 }
 :where(.kc-page,.kc-hero,.kc-site-footer,.kc-header) :is(a,button,summary,input,select,pre):focus-visible {outline:2px solid var(--kc-primary);outline-offset:3px}
 :where(.kc-page,.kc-hero,.kc-site-footer) [id],.kc-page>section {scroll-margin-top:calc(var(--sl-nav-height) + 24px)}
-.kc-hero.product-hero,.kc-hero.journal-hero {background:var(--kc-surface-low)}
+/* The Stitch light reference uses a dark panorama as a full-width band.
+   It keeps the same placement and contrast in both portal themes. */
+.kc-hero.journal-hero {background:var(--kc-surface-low)}
+.kc-hero.product-hero {isolation:isolate;background:#0b1717;color:#eff7f4}
+.product-panorama {z-index:-1}
+.product-panorama img {opacity:1;object-position:right 42%}
+.product-panorama .kc-hero-fade {background:
+  linear-gradient(90deg,#0b1717fa 0%,#0b1717eb 30%,#0b1717bd 47%,#0b171746 70%,#0b171712 100%),
+  linear-gradient(0deg,#0b1717c9 0%,transparent 32%,transparent 83%,#0b171740 100%)}
+.product-hero .product-hero-grid {min-height:clamp(420px,34vw,510px);align-items:end;padding-block:clamp(42px,5vw,76px)}
+.product-hero .product-intro h1 {color:#f1f7f5}
+.product-hero .product-promise {color:#ffc671}
+.product-hero .product-lede {color:#d6e2df;max-width:59ch}
+.product-hero .brazil-link {background:#12382a;color:#a7dfbf;border-color:#47735e}
+.product-hero .brazil-link:hover {border-color:#a7dfbf;color:#f1f7f5}
+.product-hero .kc-chip {background:#182928;color:#e0ece8;border-color:#566c64}
+.product-hero .kc-button-secondary {background:#102020dc;color:#f1f7f5;border-color:#788b83}
+.product-hero :is(a,button):focus-visible {outline-color:#ffc671}
 .product-hero-grid,.journal-hero>.kc-container {display:grid;grid-template-columns:1fr 1fr;gap:clamp(24px,4vw,64px);align-items:center;padding-block:clamp(32px,4vw,54px)}
 .product-intro {display:flex;flex-direction:column;align-items:flex-start;gap:15px;min-width:0}
 .product-tags {display:flex;align-items:center;flex-wrap:wrap;gap:10px;margin-bottom:6px}
@@ -47,15 +64,12 @@
 .product-lede,.section-heading p,.path-card p,.journal-feature p,.tutorial p {font:400 16px/1.55 var(--kc-font-body);color:var(--kc-on-surface-variant);margin:0;text-wrap:pretty}
 .product-intro .kc-hero-actions {display:flex;flex-flow:row wrap;gap:12px;padding-top:8px}
 .product-intro .kc-button {border-radius:8px;padding:12px 20px;font-size:15px}
-.product-scene {isolation:isolate;position:relative;display:flex;align-items:end;min-height:386px;overflow:hidden;border-radius:18px;border:1px solid #354740;box-shadow:0 18px 40px -25px #0009;color:#fff;text-decoration:none;background:#081113;transition:transform .25s ease-out}
-.product-scene .kc-hero-art {z-index:-1}
-.product-scene .kc-hero-art img {opacity:1;object-position:92% 36%;transition:transform .6s ease}
-.product-scene .kc-hero-fade {background:linear-gradient(0deg,#061011 0%,#061011da 12%,#06101111 42%,transparent 70%)}
-.scene-label {width:100%;display:flex;align-items:center;justify-content:space-between;gap:15px;padding:24px;font:500 15px/1.5 var(--kc-font-body);color:#ecf6f5}
+.product-scene {display:flex;align-self:end;justify-self:end;width:min(100%,360px);border-radius:12px;border:1px solid #69817a;background:#081717e8;color:#eff7f4;text-decoration:none}
+.product-scene:hover {border-color:#ffc671}
+.scene-label {width:100%;display:flex;align-items:center;justify-content:space-between;gap:15px;padding:17px 20px;font:500 15px/1.5 var(--kc-font-body);color:#ecf6f5}
 .scene-label small,.section-marker {display:block;color:var(--kc-primary);font:600 12px/1.4 var(--kc-font-mono);letter-spacing:.065em;text-transform:uppercase;margin-bottom:6px}
 .scene-label small {color:#ffc671}
 .scene-go {display:grid;place-content:center;flex:none;border-radius:50%;width:40px;height:40px;color:#ffc671;background:#102222e6;border:1px solid #ffc6718a}
-@media(hover:hover) and (prefers-reduced-motion:no-preference){.product-scene:hover img {transform:scale(1.04)}}
 .kc-page[data-kc-home],.kc-page.journal-index {padding-block:40px;gap:40px}
 .section-heading {display:flex;flex-direction:column;align-items:flex-start;gap:6px}
 .section-heading h2,.journal-feature h2 {font:750 28px/1.25 var(--kc-font-display);letter-spacing:-.6px;color:var(--kc-on-surface)}
@@ -159,8 +173,10 @@
 }
 @media(max-width:56rem){
  .product-hero-grid,.journal-hero>.kc-container,.reader-layout {grid-template-columns:minmax(0,1fr)}
- .product-scene {min-height:clamp(236px,45vw,326px)}
- .product-scene .kc-hero-art img {object-position:center 44%}
+ .product-hero .product-hero-grid {min-height:0;gap:clamp(65px,19vw,170px)}
+ .product-scene {justify-self:start}
+ .product-panorama img {object-position:72% bottom}
+ .product-panorama .kc-hero-fade {background:linear-gradient(180deg,#0b1717fa 0%,#0b1717ef 38%,#0b1717a3 68%,#0b171737 88%,#0b17177a 100%)}
  .product-intro {max-width:680px}
  .product-promise {max-width:46ch}
  .start-paths .product-grid {grid-template-columns:1fr}
@@ -199,7 +215,7 @@
 @media(max-width:30rem){
  .product-intro .kc-hero-actions {flex-direction:column;gap:9px}
  .product-intro .kc-button {min-height:46px}
- .product-scene {min-height:215px}
+
  .product-tags {gap:8px}
  .product-intro .product-lede {font-size:15px}
  .journal-feature {padding:14px}

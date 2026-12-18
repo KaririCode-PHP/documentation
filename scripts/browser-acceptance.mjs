@@ -138,10 +138,23 @@ try{
     assert.equal(await page.locator('html').getAttribute('lang'),'en');
     assert.equal(await page.locator('.brazil-link').innerText(),'Born in Brazil. Open to the world.');
     assert.equal(await page.locator('.brazil-link img, .kc-site-footer img.kc-flag-sm').count(),2);
+    async function panoramaGeometry() {
+      return page.locator('.product-hero').evaluate(hero => {
+        const a = hero.getBoundingClientRect();
+        const b = hero.querySelector('.product-panorama img').getBoundingClientRect();
+        const card = hero.querySelector('.product-scene').getBoundingClientRect();
+        return {hero:[a.x,a.width,a.height], art:[b.x,b.width,b.height], card:[card.x,card.width,card.height]};
+      });
+    }
+    const darkPanorama = await panoramaGeometry();
+    assert.deepEqual(darkPanorama.art.slice(0,2),darkPanorama.hero.slice(0,2),'illustration fills the full hero width');
+    assert.ok(Math.abs(darkPanorama.art[2]-darkPanorama.hero[2]) <= 1,'illustration fills the full hero height apart from the border');
+    assert.ok(darkPanorama.art[1] > darkPanorama.card[1] * 2,'illustration is not boxed into the demo link');
     await themeSwitch.click();
     const [theme,stored]=await page.evaluate(()=>[document.documentElement.dataset.theme,localStorage.getItem('starlight-theme')]);
     assert.ok(theme!==startTheme&&stored===theme,'theme switch toggles and persists the theme');
     assert.equal(await themeSwitch.getAttribute('aria-checked'),String(theme==='dark'));
+    assert.deepEqual(await panoramaGeometry(),darkPanorama,'light and dark themes share the banner geometry');
     await page.locator('.kc-language').click();
     await page.waitForURL(origin+'/pt-br/');
     assert.equal(await page.locator('html').getAttribute('lang'),'pt-BR');
