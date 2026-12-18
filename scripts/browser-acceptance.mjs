@@ -179,12 +179,14 @@ try{
     await page.locator('[data-package-search]').fill('zz-no-match-zz');
     assert.ok(await page.locator('[data-package-empty]').isVisible());
     await page.locator('[data-package-search]').fill('');
+    assert.deepEqual(await page.locator('[data-total]').allTextContents(),['2500','2500']);
+    assert.match(await page.locator('[data-pricing-source]').getAttribute('href'),/examples\/blob\/[0-9a-f]{40}\/starter\/README\.md#first-change/);
     await page.locator('#unit-price').fill('13,57');
     assert.deepEqual(await page.locator('[data-total]').allTextContents(),['2714','2714']);
     await page.locator('#unit-price').fill('-1');
     assert.ok(await page.locator('#price-hint').isVisible());
     await page.locator('[data-price]').first().click();
-    assert.deepEqual(await page.locator('[data-total]').allTextContents(),['24000','24000']);
+    assert.deepEqual(await page.locator('[data-total]').allTextContents(),['2500','2500']);
     await page.locator('.product-hero .kc-primary').click();
     assert.ok(await page.locator('#getting-started').isVisible());
     if(await page.locator('[data-kc-api]').count()>1){
