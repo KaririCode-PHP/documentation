@@ -2,6 +2,7 @@
 import StarlightPage from '@astrojs/starlight/components/StarlightPage.astro';
 import JournalShelf from './JournalShelf.astro';
 import SiteFooter from './SiteFooter.astro';
+import catalog from '../../generated-journal.json';
 import { translationOf } from '../../site-identity.mjs';
 import { journalIntroduction } from '../../journal-discovery.mjs';
 
@@ -11,6 +12,10 @@ const pt = path.startsWith('/pt-br/');
 const title = article?.title ?? (pt ? 'Tutoriais práticos para problemas reais' : 'Practical guides for real business problems');
 const description = article?.deck ?? journalIntroduction(pt);
 const alternate = translationOf(path);
+const episodes = article?.journey ? catalog
+  .filter(entry => entry.locale === article.locale && entry.journey?.id === article.journey.id)
+  .sort((a, b) => a.journey.order - b.journey.order) : [];
+const t = (en: string, br: string) => pt ? br : en;
 ---
 <StarlightPage frontmatter={{title,description,template:'splash',prev:false,next:false,...(!article ? {hero:{title}} : {})}}>
   {article && <div class="journal-links">
@@ -19,6 +24,12 @@ const alternate = translationOf(path);
   </div>}
   {article ? (
     <>
+      {episodes.length > 1 && <nav class="journal-journey-nav" aria-label={t('Checkout journey', 'Jornada do checkout')}>
+        <strong>{t('Checkout journey', 'Jornada do checkout')}</strong>
+        <ol>{episodes.map(episode => <li>
+          <a href={episode.url} aria-current={episode.url === path ? 'step' : undefined}>{episode.title}</a>
+        </li>)}</ol>
+      </nav>}
       <link rel="stylesheet" href="/journal-assets/style.css" />
       <div class="journal-reader not-content" data-examples-revision={article.revision} set:html={article.body} />
       {article.interactive !== false && <>
@@ -32,6 +43,9 @@ const alternate = translationOf(path);
   ) : <><JournalShelf pt={pt}/><SiteFooter locale={pt?'pt-BR':'en'}/></>}
 </StarlightPage>
 <style is:global>
+  .journal-journey-nav {margin-block:1rem 1.25rem;padding:1rem 1.25rem;border:1px solid var(--sl-color-gray-5);border-radius:12px}
+  .journal-journey-nav ol {margin-block:.4rem 0;padding-inline-start:1.25rem}
+  .journal-journey-nav [aria-current] {font-weight:700}
   .journal-links {display:flex;flex-wrap:wrap;gap:1rem}
   .journal-reader {background:#faf9f5;color:#112136;line-height:1.6;font-family:Manrope,sans-serif;padding:clamp(.5rem,2vw,2rem);border-radius:1rem;color-scheme:light}
   .journal-reader .reading {display:block}

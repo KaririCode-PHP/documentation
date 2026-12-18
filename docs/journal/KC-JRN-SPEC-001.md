@@ -136,6 +136,12 @@ Só compare alternativas com o mesmo requisito funcional. Se o objetivo é recup
 - [Resultado, comandos e escopo](https://github.com/KaririCode-PHP/examples/blob/eeffcabd2ea3844e9c468ab4962eac71e31e39d8/field-guide/labs/checkout-recovery/results/journal-journey/README.pt-BR.md)
 - [Casos brutos](https://github.com/KaririCode-PHP/examples/blob/eeffcabd2ea3844e9c468ab4962eac71e31e39d8/field-guide/labs/checkout-recovery/results/journal-journey/jornada.jsonl)
 
+## Admissão de todos os artigos
+
+O [manifesto dos casos do Field Guide](field-guide-journeys.json) classifica Compra, Telemetria e Workspace como casos independentes de decisão. Eles não usam artificialmente o mesmo sistema do checkout de confirmações. Um caso de decisão exige problema, previsão, evidência do comportamento testado e o limite da recomendação. Uma alternativa hipotética fica identificada como não medida. A animação não substitui o PHP, os testes ou a revisão editorial.
+
+O portal admite apenas episódios reconhecidos e renderizados em ambos os idiomas. Os três capítulos do checkout usam as mesmas referências de laboratório, entradas locais e URLs estáveis. A navegação não aponta para artigos que o catálogo não gerou.
+
 ## Referências de desenho
 
 - [Designed to Scale](https://designed-to-scale.vercel.app/): referência de navegação por cenas, não fonte dos casos ou identidade do Journal.

@@ -1,0 +1,119 @@
+{
+  "schemaVersion": "0.1",
+  "journeys": [
+    {
+      "id": "carteira-e-estoque",
+      "businessGoal": "Concluir uma compra sem repetir sua baixa",
+      "invariants": [
+        "um-debito",
+        "uma-baixa",
+        "recibo-original"
+      ],
+      "episodes": [
+        {
+          "id": "compra-sem-duplicata",
+          "entryState": "Compra com carteira local, estoque e recibo.",
+          "decision": "É uma nova compra ou uma repetição?",
+          "evidenceCases": [
+            "paid",
+            "replayed",
+            "conflict",
+            "receipt-write-rollback"
+          ],
+          "codePath": "src/Sqlite/Wallet.php",
+          "evidencePath": "tests/run.php",
+          "limits": "SQLite local; não comprova uma cobrança remota ou a entrega por broker.",
+          "localeSlugs": {
+            "en": "checkout",
+            "pt-BR": "checkout"
+          },
+          "symptoms": {
+            "en": [
+              "charge twice",
+              "price changed on retry"
+            ],
+            "pt-BR": [
+              "cobrar duas vezes",
+              "preço mudou na repetição"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "telemetria-em-sequencia",
+      "businessGoal": "Guardar leituras consecutivas e alertar uma vez",
+      "invariants": [
+        "cursor-sem-lacunas",
+        "sem-alerta-duplicado"
+      ],
+      "episodes": [
+        {
+          "id": "preservar-sequencia",
+          "entryState": "Uma leitura chega antes da anterior.",
+          "decision": "Avançar o cursor ou aguardar a leitura faltante?",
+          "evidenceCases": [
+            "gap",
+            "replayed",
+            "thermal-transition"
+          ],
+          "codePath": "src/Sqlite/SensorLog.php",
+          "evidencePath": "tests/run.php",
+          "limits": "Dados de teste e cursor local; broker e transporte são ilustrativos.",
+          "localeSlugs": {
+            "en": "telemetry",
+            "pt-BR": "telemetry"
+          },
+          "symptoms": {
+            "en": [
+              "out of order readings",
+              "missing reading"
+            ],
+            "pt-BR": [
+              "leituras fora de ordem",
+              "sensor pulou leitura"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "edicao-com-autorizacao",
+      "businessGoal": "Editar um projeto sem sobrescrever mudanças nem desrespeitar a autorização",
+      "invariants": [
+        "versao-atual",
+        "autorizacao-na-escrita",
+        "isolamento-entre-empresas"
+      ],
+      "episodes": [
+        {
+          "id": "editar-sem-sobrescrever",
+          "entryState": "Duas pessoas abriram a mesma versão de um projeto.",
+          "decision": "Aceitar a edição ou rejeitar versão antiga ou acesso revogado?",
+          "evidenceCases": [
+            "old-version",
+            "revoked-access",
+            "tenant-isolation"
+          ],
+          "codePath": "src/Sqlite/ProjectDirectory.php",
+          "evidencePath": "tests/run.php",
+          "limits": "Testes locais; não implicam que outra infraestrutura implemente as mesmas garantias.",
+          "localeSlugs": {
+            "en": "workspace",
+            "pt-BR": "workspace"
+          },
+          "symptoms": {
+            "en": [
+              "concurrent edits",
+              "access revoked"
+            ],
+            "pt-BR": [
+              "edição concorrente",
+              "acesso revogado"
+            ]
+          }
+        }
+      ]
+    }
+  ]
+}
