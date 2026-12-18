@@ -1,0 +1,2 @@
+PHP domain, schema, contract and locked dependencies byte-identical to Examples candidate.
+Native control executed with no vendor directory or Composer autoloader.

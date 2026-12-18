@@ -42,6 +42,10 @@ one CLI runtime with OPcache off and 24 counterbalanced blocks. This is **not
 capacity or production evidence**. Recovery is implemented by the common
 application service and SQLite transaction, not a framework-exclusive feature.
 
+## Component decision
+
+[KC-EX-R03-D01 (Português)](checkout-recovery-decision.pt-BR.md) keeps checkout recovery outside the core. A native PHP transport reproduced all six contract cases and the lock-timeout case without Composer. The diagnostic adapter, patch and raw logs are [archived with this study](evidence/checkout-recovery-r7/).
+
 ## Editorial and release gates
 
 The Journal article starts with a business problem, follows with executable
