@@ -1,5 +1,11 @@
 {
   "schemaVersion": "0.1",
+  "sourceRevision": "eeffcabd2ea3844e9c468ab4962eac71e31e39d8",
+  "protocol": {
+    "path": "field-guide/labs/checkout-recovery/protocolo.json",
+    "sha256": "543eb7b13a917b78cfdfb46e856ad4ff0dc9894b3fd5d468091f99d342f7db38",
+    "record": "field-guide/labs/checkout-recovery/results/journal-journey/protocolo.sha256"
+  },
   "journey": {
     "id": "pedido-confirmado",
     "businessGoal": "Confirmar um pedido sem perder o recibo nem duplicar a baixa",
@@ -31,6 +37,11 @@
       "episodeDecision": "Quando responder com o recibo?",
       "cases": [
         "normal"
+      ],
+      "invariants": [
+        "estoque-uma-vez",
+        "um-recibo",
+        "uma-outbox"
       ],
       "codeRef": "https://github.com/KaririCode-PHP/examples/blob/eeffcabd2ea3844e9c468ab4962eac71e31e39d8/field-guide/labs/checkout-recovery/src/Checkout.php",
       "evidenceRef": "https://github.com/KaririCode-PHP/examples/blob/eeffcabd2ea3844e9c468ab4962eac71e31e39d8/field-guide/labs/checkout-recovery/results/journal-journey/jornada.jsonl",
@@ -65,6 +76,11 @@
         "before_commit",
         "overlap"
       ],
+      "invariants": [
+        "estoque-uma-vez",
+        "um-recibo",
+        "uma-outbox"
+      ],
       "codeRef": "https://github.com/KaririCode-PHP/examples/blob/eeffcabd2ea3844e9c468ab4962eac71e31e39d8/field-guide/labs/checkout-recovery/tests/JourneyHttp.php",
       "evidenceRef": "https://github.com/KaririCode-PHP/examples/blob/eeffcabd2ea3844e9c468ab4962eac71e31e39d8/field-guide/labs/checkout-recovery/results/journal-journey/jornada.jsonl",
       "limitations": [
@@ -96,12 +112,17 @@
       "cases": [
         "different_intent"
       ],
+      "invariants": [
+        "conflito-sem-mutacao",
+        "estoque-uma-vez",
+        "um-recibo",
+        "uma-outbox"
+      ],
       "codeRef": "https://github.com/KaririCode-PHP/examples/blob/eeffcabd2ea3844e9c468ab4962eac71e31e39d8/field-guide/labs/checkout-recovery/src/Checkout.php",
       "evidenceRef": "https://github.com/KaririCode-PHP/examples/blob/eeffcabd2ea3844e9c468ab4962eac71e31e39d8/field-guide/labs/checkout-recovery/results/journal-journey/jornada.jsonl",
       "limitations": [
         "Não valida autenticação real do provedor."
       ]
     }
-  ],
-  "sourceRevision": "eeffcabd2ea3844e9c468ab4962eac71e31e39d8"
+  ]
 }
