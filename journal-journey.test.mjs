@@ -1,0 +1,63 @@
+import assert from 'node:assert/strict'
+import { readFileSync } from 'node:fs'
+import test from 'node:test'
+
+const manifest = JSON.parse(
+  readFileSync(new URL('./docs/journal/checkout-journey.json', import.meta.url), 'utf8'),
+)
+
+function verify(journey) {
+  assert.equal(journey.schemaVersion, '0.1')
+  assert.match(journey.sourceRevision, /^[0-9a-f]{40}$/)
+  const source = 'https://github.com/KaririCode-PHP/examples/blob/' + journey.sourceRevision
+    + '/field-guide/labs/checkout-recovery/'
+  assert.ok(journey.journey.businessGoal.trim())
+  assert.ok(journey.journey.invariants.length > 0)
+  const episodes = new Map()
+  const slugs = new Set()
+  for (const episode of journey.episodes) {
+    assert.match(episode.id, /^[a-z][a-z0-9-]*$/)
+    const slug = episode.localeSlugs['pt-BR']
+    assert.match(slug, /^[a-z][a-z0-9-]*$/)
+    assert.ok(!slugs.has(slug) && !episodes.has(episode.id), 'Duplicate episode or slug')
+    assert.ok(episode.symptoms.length > 0 && episode.entryState.trim() && episode.episodeDecision.trim())
+    assert.ok(episode.cases.length > 0 && episode.limitations.length > 0)
+    for (const ref of [episode.codeRef, episode.evidenceRef]) {
+      assert.ok(ref.startsWith(source), 'Evidence must be pinned to the Examples revision')
+    }
+    assert.ok(episode.evidenceRef.endsWith('/results/journal-journey/jornada.jsonl'))
+    slugs.add(slug)
+    episodes.set(episode.id, episode)
+  }
+  const done = new Set()
+  const active = new Set()
+  function visit(id) {
+    assert.ok(episodes.has(id), 'Unknown episode')
+    assert.ok(!active.has(id), 'Episode cycle')
+    if (done.has(id)) return
+    active.add(id)
+    for (const parent of episodes.get(id).requires) visit(parent)
+    active.delete(id)
+    done.add(id)
+  }
+  assert.ok(episodes.size > 0)
+  for (const id of episodes.keys()) visit(id)
+}
+
+test('the checkout journey has standalone context and pinned evidence', () => {
+  verify(manifest)
+})
+
+test('rejects routes that depend on a missing or cyclic episode', () => {
+  const candidate = structuredClone(manifest)
+  candidate.episodes[0].requires = ['not-here']
+  assert.throws(() => verify(candidate), /Unknown episode/)
+  candidate.episodes[0].requires = ['conflito']
+  assert.throws(() => verify(candidate), /Episode cycle/)
+})
+
+test('rejects evidence that trails a moving branch', () => {
+  const candidate = structuredClone(manifest)
+  candidate.episodes[0].evidenceRef = candidate.episodes[0].evidenceRef.replace(candidate.sourceRevision, 'main')
+  assert.throws(() => verify(candidate), /Evidence must be pinned/)
+})

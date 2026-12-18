@@ -1,0 +1,145 @@
+# KC-JRN-SPEC-001 · Jornadas de System Design no KaririCode Journal
+
+**Versão:** 0.1.0 · **Status:** proposta com piloto funcional; sem implementação no portal · **Data:** 18/12/2026
+**Escopo:** padrão editorial, experiência navegável, contrato de evidência e integração com o portal. Não altera ARFA, a especificação central do KaririCode ou a API do Framework.
+
+## 1. Decisão
+
+O Journal publica **jornadas de um sistema de negócio e episódios de decisão**. Uma jornada acompanha o mesmo sistema enquanto novos requisitos e falhas aparecem. Um episódio também é útil isoladamente: restaura o contexto, propõe uma escolha, demonstra as consequências e leva ao PHP executável. O mesmo episódio aparece no mapa da jornada e no índice por problema; não há duas cópias.
+
+**Promessa ao leitor:** “Escolha o que você faria, veja o sistema reagir, confira o código e saiba quando faria diferente.”
+
+**Não objetivos:** curso enciclopédico, cópia do layout ou do currículo da referência, laboratório público que executa PHP arbitrário, cadastro para ler, elementos animados só para decorar, promoção sem prova, repositório novo ou biblioteca nova para publicar o piloto.
+
+| Escolha | Alternativa considerada | Justificativa e custo |
+|---|---|---|
+| Jornada por objetivo de negócio | Trilha por nome de biblioteca ou padrão | Mantém a intenção enquanto tecnologia e requisitos mudam. Exige manter a continuidade das invariantes. |
+| Acesso direto por sintoma | Navegação exclusivamente sequencial | Quem procura uma falha não é obrigado a ler capítulos anteriores. Cada episódio ganha um resumo de entrada. |
+| Issues e incidentes como pistas | Tomar relato como diagnóstico ou inventar problema para uma feature | Reduz falsos problemas. Custa reproduzir e registrar versões; ausência de reprodução vira hipótese, não denúncia. |
+| Escolha, observação e transferência | Animação narrada sem decisão | O leitor precisa prever e rever a explicação. O dado de interesse é entendimento em caso novo, não cliques. |
+| Comparar políticas concorrentes no mesmo núcleo | Mudar stack, banco e regra ao mesmo tempo | Atribui resultado à decisão testada, não a variáveis misturadas. Não mede superioridade entre frameworks. |
+| HTML estático, SVG existente e melhoria progressiva | SPA separada ou execução de código no navegador | Preserva URLs, SEO, leitura sem JS e operação na hospedagem atual. A experiência não deve fingir que o JavaScript executa PHP. |
+| Só animar mudanças de estado relevantes | Animação em todos os blocos | O movimento deve explicar ordem, perda, espera ou concorrência. Tabela e prosa continuam a explicar o mesmo resultado sem movimento. |
+| Referenciar código e resultados em revisão imutável | Copiar snippets e números à mão | Permite reproduzir e identificar conteúdo obsoleto. Exige nova revisão quando fixture, código ou resultado mudam. |
+| Framework em código, EIP na explicação | Impor filas ou criar abstrações para ilustrar conceitos | O KaririCode compõe o fluxo; os padrões nomeiam decisões já justificadas. Uma configuração mais simples pode vencer. |
+
+## 2. Vocabulário e unidade editorial
+
+- **Problema:** sintoma buscável, em linguagem de operação, p.ex. “o pedido gravou e a resposta se perdeu”.
+- **Regra de negócio:** comportamento que não pode ser quebrado, escrito como condição verificável.
+- **Jornada:** objetivo, sistema, contrato de entrada, mapa de episódios e critérios de conclusão.
+- **Episódio:** uma decisão com condições de entrada, opções, cenários, oráculo, recomendação e limite.
+- **Cena:** estado observável e transição. O que chegou, o que ficou durável e o que o cliente viu são planos diferentes.
+- **Simulação:** modelo visual didático, com entradas declaradas; não executa o PHP do laboratório.
+- **Resultado funcional:** teste observou uma propriedade num ambiente delimitado.
+- **Benchmark:** medição comparativa com protocolo, requisitos equivalentes, unidade, amostras e incerteza. Não usar o termo para contagem de testes.
+
+### Roteiro obrigatório de um episódio
+
+1. **Situação:** quem precisa agir, sintoma, consequência e resultado esperado. Explicar a regra antes de dar nome ao padrão.
+2. **Previsão:** pedir uma escolha realista. A opção errada deve ser plausível, nunca uma caricatura.
+3. **Experimento:** mudar uma condição por vez, tornar estado durável e resposta observáveis, oferecer ao menos um caso de falha quando relevante.
+4. **Implementação:** apontar revisão e arquivo; mostrar a menor diferença de PHP que muda o comportamento. Separar código de aplicação, composição pelo Framework e infraestrutura.
+5. **Decisão:** dizer o que passou, recomendação condicional e o que não foi medido. Terminar com uma condição nova para o leitor aplicar o raciocínio.
+
+A prosa dá contexto; números e código recebem links para auditoria. Frases curtas, terminologia introduzida quando necessária. “Recebeu 409” não substitui “não recuperou o recibo”. Localização PT-BR/EN usa identificadores semânticos iguais, mas tradução natural. Não publicar idioma alternativo vazio.
+
+## 3. Experiência, URLs e estados
+
+**Hub:** entrada “Seguir uma jornada” e entrada “Encontrar meu problema”. Exemplo proposto: `/pt-br/journal/jornadas/` e `/journal/journeys/`. Cada mapa lista o que o leitor sabe ao começar e o que pode decidir ao terminar. Busca indexa sintoma, situação e conceito, com rótulos humanos.
+
+**Episódio:** rota por slug editorial estável, com anterior/próximo e retorno ao mapa; o índice de problemas referencia a mesma URL. URL compartilhada abre episódio/cena válidos. Estado efêmero da simulação não substitui o texto e não depende de conta. Slugs antigos permanecem válidos por alias/redirect; locale tem canonical próprio e alternates quando há par real.
+
+**Layout:** no desktop, cena e explicação próximas; no celular, contexto curto, escolha, cena e explicação nesta ordem. Controles mínimos: anterior/próximo, simular/repetir, pausa quando houver reprodução contínua. A cena revela o estado persistido e a resposta separadamente. O leitor encontra “Ver o PHP” e “Rodar o laboratório” no mesmo episódio.
+
+**Acessibilidade:** navegação integral por teclado, foco visível, nomes de controles, não depender de cor ou animação, respeitar movimento reduzido, sem autoplay ao entrar, versão textual com JS desativado e sem largura mínima que cause rolagem horizontal. Usar WCAG 2.2 AA como objetivo de verificação, não como selo automático. Ícones rotulados; fluxo e resultados devem ser legíveis sem SVG.
+
+**Princípio editorial:** nem toda cena precisa virar componente novo. Experimentar com o player existente; só evoluir seu contrato após demonstrar uma necessidade em mais de uma jornada.
+
+## 4. Contrato de conteúdo e rastreabilidade
+
+Separação de responsabilidades:
+
+| Camada | Guarda | Não guarda |
+|---|---|---|
+| **Examples** | implementações, locks, fixtures, execução, oráculo e testes | texto promocional ou dados de produção |
+| **Documentation** | protocolo versionado, decisão, metadados, origem e evidências brutas (ou links perenes) | uma segunda cópia do código executável |
+| **Journal** | narrativa, interação, resumo de resultados e links para código/evidência | resultado inventado pela animação ou métricas manuais sem origem |
+
+Campos mínimos: `schemaVersion`, `journey.id`, `businessGoal`, `invariants[]`, `episodes[]`; por episódio, `id`, `localeSlugs`, `symptoms[]`, `entryState`, `episodeDecision`, `scenarios[]`, `codeRef`, `evidenceRef`, `limitations[]`. Evidência identifica versão, SHA do protocolo, identidade do caso e execução. Simulação declara cenário e aponta quais etapas são ilustrativas. Cenas não executam regras de negócio: interpretam estados e evidências.
+
+**Invariantes da série:** IDs são únicos; atalhos resolvem episódio; referências anteriores formam grafo acíclico; todo episódio define entrada independente; todo estado mostrado como medido tem caso executado; escolhas ainda não executadas recebem status explícito; nenhum agregado implica representatividade de produção.
+
+**Rastreio de issues:** link, versão do relato, comportamento observado, regra comprovada ou inferida, como reproduzir em versão relevante e classificação (defeito, configuração/uso, documentação, comportamento deliberado, já corrigido ou não reproduzido). Anonimizar fixtures; não copiar dados pessoais ou logs sensíveis. Mesmo quando a pilha é concorrente, não atribuir à biblioteca um defeito reproduzido apenas no código de aplicação. O piloto desta proposta usa o caso corporativo e o laboratório já existentes; não é uma alegação nova sobre um issue de concorrente.
+
+## 5. Jornada piloto e formalização do domínio
+
+**J01: Confirmar um pedido sem perder seu recibo.** Um provedor já confirmou o pagamento fictício. O sistema aplica a confirmação; não captura dinheiro.
+
+| Episódio | Escolha | Resultado verificável |
+|---|---|---|
+| E01 · Da confirmação ao recibo | Em que momento podemos emitir o recibo? | Pedido pendente → pago; estoque 5 → 3; um recibo e um registro de saída; HTTP 201. |
+| E02 · Gravou, mas não respondeu | Rejeitar, devolver o mesmo recibo ou encaminhar para consulta? | É possível preservar o estado sem recuperar o recibo. Diferenciar o canal de recuperação. |
+| E03 · Mesma operação, outro conteúdo | É nova intenção ou retry? | Mudança de valor, moeda, pedido ou segundo pagamento gera conflito sem alterações. |
+
+**Identidade:** `k = (loja, provedor, id_pagamento, operação)`; o ID de entrega não participa. **Intenção do pagamento na fixture:** `p = (pedido, centavos, moeda)`. Armazenamento abstrato `S = (pedidos, estoque, recibos, outbox)`. Um evento em outbox significa registro, não entrega ao broker.
+
+Para a transição `T(S, k, p)`:
+
+- **Aceitar:** se a confirmação for elegível e inédita, aplicar exatamente uma baixa de duas unidades e criar exatamente um recibo e um registro de saída na mesma transação.
+- **Repetir:** se existe recibo para `k` e a intenção coincide, `S' = S`; o modo de resposta depende da alternativa.
+- **Conflitar:** se a mesma identidade referir-se a outra intenção, ou houver outro pagamento para o pedido já confirmado, `S' = S` e HTTP 409 com erro de conflito.
+- **Queda pré-commit:** estado durável não muda; retry válido pode concluir como primeira aceitação.
+- **Queda pós-commit e pré-resposta:** estado durável já mudou; retry não altera o estado nem cria outro recibo.
+- **Sobreposição local:** dois PIDs distintos alcançam a barreira antes de liberar a primeira transação; só uma aceitação. Não equivale a certificação distribuída.
+
+**Escolha de implementação:** reutilizar caso de uso e lock do checkout com Framework 6.1.0. HTTP entra pelo router/kernel; a política de retorno não invade a regra; read-only no CLI não altera a confirmação; SQLite garante a transação nas condições testadas. A comparação controla exatamente o que muda: política de retorno na repetição ou consulta do operador. O adaptador comparativo é restrito ao harness.
+
+## 6. Experimentos e regras de julgamento
+
+### X01 · Correção e recuperação (executado)
+
+Protocolo [protocolo JSON](https://github.com/KaririCode-PHP/examples/blob/eeffcabd2ea3844e9c468ab4962eac71e31e39d8/field-guide/labs/checkout-recovery/protocolo.json) congelado por SHA-256 antes da coleta válida. Três alternativas × cinco cenários. O controle A rejeita repetição já aplicada sem recuperar no fluxo; B devolve HTTP 200 e recibo original; C rejeita repetição e permite recuperar o recibo com o CLI do operador local. A e C compartilham a resposta pública: a diferença é o fluxo operacional, não outro algoritmo de escrita.
+
+Objetivo obrigatório do piloto: **recuperação automática no mesmo canal, sem segundo lançamento**. Se for eliminado, a recomendação muda. Com recuperação em nível de operador, C é viável dentro do laboratório; não é equivalente a B para o cliente HTTP. Contabilizar passos de protocolo não é provar menor latência. Congelar contrato e validar estado após cada caso evita que HTTP 200 sozinho passe no teste.
+
+### X02 · Controle de regressão do exemplo (executado)
+
+Reexecutar o contrato anterior de seis cenários, sem a política comparativa, no adaptador KaririCode original. Se houver falha, não avançar com o piloto; o novo episódio não pode perder as garantias do anterior. Guardar também o teste de timeout de bloqueio isolado quando disponível. Este controle não compara stacks.
+
+### X03 · Integridade do padrão editorial (executado no pacote)
+
+O pacote piloto verificou IDs, referências, pré-requisitos acíclicos e correspondência com o JSONL do laboratório. Este repositório verifica a ficha e suas referências imutáveis sem baixar evidência durante os testes unitários. Controles negativos: quebrar referência de episódio, introduzir ciclo, atribuir resultado a caso inexistente e apontar para arquivo de origem inexistente. Reabrir a saída em cópia limpa antes de integrar ao portal. Um linter não decide se o texto é claro ou a evidência é suficiente.
+
+### X04 · Usabilidade e transferência (protocolo, não executado com pessoas)
+
+Após homologar o preview, convidar devs PHP que não participaram do projeto (preferencialmente dois por perfil junior/pleno/sênior). Dar tarefas, não instruções: abrir caminho pelo sintoma sem passar pelo primeiro capítulo; prever o que sucede após a queda; localizar a regra no código e distinguir de validação/HTTP; aplicar o raciocínio a um evento duplicado com ID de entrega novo. Não soprar a resposta. Registrar primeiro clique, conclusão sem ajuda, retrabalho, tempo, explicação e o que não entendeu, com consentimento, sem gravar dados desnecessários. Referência inicial de triagem: 5 de 6 encontram o episódio e 4 de 6 explicam a transferência; não são inferência populacional. Se testar texto versus animação, alternar ordem/opções entre participantes, usar casos paralelos e não usar o mesmo gabarito duas vezes. Resultados reportados por participante/caso, sem chamar amostra pequena de efeito comprovado.
+
+### X05 · Desempenho de alternativas elegíveis (protocolo, não executado)
+
+Só compare alternativas com o mesmo requisito funcional. Se o objetivo é recuperação automática, A/C como estão não concorrem. Uma alternativa adicional plausível é POST + consulta HTTP autenticada e vinculada à mesma operação; primeiro provar equivalência e validar autorização. Para medir: fixar versões e recursos; misturar novos pedidos e retries com taxas declaradas; usar base limpa por rodada, aquecimento documentado, blocos pareados com ordem alternada e repetições em processo/máquina controlados. Medir p95/p99 até obter recibo válido, sucesso e falhas, requisições por recuperação, CPU e contenção. Contar chegadas não iniciadas se a carga for aberta. Pré-fixar duração, amostras e limiares conforme objetivo operacional; publicar raw e efeitos por rodada; não descartar dados inconvenientes. Não há número de vazão neste piloto.
+
+## 7. Publicação e governança
+
+1. **Entrada:** ficha de origem, objetivo de negócio e hipóteses congeladas.
+2. **Laboratório:** fixtures fictícias, lock, comandos, invariantes e controle negativo.
+3. **Redação:** fatos e limites revisados; comparar de maneira justa. PT-BR/EN só liberados quando ambos estiverem completos.
+4. **Build:** validar schema, referências, links, comandos, publicação/versionamento; rodar navegação, teclado, celular, movimento reduzido e JS desligado. Separar teste de navegador e validação de compreensão por pessoas.
+5. **Adoção:** aprovar piloto com leitores antes de expandir. Evoluir manifesto compatível antes de romper schemas/rotas. Usar os gates já aplicáveis de Examples/Documentation e do DevKit; não declarar conformidade de perfil de componente num laboratório.
+6. **Operação:** integração via revisão de PR separada. Publicação exige build verificado, aprovação, via Hostinger MCP e smoke das rotas; não ocorreu nesta entrega.
+
+**Pronto para integrar** não significa **no ar**. Para promoção no menu, as duas entradas e os episódios precisam responder corretamente, com os links do código e feedback da navegação verificados. Se o primeiro leitor entende o resultado mas não encontra o PHP, corrigir a experiência antes de acrescentar outro capítulo.
+
+## Artefatos do piloto
+
+- [Ficha dos três episódios](checkout-journey.json)
+- [Resultado, comandos e escopo](https://github.com/KaririCode-PHP/examples/blob/eeffcabd2ea3844e9c468ab4962eac71e31e39d8/field-guide/labs/checkout-recovery/results/journal-journey/README.pt-BR.md)
+- [Casos brutos](https://github.com/KaririCode-PHP/examples/blob/eeffcabd2ea3844e9c468ab4962eac71e31e39d8/field-guide/labs/checkout-recovery/results/journal-journey/jornada.jsonl)
+
+## Referências de desenho
+
+- [Designed to Scale](https://designed-to-scale.vercel.app/): referência de navegação por cenas, não fonte dos casos ou identidade do Journal.
+- [Checkout Recovery do KaririCode](https://github.com/KaririCode-PHP/examples/tree/main/field-guide/labs/checkout-recovery): caso e implementação pública de origem.
+- [Idempotent Receiver](https://www.enterpriseintegrationpatterns.com/patterns/messaging/IdempotentReceiver.html): vocabulário para entregas repetidas, não solução automática da regra de negócio.
+- [Stripe: tratamento de eventos duplicados](https://docs.stripe.com/webhooks#handle-duplicate-events): evidência pública da classe de problema; não descreve a execução deste piloto.
+- [WCAG 2.2](https://www.w3.org/TR/WCAG22/): referência de critérios de acessibilidade.
