@@ -103,7 +103,7 @@ const tokenize = (s:string) => s.split(/('[^']*'|\/\/[^\n]*|\$\w+|\b(?:public|fu
         </select>
       </div>
       <div class="product-grid">
-        {articles.map(a=><a href={a.url} class="tutorial kc-hoverable" data-topic={a.category} data-difficulty={a.difficulty}>
+        {articles.map(a=><a href={a.url} class="tutorial kc-hoverable" data-topic={a.category} data-difficulty={a.difficulty} data-symptoms={a.journey?.symptoms?.join(" ")}>
           <div class="path-top"><span class="kc-chip">{a.category}</span>
             <small>{a.difficulty==='introductory'?t('Introductory','Iniciante'):t('Intermediate','Intermediário')}</small>
           </div>
@@ -152,7 +152,7 @@ const tokenize = (s:string) => s.split(/('[^']*'|\/\/[^\n]*|\$\w+|\b(?:public|fu
     let count=0;
     for(const button of domains) button.setAttribute('aria-pressed',String(button.dataset.domain===domain));
     for(const card of catalog.querySelectorAll<HTMLElement>('[data-topic]')){
-      card.hidden=Boolean((domain&&card.dataset.topic!==domain)||(level.value&&card.dataset.difficulty!==level.value)||!plain(card.textContent??'').includes(plain(search.value)));
+      card.hidden=Boolean((domain&&card.dataset.topic!==domain)||(level.value&&card.dataset.difficulty!==level.value)||!plain((card.textContent ?? '') + ' ' + (card.dataset.symptoms ?? '')).includes(plain(search.value)));
       if(!card.hidden)count++;
     }
     catalog.querySelector<HTMLElement>('[data-no-results]')!.hidden=count>0;

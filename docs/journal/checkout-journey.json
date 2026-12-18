@@ -14,11 +14,18 @@
     {
       "id": "confirmacao",
       "localeSlugs": {
-        "pt-BR": "da-confirmacao-ao-recibo"
+        "en": "checkout-confirmation",
+        "pt-BR": "checkout-confirmation"
       },
-      "symptoms": [
-        "por onde passa uma confirmação"
-      ],
+      "symptoms": {
+        "en": [
+          "how a confirmation is recorded",
+          "when to send a receipt"
+        ],
+        "pt-BR": [
+          "por onde passa uma confirmação"
+        ]
+      },
       "requires": [],
       "entryState": "Pedido pendente, estoque com 5 unidades.",
       "episodeDecision": "Quando responder com o recibo?",
@@ -34,12 +41,20 @@
     {
       "id": "resposta-perdida",
       "localeSlugs": {
-        "pt-BR": "resposta-perdida"
+        "en": "checkout-recovery",
+        "pt-BR": "checkout-recovery"
       },
-      "symptoms": [
-        "o pedido gravou mas a resposta se perdeu",
-        "a tentativa expirou"
-      ],
+      "symptoms": {
+        "en": [
+          "payment recorded but no reply",
+          "response timed out",
+          "recover a lost receipt"
+        ],
+        "pt-BR": [
+          "o pedido gravou mas a resposta se perdeu",
+          "a tentativa expirou"
+        ]
+      },
       "requires": [
         "confirmacao"
       ],
@@ -60,12 +75,19 @@
     {
       "id": "conflito",
       "localeSlugs": {
-        "pt-BR": "mesma-chave-outro-conteudo"
+        "en": "checkout-conflict",
+        "pt-BR": "checkout-conflict"
       },
-      "symptoms": [
-        "mesma chave mas outro valor",
-        "segundo pagamento para o mesmo pedido"
-      ],
+      "symptoms": {
+        "en": [
+          "same payment key different amount",
+          "second payment for the same order"
+        ],
+        "pt-BR": [
+          "mesma chave mas outro valor",
+          "segundo pagamento para o mesmo pedido"
+        ]
+      },
       "requires": [
         "resposta-perdida"
       ],
