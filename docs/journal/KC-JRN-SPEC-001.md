@@ -1,6 +1,6 @@
 # KC-JRN-SPEC-001 · Jornadas de System Design no KaririCode Journal
 
-**Versão:** 0.2.0 · **Status:** piloto no portal (os três episódios do checkout são artigos do Journal em EN e PT-BR, com navegação entre capítulos); hub de jornadas e índice por sintoma ainda propostos · **Data:** 18/12/2026
+**Versão:** 0.3.0 · **Status:** piloto no portal (os três episódios do checkout são artigos do Journal em EN e PT-BR, com navegação entre capítulos); cliente do E02 e D-01 decididos com a coleta KC-JRN-EXP-002; hub de jornadas e índice por sintoma ainda propostos · **Data:** 18/12/2026
 **Escopo:** padrão editorial, experiência navegável, contrato de evidência e integração com o portal. Não altera ARFA, a especificação central do KaririCode ou a API do Framework.
 
 ## 1. Decisão
@@ -88,7 +88,7 @@ A evidência é identificada pela revisão (`sourceRevision`), pelo SHA do proto
 |---|---|---|
 | E01 · Da confirmação ao recibo | Em que momento podemos emitir o recibo? | Pedido pendente → pago; estoque 5 → 3; um recibo e um registro de saída; HTTP 201. |
 | E02 · Gravou, mas não respondeu | Rejeitar, devolver o mesmo recibo ou encaminhar para consulta? | É possível preservar o estado sem recuperar o recibo. Diferenciar o canal de recuperação. |
-| E03 · Mesma operação, outro conteúdo | É nova intenção ou retry? | Mudança de valor, moeda, pedido ou segundo pagamento gera conflito sem alterações. |
+| E03 · Mesma operação, outro conteúdo | É nova intenção ou retry? | Mudança de valor, moeda, pedido ou segundo pagamento gera conflito sem alterações: HTTP 422 (D-01). |
 
 **Identidade:** `k = (loja, provedor, id_pagamento, operação)`; o ID de entrega não participa. **Intenção do pagamento na fixture:** `p = (pedido, centavos, moeda)`. Armazenamento abstrato `S = (pedidos, estoque, recibos, outbox)`. Um evento em outbox significa registro, não entrega ao broker.
 
@@ -96,14 +96,14 @@ Para a transição `T(S, k, p)`:
 
 - **Aceitar:** se a confirmação for elegível e inédita, aplicar exatamente uma baixa de duas unidades e criar exatamente um recibo e um registro de saída na mesma transação.
 - **Repetir:** se existe recibo para `k` e a intenção coincide, `S' = S`; o modo de resposta depende da alternativa.
-- **Conflitar:** se a mesma identidade referir-se a outra intenção, ou houver outro pagamento para o pedido já confirmado, `S' = S` e HTTP 409 com erro de conflito.
+- **Conflitar:** se a mesma identidade referir-se a outra intenção, ou houver outro pagamento para o pedido já confirmado, `S' = S` e HTTP 422 `conflicting_confirmation` (D-01).
 - **Queda pré-commit:** estado durável não muda; retry válido pode concluir como primeira aceitação.
 - **Queda pós-commit e pré-resposta:** estado durável já mudou; retry não altera o estado nem cria outro recibo.
 - **Sobreposição local:** dois PIDs distintos alcançam a barreira antes de liberar a primeira transação; só uma aceitação. Não equivale a certificação distribuída.
 
-**Quem chama o endpoint.** O remetente da confirmação (provedor ou gateway interno) chama o endpoint e repete a mesma confirmação com outro `event_id`. A resposta a uma repetição precisa entregar o recibo e também encerrar o reenvio. Remetentes de webhook costumam tratar 4xx como falha e reenviar; a Stripe, por exemplo, reenvia por até três dias em produção. Esse critério reforça a alternativa B: A e C respondem 409 a uma confirmação já aplicada e, com esse tipo de remetente, provocam novas entregas. O X01 não mediu reentregas.
+**Cliente do E02 (decidido na 0.3.0).** Quem chama o endpoint é o serviço de checkout ou de integração de pagamentos do próprio lojista. Ele já recebeu a confirmação do provedor, precisa do recibo para seguir (mostrar ao comprador, notificar) e repete o POST com outro `event_id` depois de um timeout. O webhook do provedor não chama este endpoint: um receptor de webhook responde 2xx ao provedor logo depois de gravar a mensagem e processa depois, como a Stripe recomenda. Assim, o reenvio que um 4xx provoca em remetentes de webhook (a Stripe reenvia por até três dias em produção) fica fora deste endpoint. Com esse cliente, o critério do E02 continua sendo recuperar o recibo no mesmo canal, e a recomendação continua sendo B. O protocolo KC-JRN-EXP-002 registra esse cliente no campo `caller`.
 
-**Decisão aberta D-01 · código do conflito.** Na v0.1, o 409 cobre dois casos: repetição já aplicada nas alternativas A e C (`already_confirmed`) e mesma identidade com outra intenção (`conflicting_confirmation`). Só o corpo separa os dois. O draft-ietf-httpapi-idempotency-key-header-08 usa 422 para chave reaproveitada com outro conteúdo e reserva o 409 para requisição original ainda em andamento. Ele ainda é um rascunho, e a chave do laboratório é o `payment_id` no corpo, não o header `Idempotency-Key`. Opções: 422 para outra intenção; 409 com um tipo de problema (RFC 9457) que separe os casos; ou 2xx com quarentena e alerta, já que um 4xx faz o remetente reenviar uma mensagem que não vai mudar. Qualquer mudança exige nova versão do protocolo e nova coleta. Até lá, a evidência da v0.1 vale como está.
+**D-01 · código do conflito (decidido na 0.3.0): 422.** Mesma identidade com outra intenção, ou segundo pagamento para o pedido já pago, responde 422 `conflicting_confirmation`, sem alterar o estado. O RFC 9110 admite os dois códigos: o 409 descreve um conflito com o estado atual que o usuário talvez resolva e reenvie; o 422, um conteúdo entendido cujas instruções não podem ser processadas. O desempate vem do draft-ietf-httpapi-idempotency-key-header-08, que usa 422 para chave reaproveitada com outro conteúdo e reserva o 409 para requisição original ainda em andamento, que o cliente repete depois. Aqui o `payment_id` faz o papel dessa chave, e reenviar o mesmo conteúdo nunca vai dar certo: a confirmação original é definitiva, e uma correção legítima é outra operação. Regra para o cliente: 2xx é concluído; 409 ou 503 com `Retry-After` é tentar depois; 422 é não reenviar o mesmo conteúdo e escalar. O draft ainda não é RFC, e a chave aqui vai no corpo, não no header `Idempotency-Key`: a decisão alinha o vocabulário, não declara conformidade. Consequência para as alternativas: o 409 `already_confirmed` de A e C diz "tente depois" para uma operação já concluída, mais um motivo para B. Fora do laboratório, `starter/postgres` no Examples ainda responde 409 a uma chave reaproveitada com outro conteúdo; alinhá-lo é uma mudança separada.
 
 **Escolha de implementação:** reutilizar caso de uso e lock do checkout com Framework 6.1.0. HTTP entra pelo router/kernel; a política de retorno não invade a regra; read-only no CLI não altera a confirmação; SQLite garante a transação nas condições testadas. A comparação controla exatamente o que muda: política de retorno na repetição ou consulta do operador. O adaptador comparativo é restrito ao harness.
 
@@ -111,13 +111,13 @@ Para a transição `T(S, k, p)`:
 
 ### X01 · Correção e recuperação (executado)
 
-Protocolo [protocolo JSON](https://github.com/KaririCode-PHP/examples/blob/eeffcabd2ea3844e9c468ab4962eac71e31e39d8/field-guide/labs/checkout-recovery/protocolo.json) congelado por SHA-256 antes da coleta válida. Três alternativas × cinco cenários. O controle A rejeita repetição já aplicada sem recuperar no fluxo; B devolve HTTP 200 e recibo original; C rejeita repetição e permite recuperar o recibo com o CLI do operador local. A e C compartilham a resposta pública: a diferença é o fluxo operacional, não outro algoritmo de escrita.
+Duas coletas, cada uma com o protocolo congelado por SHA-256 e versionado antes da coleta válida. A [KC-JRN-EXP-001](https://github.com/KaririCode-PHP/examples/blob/eeffcabd2ea3844e9c468ab4962eac71e31e39d8/field-guide/labs/checkout-recovery/protocolo.json) (`543eb7b1…`, revisão `eeffcab`) respondia 409 ao conflito. A [KC-JRN-EXP-002](https://github.com/KaririCode-PHP/examples/blob/6f16e0e7ba3b87fc09767a0450154bf1755b0caa/field-guide/labs/checkout-recovery/protocolo-002.json) (`60ad6e5a…`, revisão `6f16e0e`) registra o cliente do E02 e pré-registra o 422 da D-01. Trocando 422 por 409 nas linhas de `different_intent`, o JSONL da EXP-002 fica idêntico ao da EXP-001: só o código do conflito mudou. A ficha da jornada aponta para a EXP-002. Três alternativas × cinco cenários. O controle A rejeita repetição já aplicada sem recuperar no fluxo; B devolve HTTP 200 e recibo original; C rejeita repetição e permite recuperar o recibo com o CLI do operador local. A e C compartilham a resposta pública: a diferença é o fluxo operacional, não outro algoritmo de escrita.
 
 Objetivo obrigatório do piloto: **recuperação automática no mesmo canal, sem segundo lançamento**. Se for eliminado, a recomendação muda. Com recuperação em nível de operador, C é viável dentro do laboratório; não é equivalente a B para o cliente HTTP. Contabilizar passos de protocolo não é provar menor latência. Congelar contrato e validar estado após cada caso evita que HTTP 200 sozinho passe no teste.
 
 ### X02 · Controle de regressão do exemplo (executado)
 
-Reexecutar o contrato anterior de seis cenários, sem a política comparativa, no adaptador KaririCode original. Se houver falha, não avançar com o piloto; o novo episódio não pode perder as garantias do anterior. Guardar também o teste de timeout de bloqueio isolado quando disponível. Este controle não compara stacks.
+Reexecutar o contrato anterior de seis cenários, sem a política comparativa, no adaptador KaririCode original. Se houver falha, não avançar com o piloto; o novo episódio não pode perder as garantias do anterior. Guardar também o teste de timeout de bloqueio isolado quando disponível. Este controle não compara stacks. Na EXP-002, o contrato executado é o KC-EX-R03 0.2.0 (`contract-v2.json`, `24782da3…`), igual ao 0.1.0 exceto pelo status do P04 (422); os seis casos passaram, e o bloqueio continuou respondendo 503 com `Retry-After: 1`. O `contract.json` 0.1.0 fica preservado byte a byte como registro da Rodada 3.
 
 ### X03 · Integridade do padrão editorial (executado no Documentation)
 
@@ -145,8 +145,9 @@ Só compare alternativas com o mesmo requisito funcional. Se o objetivo é recup
 ## Artefatos do piloto
 
 - [Ficha dos três episódios](checkout-journey.json)
-- [Resultado, comandos e escopo](https://github.com/KaririCode-PHP/examples/blob/eeffcabd2ea3844e9c468ab4962eac71e31e39d8/field-guide/labs/checkout-recovery/results/journal-journey/README.pt-BR.md)
-- [Casos brutos](https://github.com/KaririCode-PHP/examples/blob/eeffcabd2ea3844e9c468ab4962eac71e31e39d8/field-guide/labs/checkout-recovery/results/journal-journey/jornada.jsonl)
+- [Resultado da EXP-002, comandos e escopo](https://github.com/KaririCode-PHP/examples/blob/6f16e0e7ba3b87fc09767a0450154bf1755b0caa/field-guide/labs/checkout-recovery/results/journal-journey-002/README.pt-BR.md)
+- [Casos brutos da EXP-002](https://github.com/KaririCode-PHP/examples/blob/6f16e0e7ba3b87fc09767a0450154bf1755b0caa/field-guide/labs/checkout-recovery/results/journal-journey-002/jornada.jsonl)
+- [Resultado da EXP-001](https://github.com/KaririCode-PHP/examples/blob/eeffcabd2ea3844e9c468ab4962eac71e31e39d8/field-guide/labs/checkout-recovery/results/journal-journey/README.pt-BR.md) e [casos brutos](https://github.com/KaririCode-PHP/examples/blob/eeffcabd2ea3844e9c468ab4962eac71e31e39d8/field-guide/labs/checkout-recovery/results/journal-journey/jornada.jsonl), com o conflito em 409
 
 ## Admissão de todos os artigos
 
@@ -162,4 +163,5 @@ O portal admite apenas episódios reconhecidos e renderizados em ambos os idioma
 - [Stripe: tratamento de eventos duplicados](https://docs.stripe.com/webhooks#handle-duplicate-events): evidência pública da classe de problema; não descreve a execução deste piloto.
 - [Stripe: reenvio automático](https://docs.stripe.com/webhooks#automatic-retries): respostas 4xx contam como entrega falha, e o reenvio dura até três dias em produção.
 - [draft-ietf-httpapi-idempotency-key-header-08](https://www.ietf.org/archive/id/draft-ietf-httpapi-idempotency-key-header-08.html): rascunho do IETF; 422 para chave reaproveitada com outro conteúdo e 409 para requisição original ainda em andamento.
+- [RFC 9110, §15.5.10 (409) e §15.5.21 (422)](https://www.rfc-editor.org/rfc/rfc9110.html#section-15.5.10): semântica dos dois códigos considerados na D-01.
 - [WCAG 2.2](https://www.w3.org/TR/WCAG22/): referência de critérios de acessibilidade.

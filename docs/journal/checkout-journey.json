@@ -1,10 +1,10 @@
 {
   "schemaVersion": "0.1",
-  "sourceRevision": "eeffcabd2ea3844e9c468ab4962eac71e31e39d8",
+  "sourceRevision": "6f16e0e7ba3b87fc09767a0450154bf1755b0caa",
   "protocol": {
-    "path": "field-guide/labs/checkout-recovery/protocolo.json",
-    "sha256": "543eb7b13a917b78cfdfb46e856ad4ff0dc9894b3fd5d468091f99d342f7db38",
-    "record": "field-guide/labs/checkout-recovery/results/journal-journey/protocolo.sha256"
+    "path": "field-guide/labs/checkout-recovery/protocolo-002.json",
+    "sha256": "60ad6e5afe43e843ff0a769d247dd97a54616e3ad3a512ad7518ce61e951d464",
+    "record": "field-guide/labs/checkout-recovery/results/journal-journey-002/protocolo.sha256"
   },
   "journey": {
     "id": "pedido-confirmado",
@@ -43,8 +43,8 @@
         "um-recibo",
         "uma-outbox"
       ],
-      "codeRef": "https://github.com/KaririCode-PHP/examples/blob/eeffcabd2ea3844e9c468ab4962eac71e31e39d8/field-guide/labs/checkout-recovery/src/Checkout.php",
-      "evidenceRef": "https://github.com/KaririCode-PHP/examples/blob/eeffcabd2ea3844e9c468ab4962eac71e31e39d8/field-guide/labs/checkout-recovery/results/journal-journey/jornada.jsonl",
+      "codeRef": "https://github.com/KaririCode-PHP/examples/blob/6f16e0e7ba3b87fc09767a0450154bf1755b0caa/field-guide/labs/checkout-recovery/src/Checkout.php",
+      "evidenceRef": "https://github.com/KaririCode-PHP/examples/blob/6f16e0e7ba3b87fc09767a0450154bf1755b0caa/field-guide/labs/checkout-recovery/results/journal-journey-002/jornada.jsonl",
       "limitations": [
         "A confirmação já chegou de um provedor simulado."
       ]
@@ -81,8 +81,8 @@
         "um-recibo",
         "uma-outbox"
       ],
-      "codeRef": "https://github.com/KaririCode-PHP/examples/blob/eeffcabd2ea3844e9c468ab4962eac71e31e39d8/field-guide/labs/checkout-recovery/tests/JourneyHttp.php",
-      "evidenceRef": "https://github.com/KaririCode-PHP/examples/blob/eeffcabd2ea3844e9c468ab4962eac71e31e39d8/field-guide/labs/checkout-recovery/results/journal-journey/jornada.jsonl",
+      "codeRef": "https://github.com/KaririCode-PHP/examples/blob/6f16e0e7ba3b87fc09767a0450154bf1755b0caa/field-guide/labs/checkout-recovery/tests/JourneyHttp.php",
+      "evidenceRef": "https://github.com/KaririCode-PHP/examples/blob/6f16e0e7ba3b87fc09767a0450154bf1755b0caa/field-guide/labs/checkout-recovery/results/journal-journey-002/jornada.jsonl",
       "limitations": [
         "Queda de processo local, não desligamento da máquina.",
         "A consulta CLI não substitui recuperação HTTP."
@@ -118,8 +118,8 @@
         "um-recibo",
         "uma-outbox"
       ],
-      "codeRef": "https://github.com/KaririCode-PHP/examples/blob/eeffcabd2ea3844e9c468ab4962eac71e31e39d8/field-guide/labs/checkout-recovery/src/Checkout.php",
-      "evidenceRef": "https://github.com/KaririCode-PHP/examples/blob/eeffcabd2ea3844e9c468ab4962eac71e31e39d8/field-guide/labs/checkout-recovery/results/journal-journey/jornada.jsonl",
+      "codeRef": "https://github.com/KaririCode-PHP/examples/blob/6f16e0e7ba3b87fc09767a0450154bf1755b0caa/field-guide/labs/checkout-recovery/src/ConfirmationEndpoint.php",
+      "evidenceRef": "https://github.com/KaririCode-PHP/examples/blob/6f16e0e7ba3b87fc09767a0450154bf1755b0caa/field-guide/labs/checkout-recovery/results/journal-journey-002/jornada.jsonl",
       "limitations": [
         "Não valida autenticação real do provedor."
       ]

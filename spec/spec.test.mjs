@@ -102,10 +102,12 @@ test('every module renders all its headings, tables and code blocks', needsDeps,
     const html = [rendered.intro, ...rendered.sections.flatMap(s => s.blocks), rendered.colophon].join('\n');
     const h2 = tree.children.filter(n => n.type === 'heading' && n.depth === 2).length;
     const h3 = tree.children.filter(n => n.type === 'heading' && n.depth === 3).length;
+    // Tables and code blocks also appear inside list items (4.8.1 nests a table in the E-092 item of 05-Aesthetics.md).
+    const nested = (node, type) => (node.type === type ? 1 : 0) + (node.children ?? []).reduce((sum, child) => sum + nested(child, type), 0);
     assert.equal(rendered.sections.length, h2, m.file);
     assert.equal((html.match(/<h3 /g) ?? []).length, h3, m.file);
-    assert.equal((html.match(/<table /g) ?? []).length, tree.children.filter(n => n.type === 'table').length, m.file);
-    assert.equal((html.match(/<pre>/g) ?? []).length, tree.children.filter(n => n.type === 'code').length, m.file);
+    assert.equal((html.match(/<table /g) ?? []).length, nested(tree, 'table'), m.file);
+    assert.equal((html.match(/<pre>/g) ?? []).length, nested(tree, 'code'), m.file);
     assert.ok(rendered.colophon.includes('V' + VERSION), `${m.file}: colophon`);
   }
 });
