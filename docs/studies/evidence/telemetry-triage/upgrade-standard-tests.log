@@ -1,0 +1,7 @@
+Commerce passed
+Telemetry passed
+Workspace passed
+Compiler passed
+SQLite contention and recovery passed
+Article code, output and local paths passed
+Telemetry CLI: two boot modes, capability checks and durable replay passed

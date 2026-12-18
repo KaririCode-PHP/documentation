@@ -1,0 +1,16 @@
+{
+  "id": "KC-EX-TEL-01",
+  "purpose": "Characterize existing one-device gap replay across fresh CLI processes, not a new feature.",
+  "cases": [
+    {"sequence":1,"tenthsC":795,"status":"recorded","snapshot":[1,795,0],"alerts":[]},
+    {"sequence":2,"tenthsC":801,"status":"alert","snapshot":[2,801,1],"alerts":[2]},
+    {"sequence":4,"tenthsC":812,"status":"gap","snapshot":[2,801,1],"alerts":[2]},
+    {"sequence":4,"tenthsC":812,"status":"gap","snapshot":[2,801,1],"alerts":[2]},
+    {"sequence":3,"tenthsC":790,"status":"recorded","snapshot":[3,790,0],"alerts":[2]},
+    {"sequence":4,"tenthsC":812,"status":"alert","snapshot":[4,812,1],"alerts":[2,4]},
+    {"sequence":4,"tenthsC":812,"status":"duplicate","snapshot":[4,812,1],"alerts":[2,4]},
+    {"sequence":4,"tenthsC":813,"status":"conflict","snapshot":[4,812,1],"alerts":[2,4]},
+    {"sequence":3,"tenthsC":790,"status":"stale","snapshot":[4,812,1],"alerts":[2,4]}
+  ],
+  "limits": ["No network ACK", "No automatic gap buffering", "No event time watermark", "No recovery of permanently missing record", "No abrupt process kill in this test"]
+}
