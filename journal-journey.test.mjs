@@ -8,7 +8,7 @@ const manifest = JSON.parse(
   readFileSync(new URL('./docs/journal/checkout-journey.json', import.meta.url), 'utf8'),
 )
 const CASES = ['normal', 'lost_response', 'before_commit', 'different_intent', 'overlap']
-const JSONL = 'field-guide/labs/checkout-recovery/results/journal-journey/jornada.jsonl'
+const JSONL = 'field-guide/labs/checkout-recovery/results/journal-journey-002/jornada.jsonl'
 
 // A synthetic Examples commit with every file the manifest cites. No network.
 function fixture(mutate = () => {}) {
@@ -35,7 +35,7 @@ test('the checkout journey has standalone context and pinned evidence', () => {
   assert.equal(revision, manifest.sourceRevision)
   assert.ok(files.includes(manifest.protocol.path) && files.includes(manifest.protocol.record))
   for (const episode of manifest.episodes) {
-    assert.ok(episode.evidenceRef.endsWith('/results/journal-journey/jornada.jsonl'))
+    assert.ok(episode.evidenceRef.endsWith('/results/journal-journey-002/jornada.jsonl'))
   }
 })
 
@@ -76,7 +76,8 @@ test('every journey invariant is exercised by a declared episode', () => {
 
 test('accepts evidence that matches the files of the pinned commit', () => {
   const { journey, read } = fixture()
-  assert.deepEqual(verifyJourneyEvidence(journey, read), { revision: journey.sourceRevision, files: 5, cases: 5 })
+  const files = verifyJourneyManifest(journey).files.length
+  assert.deepEqual(verifyJourneyEvidence(journey, read), { revision: journey.sourceRevision, files, cases: 5 })
 })
 
 test('rejects cases, files and protocols the evidence does not support', () => {
