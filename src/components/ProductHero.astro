@@ -8,6 +8,10 @@ const { panorama } = resolveBrandAssets(process.cwd() + '/public');
 const version = model.highlights?.install?.php;
 ---
 <section class="kc-hero product-hero" aria-labelledby="_top">
+  <div class="kc-hero-art product-panorama" aria-hidden="true">
+    <img src={panorama.src} width={panorama.width} height={panorama.height} alt="" decoding="async" fetchpriority="high" />
+    <div class="kc-hero-fade"></div>
+  </div>
   <div class="kc-container product-hero-grid">
     <div class="product-intro">
       <div class="product-tags">
@@ -26,10 +30,6 @@ const version = model.highlights?.install?.php;
       </div>
     </div>
     <a class="product-scene" href="#pricing">
-      <div class="kc-hero-art" aria-hidden="true">
-        <img src={panorama.src} width={panorama.width} height={panorama.height} alt="" decoding="async" fetchpriority="high" />
-        <div class="kc-hero-fade"></div>
-      </div>
       <div class="scene-label">
         <div><small>{t('One rule, two channels', 'Uma regra, dois canais')}</small><span>{t('Try the same PHP code in the API and CLI', 'Teste a mesma regra em PHP na API e no terminal')}</span></div>
         <span class="scene-go"><StitchIcon name="arrow_forward" size={21} /></span>
@@ -37,14 +37,3 @@ const version = model.highlights?.install?.php;
     </a>
   </div>
 </section>
-<script>
-  const scene = document.querySelector<HTMLElement>('.product-scene');
-  if (scene && matchMedia('(hover: hover) and (prefers-reduced-motion: no-preference)').matches) {
-    scene.addEventListener('pointermove', e => {
-      const r = scene.getBoundingClientRect();
-      scene.style.transform = 'perspective(1100px) rotateY(' + (3.5 * ((e.clientX-r.left)/r.width - .5)) +
-        'deg) rotateX(' + (-3.5 * ((e.clientY-r.top)/r.height - .5)) + 'deg)';
-    });
-    scene.addEventListener('pointerleave', () => { scene.style.transform = ''; });
-  }
-</script>
