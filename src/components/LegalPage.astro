@@ -9,6 +9,7 @@ const page = portalPage(legalPagePaths[kind][locale]);
 const support = 'mailto:support@kariricode.org';
 const lgpd = 'https://planalto.gov.br/ccivil_03/_ato2015-2018/2018/lei/l13709compilado.htm';
 const hostPrivacy = pt ? 'https://www.hostinger.com/br/legal/politica-de-privacidade' : 'https://www.hostinger.com/legal/privacy-policy';
+const hostLogs = 'https://www.hostinger.com/support/how-long-hostinger-keeps-website-access-logs/';
 const license = 'https://github.com/KaririCode-PHP/documentation/blob/main/LICENSE';
 ---
 <StarlightPage frontmatter={{ title: page.heading, description: page.description, template: 'splash', prev: false, next: false }}>
@@ -19,7 +20,7 @@ const license = 'https://github.com/KaririCode-PHP/documentation/blob/main/LICEN
     <h2 id="navegador">O que fica no navegador</h2>
     <p>Quando você escolhe o tema claro ou escuro, o portal guarda essa preferência no navegador (<code>localStorage</code>). Não usamos essa preferência para identificar você e não a enviamos a um servidor. Você pode removê-la limpando os dados do site. O idioma é definido pelo endereço da página. A busca consulta um índice estático no navegador, sem enviar o termo a um serviço externo de busca.</p>
     <h2 id="hospedagem">O que passa pela hospedagem</h2>
-    <p>Para entregar as páginas, a infraestrutura recebe dados técnicos da conexão, como endereço IP e a página solicitada. A hospedagem pode manter registros técnicos para operar, proteger e diagnosticar o serviço ou cumprir obrigações legais. Isso não é medição de audiência pelo portal. Veja a <a href={hostPrivacy}>política de privacidade da Hostinger</a>. Não usamos esses registros para criar perfis de visitantes.</p>
+    <p>Para entregar as páginas, a infraestrutura recebe dados técnicos da conexão, como endereço IP e a página solicitada. A Hostinger pode manter registros técnicos da hospedagem. Isso é distinto dos rastreadores de audiência, que o portal não utiliza. A Hostinger documenta uma janela de até sete dias para os <a href={hostLogs}>logs de acesso disponíveis no painel</a>. Essa janela não informa por quanto tempo a infraestrutura mantém outros registros nem quanto tempo eventuais cópias exportadas são guardadas. Consulte também a <a href={hostPrivacy}>política de privacidade da Hostinger</a>. Não usamos esses registros para criar perfis de visitantes.</p>
     <h2 id="contato">Se você entrar em contato</h2>
     <p>O projeto KaririCode, mantido por Walmir Silva, recebe pelo canal <a href={support}>support@kariricode.org</a> o endereço de e-mail e as informações que você decidir enviar. Usamos a mensagem para atender ao pedido e mantemos o necessário para esse atendimento ou para obrigações legais aplicáveis. Use o mesmo endereço para pedir informações ou exercer os direitos previstos na <a href={lgpd}>LGPD</a>, quando aplicáveis. Não envie senhas, tokens, logs de produção ou dados pessoais em issues públicas.</p>
     <h2 id="atualizacoes">Se a prática mudar</h2>
@@ -31,7 +32,7 @@ const license = 'https://github.com/KaririCode-PHP/documentation/blob/main/LICEN
     <h2 id="browser">What stays in your browser</h2>
     <p>When you choose a light or dark theme, the portal keeps that preference in your browser (<code>localStorage</code>). We do not use it to identify you or send it to a server. You can remove it by clearing the site data. The page address determines the language. Search runs against a static index in your browser without sending your query to an external search service.</p>
     <h2 id="hosting">What hosting infrastructure receives</h2>
-    <p>To deliver pages, the infrastructure receives technical connection data, such as the IP address and requested page. The host may retain technical logs to operate, protect or diagnose the service, or comply with legal obligations. This is not audience measurement by the portal. See <a href={hostPrivacy}>Hostinger’s privacy policy</a>. We do not use these logs to build visitor profiles.</p>
+    <p>To deliver pages, the infrastructure receives technical connection data, such as the IP address and requested page. Hostinger may retain technical hosting logs. These are separate from audience trackers, which the portal does not use. Hostinger documents a window of up to seven days for <a href={hostLogs}>access logs available in its dashboard</a>. This window does not establish how long the infrastructure keeps other records or how long any exported copies are retained. See also <a href={hostPrivacy}>Hostinger’s privacy policy</a>. We do not use these logs to build visitor profiles.</p>
     <h2 id="contact">If you contact us</h2>
     <p>The KaririCode project, maintained by Walmir Silva, receives your email address and any information you choose to send to <a href={support}>support@kariricode.org</a>. We use your message to respond and keep what is needed for that purpose or applicable legal obligations. Use the same address to ask questions or exercise applicable rights under <a href={lgpd}>Brazil’s General Data Protection Law</a>. Do not post passwords, tokens, production logs, or personal data in public issues.</p>
     <h2 id="updates">If our practices change</h2>
