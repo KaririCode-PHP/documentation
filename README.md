@@ -108,6 +108,7 @@ The home pages feature [English articles](https://kariricode.org/journal/) and
 [Português do Brasil](https://kariricode.org/pt-br/journal/). Both use the
 [examples source](https://github.com/KaririCode-PHP/examples/tree/main/journal).
 Edit the demonstrations, translations and flow specifications there.
+See the [engineering study catalog](docs/studies/README.md) for reproducible evidence behind selected tutorials.
 
 After merging examples, review the change to its build script, lockfile, HTML and
 browser assets before pinning the merge SHA in `registry/journal.json` by PR.
