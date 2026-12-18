@@ -8,6 +8,7 @@
 // fits; description 120-155 characters in complete sentences; no em dash in
 // titles, descriptions or leads; Open Graph equal to title and description.
 
+import { legalPagePaths } from './legal-pages.mjs';
 import { existsSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -78,6 +79,7 @@ export const LANGUAGES = {
 export const TRANSLATED_PAGES = [
   ['/', '/pt-br/'],
   ['/accessibility/', '/pt-br/acessibilidade/'],
+  ...Object.values(legalPagePaths).map(paths => [paths.en, paths['pt-BR']]),
 ];
 
 export const THEME_COLOR = { dark: '#0c1515', light: '#f1fbfb' };

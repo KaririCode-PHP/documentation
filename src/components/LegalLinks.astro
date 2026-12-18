@@ -1,0 +1,7 @@
+---
+import { legalPagePaths } from '../../legal-pages.mjs';
+const locale = Astro.props.locale === 'pt-BR' ? 'pt-BR' : 'en';
+const pt = locale === 'pt-BR';
+---
+<a href={legalPagePaths.privacy[locale]}>{pt ? 'Privacidade' : 'Privacy'}</a>
+<a href={legalPagePaths.terms[locale]}>{pt ? 'Termos de uso' : 'Terms of use'}</a>
