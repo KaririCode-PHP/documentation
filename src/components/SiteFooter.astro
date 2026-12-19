@@ -1,4 +1,5 @@
 ---
+import LegalLinks from './LegalLinks.astro';
 import {translationOf} from '../../site-identity.mjs';
 import StitchIcon from './StitchIcon.astro';
 const { locale = 'en' } = Astro.props;
@@ -37,6 +38,7 @@ const destinations=[
       <a href={pt ? 'https://arfa.kariricode.org/pt-br/' : 'https://arfa.kariricode.org/'}>{t('ARFA specification', 'Especificação ARFA')} ↗</a>
       <a href={pt ? 'https://spec.kariricode.org/pt-br/' : 'https://spec.kariricode.org/'}>{t('KaririCode Specification', 'Especificação KaririCode')} ↗</a>
       <a href={translationOf(path)?.path ?? (pt ? '/' : '/pt-br/')} hreflang={pt ? 'en' : 'pt-BR'}>{pt ? 'English' : 'Português'}</a>
+      <LegalLinks locale={locale} />
     </nav>
   </div>
 </footer>
