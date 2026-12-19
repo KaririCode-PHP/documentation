@@ -20,6 +20,10 @@ export async function checkJournalBrowser(browser, origin, report) {
           assert.equal((await noJs.getByRole('heading',{level:1}).textContent()).trim(),entry.title);
           const prose=noJs.locator('.journal-reader p:visible').first();
           assert.ok(await prose.isVisible() && (await prose.textContent()).trim(), 'missing readable prose without JavaScript');
+          if (entry.key === 'catalog-stale-price') {
+            const command = noJs.locator('.journal-reader pre code').filter({hasText:'catalog-edit-probe.php'});
+            assert.ok(await command.isVisible(), 'the runnable command must be visible without JavaScript');
+          }
           const alternate=noJs.locator(`.journal-links a[href="${pair.url}"][hreflang="${pair.locale}"]`).first();
           assert.ok(await alternate.isVisible(), 'missing locale switch');
           const translationResponse=await noJs.goto(origin+pair.url);
