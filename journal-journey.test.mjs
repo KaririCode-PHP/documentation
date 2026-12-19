@@ -142,3 +142,20 @@ test('a second verified journey cannot bypass classification or bilingual admiss
   invalid.episodes[0].evidenceRef = invalid.episodes[0].evidenceRef.replace(stock.sourceRevision, 'main')
   assert.throws(() => admitJournalCatalog(items, manifest, guide, stock.sourceRevision, [invalid]), /Evidence must be pinned/)
 })
+
+test('the reconciliation journey keeps its own evidence and follows the same admission rules', () => {
+  const stock = JSON.parse(readFileSync(new URL('./docs/journal/stock-last-unit-journey.json', import.meta.url), 'utf8'))
+  const settlement = JSON.parse(readFileSync(new URL('./docs/journal/settlement-reconciliation-journey.json', import.meta.url), 'utf8'))
+  const guide = JSON.parse(readFileSync(new URL('./docs/journal/field-guide-journeys.json', import.meta.url), 'utf8'))
+  const items = [...manifest.episodes, ...guide.journeys.flatMap(j => j.episodes), ...stock.episodes, ...settlement.episodes]
+    .flatMap(e => ['en', 'pt-BR'].map(locale => ({
+      key: e.localeSlugs[locale], locale, interactive: true, story: { episodeId: e.id },
+      body: '<p data-journal-episode="' + e.id + '">Decision</p>',
+    })))
+  const all = admitJournalCatalog(items, manifest, guide, settlement.sourceRevision, [stock, settlement])
+  assert.equal(all.length, 16)
+  const chapter = all.find(e => e.key === 'settlement-reconciliation')
+  assert.equal(chapter.journey.evidence, settlement.episodes[0].evidenceRef)
+  assert.notEqual(chapter.journey.evidence, stock.episodes[0].evidenceRef)
+  assert.throws(() => admitJournalCatalog(items, manifest, guide, settlement.sourceRevision, [stock]), /Unclassified/)
+})

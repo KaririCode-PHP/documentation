@@ -1,0 +1,60 @@
+{
+  "schemaVersion": "0.1",
+  "sourceRevision": "6e1d9a2ee07a084f43a35e43e466ed8e8f536eaa",
+  "protocol": {
+    "path": "field-guide/labs/settlement-reconciliation/evidence/journal-protocol.json",
+    "sha256": "942b062e814657695932f4ba7d2839b662bb26bf8122b242df066343c3fc9e43",
+    "record": "field-guide/labs/settlement-reconciliation/evidence/journal-protocol.sha256"
+  },
+  "journey": {
+    "id": "conciliacao-retomavel",
+    "businessGoal": "Retomar a conciliação sem contar valores novamente nem ocultar divergências",
+    "invariants": [
+      "cursor-com-os-registros",
+      "sem-dupla-contagem",
+      "divergencia-em-revisao"
+    ]
+  },
+  "episodes": [
+    {
+      "id": "settlement-reconciliation",
+      "localeSlugs": {
+        "en": "settlement-reconciliation",
+        "pt-BR": "settlement-reconciliation"
+      },
+      "symptoms": {
+        "en": [
+          "settlement import stopped before output",
+          "duplicate payout entries",
+          "is the checkpoint trustworthy"
+        ],
+        "pt-BR": [
+          "conciliação parou sem resposta",
+          "repasse duplicado",
+          "checkpoint do lote"
+        ]
+      },
+      "requires": [],
+      "entryState": "CSV sintético em BRL, dois registros por bloco, SQLite local e segundo bloco interrompido.",
+      "episodeDecision": "Retomar de onde o processo parou, ou do ponto confirmado com o resultado no banco?",
+      "cases": [
+        "b01",
+        "b02",
+        "b03",
+        "b06"
+      ],
+      "invariants": [
+        "cursor-com-os-registros",
+        "sem-dupla-contagem",
+        "divergencia-em-revisao"
+      ],
+      "codeRef": "https://github.com/KaririCode-PHP/examples/blob/6e1d9a2ee07a084f43a35e43e466ed8e8f536eaa/field-guide/labs/settlement-reconciliation/src/Reconcile.php",
+      "evidenceRef": "https://github.com/KaririCode-PHP/examples/blob/6e1d9a2ee07a084f43a35e43e466ed8e8f536eaa/field-guide/labs/settlement-reconciliation/evidence/journal-observations.jsonl",
+      "limitations": [
+        "Casos locais em SQLite e CSV sintético limitado. Não testa banco ou provedor real.",
+        "Não há benchmark, movimentação financeira, execução distribuída ou prova de memória constante.",
+        "A admissão adapta o resultado histórico para o manifesto, sem reescrever os dados originais."
+      ]
+    }
+  ]
+}

@@ -7,8 +7,9 @@ import { admitJournalCatalog, verifyJourneyEvidence, verifyJourneyManifest } fro
 
 const journey = JSON.parse(readFileSync('docs/journal/checkout-journey.json', 'utf8'));
 const fieldGuide = JSON.parse(readFileSync('docs/journal/field-guide-journeys.json', 'utf8'));
-const stock = JSON.parse(readFileSync('docs/journal/stock-last-unit-journey.json', 'utf8'));
-for (const manifest of [journey, stock]) verifyJourneyManifest(manifest);
+const additional = ['stock-last-unit', 'settlement-reconciliation'].map(name =>
+  JSON.parse(readFileSync('docs/journal/' + name + '-journey.json', 'utf8')));
+for (const manifest of [journey, ...additional]) verifyJourneyManifest(manifest);
 
 const { revision } = JSON.parse(readFileSync('registry/journal.json'));
 if (!/^[0-9a-f]{40}$/.test(revision)) throw Error('Expected an examples commit SHA');
@@ -20,7 +21,7 @@ try {
   if (git(root, ['rev-parse', 'FETCH_HEAD']) !== revision) throw Error('Unexpected examples revision');
   git(root, ['checkout', '-q', '--detach', revision]);
   // KC-JRN-SPEC-001 X03: the journey cites evidence at its own pinned commit.
-  for (const manifest of [journey, stock]) {
+  for (const manifest of [journey, ...additional]) {
     const evidenceRevision = manifest.sourceRevision;
     if (evidenceRevision !== revision) {
       git(root, ['fetch', '--depth=1', 'https://github.com/KaririCode-PHP/examples.git', evidenceRevision]);
@@ -68,7 +69,7 @@ try {
         return 'href="'+prefix+target.key+'/'+(fragment ?? '')+'"';
       });
   }
-  writeFileSync('generated-journal.json',JSON.stringify(admitJournalCatalog(catalog, journey, fieldGuide, revision, [stock])));
+  writeFileSync('generated-journal.json',JSON.stringify(admitJournalCatalog(catalog, journey, fieldGuide, revision, additional)));
 } finally {
   rmSync(root, {recursive:true,force:true});
 }
