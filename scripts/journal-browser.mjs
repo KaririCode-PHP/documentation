@@ -39,6 +39,25 @@ export async function checkJournalBrowser(browser, origin, report) {
             assert.ok(await reader.locator('#detail').isVisible());
             await reader.keyboard.press('Escape');
             await reader.locator('#detail').waitFor({state:'hidden'});
+            if (entry.key === 'catalog-stale-price') {
+              const scenario = reader.locator('#scenario');
+              const steps = reader.locator('#steps button');
+              const action = reader.locator('#action');
+              await scenario.selectOption({index:0});
+              await steps.nth(2).press('Enter');
+              assert.equal(await action.textContent(), 'HTTP 200');
+              await scenario.selectOption({index:1});
+              await steps.nth(2).press('Enter');
+              assert.equal(await action.textContent(), 'HTTP 412');
+              await steps.nth(3).press('Enter');
+              assert.equal(await action.textContent(), lang === 'en' ? '4500 cents' : '4500 centavos');
+              const snippet = reader.locator('.journal-reader .snippet').filter({hasText:'catalog-edit-probe.php'});
+              assert.equal(await snippet.count(), 1, 'missing runnable catalog example');
+              const copy = snippet.locator('button.copy');
+              await copy.click();
+              await reader.waitForFunction(button => /^(Copied|Copiado|Selected|Selecionado)$/.test(button.textContent.trim()),
+                await copy.elementHandle());
+            }
           } else {
             assert.equal(await reader.locator('#diagram, #story, script[src$="/player.js"], script[src$="/svg.min.js"]').count(),0);
           }

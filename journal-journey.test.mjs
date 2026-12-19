@@ -159,3 +159,25 @@ test('the reconciliation journey keeps its own evidence and follows the same adm
   assert.notEqual(chapter.journey.evidence, stock.episodes[0].evidenceRef)
   assert.throws(() => admitJournalCatalog(items, manifest, guide, settlement.sourceRevision, [stock]), /Unclassified/)
 })
+
+test('catalog admission pairs the reviewed evidence with both locales', () => {
+  const read = name => JSON.parse(readFileSync(new URL('./docs/journal/' + name + '.json', import.meta.url), 'utf8'))
+  const stock = read('stock-last-unit-journey')
+  const settlement = read('settlement-reconciliation-journey')
+  const catalog = read('catalog-stale-price-journey')
+  const fieldGuide = read('field-guide-journeys')
+  const items = [...manifest.episodes, ...fieldGuide.journeys.flatMap(j => j.episodes),
+    ...stock.episodes, ...settlement.episodes, ...catalog.episodes]
+    .flatMap(e => ['en', 'pt-BR'].map(locale => ({
+      key: e.localeSlugs[locale], locale, story: { episodeId: e.id }, interactive: true,
+      body: '<p data-journal-episode="' + e.id + '"></p>',
+    })))
+  const additional = [stock, settlement, catalog]
+  const admitted = admitJournalCatalog(items, manifest, fieldGuide, catalog.sourceRevision, additional)
+  const chapter = admitted.filter(e => e.key === 'catalog-stale-price')
+  assert.equal(chapter.length, 2)
+  assert.ok(chapter.every(e => e.journey.evidence === catalog.episodes[0].evidenceRef))
+  assert.ok(chapter.find(e => e.locale === 'pt-BR').journey.symptoms.includes('alteração de preço sobrescrita'))
+  assert.throws(() => admitJournalCatalog(items.filter(e => !(e.key === 'catalog-stale-price' && e.locale === 'en')),
+    manifest, fieldGuide, catalog.sourceRevision, additional), /Unrendered/)
+})

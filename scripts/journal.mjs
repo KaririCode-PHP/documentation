@@ -7,7 +7,7 @@ import { admitJournalCatalog, verifyJourneyEvidence, verifyJourneyManifest } fro
 
 const journey = JSON.parse(readFileSync('docs/journal/checkout-journey.json', 'utf8'));
 const fieldGuide = JSON.parse(readFileSync('docs/journal/field-guide-journeys.json', 'utf8'));
-const additional = ['stock-last-unit', 'settlement-reconciliation'].map(name =>
+const additional = ['stock-last-unit', 'settlement-reconciliation', 'catalog-stale-price'].map(name =>
   JSON.parse(readFileSync('docs/journal/' + name + '-journey.json', 'utf8')));
 for (const manifest of [journey, ...additional]) verifyJourneyManifest(manifest);
 

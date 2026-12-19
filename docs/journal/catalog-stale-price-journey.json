@@ -1,0 +1,58 @@
+{
+  "schemaVersion": "0.1",
+  "sourceRevision": "6f9877d7f78a1a6b81d36570742bbfad24a38bd8",
+  "protocol": {
+    "path": "journal/evidence/catalog-protocol.json",
+    "sha256": "7c212371b6d2b7e4fd9b8a0576cbe1da4788790fd338778bf5ebfbe6adcf3551",
+    "record": "journal/evidence/catalog-protocol.sha256"
+  },
+  "journey": {
+    "id": "edicao-de-preco",
+    "businessGoal": "Evitar que uma decisão de preço tomada sobre uma versão antiga sobrescreva outra sem aviso.",
+    "invariants": [
+      "edicao-desatualizada-recusa-escrita",
+      "releitura-antes-de-confirmar",
+      "contrato-descreve-resposta-observada"
+    ]
+  },
+  "episodes": [
+    {
+      "id": "catalog-stale-price",
+      "localeSlugs": {
+        "en": "catalog-stale-price",
+        "pt-BR": "catalog-stale-price"
+      },
+      "symptoms": {
+        "en": [
+          "price change overwritten",
+          "two editors update the same price",
+          "stale ETag returns 412"
+        ],
+        "pt-BR": [
+          "alteração de preço sobrescrita",
+          "dois editores mudam o mesmo preço",
+          "ETag antigo retorna 412"
+        ]
+      },
+      "requires": [],
+      "entryState": "Dois editores leem o mesmo preço e ETag; o primeiro salva antes da tentativa do segundo.",
+      "episodeDecision": "Aceitar a edição desatualizada ou preservar o preço até o editor reler e confirmar?",
+      "cases": [
+        "control_without_precondition",
+        "guarded_with_if_match"
+      ],
+      "invariants": [
+        "edicao-desatualizada-recusa-escrita",
+        "releitura-antes-de-confirmar",
+        "contrato-descreve-resposta-observada"
+      ],
+      "codeRef": "https://github.com/KaririCode-PHP/examples/blob/6f9877d7f78a1a6b81d36570742bbfad24a38bd8/journal/catalog-evidence.mjs",
+      "evidenceRef": "https://github.com/KaririCode-PHP/examples/blob/6f9877d7f78a1a6b81d36570742bbfad24a38bd8/journal/evidence/catalog-observations.jsonl",
+      "limitations": [
+        "Cenário sequencial contra arquivo JSON local, sem evidência de atomicidade sob sobreposição.",
+        "Não é benchmark. A confirmação comparou o resultado ao protocolo da segunda rodada; a evidência exploratória anterior permanece separada.",
+        "Os atributos OpenAPI anunciam a precondição, mas é o handler do RestApi que a executa."
+      ]
+    }
+  ]
+}
