@@ -63,3 +63,16 @@ The same barrier was reused with the contender's request ID set to the winner's 
 **Reader decision:** pause before releasing the first commit and ask whether the duplicate should be treated as sold out. In the second frame, show that the durable request identity, not the current stock count, settles the answer. Expose both paths in equivalent text before adding animation. Keep same-key/different-quantity concurrency and a second implementation outside this claim; the earlier sequential verifier covers the conflict. This is not an exactly-once delivery claim or a performance benchmark.
 
 Reproduced on [Examples CI run 50542797726](https://github.com/KaririCode-PHP/examples/actions/runs/50542797726/job/155954201922) at `db0f0431a8b4d5af0d26604e52e042be1da5bda6`; both result rows were recorded in the verified job log. Do not substitute this result for the historical candidate above.
+
+## Follow-up: editing a stale price
+
+[Examples #75](https://github.com/KaririCode-PHP/examples/pull/75), candidate `191d30e88d76ba65255e062425d005b9b07bc258`, exercises real HTTP against the local REST example. [Job evidence](https://github.com/KaririCode-PHP/examples/actions/runs/50544061259/job/155958154911) captured both controls:
+
+| Second editor's policy | Stale response | Price observed by GET after the attempt | After explicit refresh and retry |
+| --- | --- | --- | --- |
+| No precondition | 200 | 4,900 | The earlier price of 4,500 was overwritten |
+| `If-Match` with the originally read ETag | 412 | 4,500 | 200 with the new ETag; price becomes 4,900 |
+
+Those values are integer minor units. The published PATCH operation exists, but the generated OpenAPI document advertises neither the `If-Match` request header nor the 412 response at this revision. The export exactly matches its checked-in copy, which only proves reproducibility, not that outcomes are documented. [HTTP Semantics, If-Match](https://www.rfc-editor.org/rfc/rfc9110.html#name-if-match) distinguishes the HTTP precondition from a storage mechanism.
+
+Next: describe the behavior at the example's application boundary, regenerate with its official OpenAPI command, then assert the documented header and status using the same probe. Do not add a CLI command for a gap in the example's operation metadata. This is a sequential stale-client comparison, not atomic overlap, throughput or an ORM/database benchmark.
