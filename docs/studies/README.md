@@ -10,6 +10,10 @@ Examples catalog; this index does not add another publishing mechanism.
 | [KC-EX-R03: checkout confirmation recovery](checkout-recovery.md) | Recover the receipt after the server commits but fails before responding | Integrated in Examples; Journal prepared for portal validation |
 | [KC-EX-R08: resumable settlement reconciliation](settlement-reconciliation.md) | Resume a settlement import without double counting or hiding differences | Integrated in Examples; locally reproduced and checked in CI |
 
+## Discovery rounds
+
+- [KC-JRN-R01: source baseline and capability census](journal-capability-baseline-r01.md): immutable repository inventory and evidence crosswalk for checkout, stock and settlement. Discovery only; not a release approval.
+
 ## Triage decisions
 
 - [KC-EX-TEL-01: telemetry gap replay (Português)](telemetry-triage.pt-BR.md):
