@@ -40,3 +40,13 @@ This round rechecked stored evidence and its source; it did **not** rerun those 
 2. **Settlement Journal:** reproduce B01–B08 from the lock and preregister the episode experiment. Admit a second manifesto or the smallest deterministic admission adapter allowed by KC-JRN-SPEC-001, with a mapping from the original protocol/JSONL to the new episode-format evidence. Do not recast old evidence by hand. Verify failure controls (wrong digest, absent case, missing language). Visualize cursor position, durable rows and restart boundaries. Defer competing persistence or streaming claims until equivalence is tested.
 
 The kcli v5.4.0 tag remains on hold. No examples were modified and no portal deploy was performed.
+
+## Follow-up: one scheduled last-unit race
+
+[Examples #73](https://github.com/KaririCode-PHP/examples/pull/73), candidate `99041a352a3431e581198705080542766aaa901b`, adds two cases without changing the stock rule or ORM. The baseline above remains unchanged.
+
+- An otherwise valid request for two units when only one remains was refused; the observer still saw one unit, two prior reservations, and two prior outbox rows.
+- For an independent fresh schema with one unit, PostgreSQL reported the second PHP process blocked by the first reservation's backend before commit. After commit the outcomes were `reserved` and `out_of_stock`. A separate connection verified [0 units, 1 reservation, 1 outbox row] and checked the winner's identity and payload.
+- The [PostgreSQL 17 CI run](https://github.com/KaririCode-PHP/examples/actions/runs/50542421544) also passed separate console runs, negative DevKit adoption control, and untouched manual inventory. All seven workflows dispatched on that candidate passed.
+
+The mechanism is observed blocking, not a sleep-based inference. One controlled schedule does not establish capacity, fairness, other databases, exactly-once delivery, or win rates. A simultaneous repeat of the same intent and a controlled performance comparison remain separate cases.
