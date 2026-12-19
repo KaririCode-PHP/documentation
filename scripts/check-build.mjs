@@ -109,6 +109,16 @@ assert.equal((guide.match(/<h1\b/g)??[]).length,1,'one heading per document page
 console.log('Static output smoke checks passed.');
 
 const catalog = JSON.parse(await readFile(new URL('../generated-journal.json', import.meta.url), 'utf8'));
+assert.ok(catalog.every(entry => entry.journey?.episodeId), 'each listed edition meets the journey admission contract');
+for (const [prefix, locale] of [['/', 'en'], ['/pt-br/', 'pt-BR']]) {
+  const checkout = catalog.filter(entry => entry.locale === locale && entry.journey.id === 'pedido-confirmado');
+  assert.equal(checkout.length, 3, 'three rendered checkout episodes per locale');
+  for (const entry of checkout) {
+    const page = await readFile(root+entry.url+'index.html','utf8');
+    for (const peer of checkout) assert.ok(page.includes('href="'+peer.url+'"'), 'checkout path reachable from any episode');
+    assert.ok(page.includes('aria-current="step"'),'current chapter identified');
+  }
+}
 assert.ok(catalog.length, 'Journal catalog must not be empty');
 for (const [prefix, locale] of [['/', 'en'], ['/pt-br/', 'pt-BR']]) {
   const landing = await readFile(root+prefix+'index.html','utf8');

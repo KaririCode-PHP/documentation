@@ -2,7 +2,12 @@
 import { execFileSync } from 'node:child_process';
 import { copyFileSync, existsSync, mkdirSync, readFileSync, writeFileSync, mkdtempSync, rmSync } from 'node:fs';
 import { join } from 'node:path';
-import { git } from './git.mjs';
+import { git, gitBlob } from './git.mjs';
+import { admitJournalCatalog, verifyJourneyEvidence, verifyJourneyManifest } from '../journal-journey.mjs';
+
+const journey = JSON.parse(readFileSync('docs/journal/checkout-journey.json', 'utf8'));
+const fieldGuide = JSON.parse(readFileSync('docs/journal/field-guide-journeys.json', 'utf8'));
+verifyJourneyManifest(journey);
 
 const { revision } = JSON.parse(readFileSync('registry/journal.json'));
 if (!/^[0-9a-f]{40}$/.test(revision)) throw Error('Expected an examples commit SHA');
@@ -13,6 +18,12 @@ try {
   git(root, ['fetch', '--depth=1', 'https://github.com/KaririCode-PHP/examples.git', revision]);
   if (git(root, ['rev-parse', 'FETCH_HEAD']) !== revision) throw Error('Unexpected examples revision');
   git(root, ['checkout', '-q', '--detach', revision]);
+  // KC-JRN-SPEC-001 X03: the journey cites evidence at its own pinned commit.
+  const evidenceRevision = journey.sourceRevision;
+  git(root, ['fetch', '--depth=1', 'https://github.com/KaririCode-PHP/examples.git', evidenceRevision]);
+  if (git(root, ['rev-parse', 'FETCH_HEAD']) !== evidenceRevision) throw Error('Unexpected journey evidence revision');
+  const evidence = verifyJourneyEvidence(journey, path => gitBlob(root, evidenceRevision, path));
+  console.log('Journey evidence verified at ' + evidenceRevision.slice(0, 7) + ': ' + evidence.files + ' files, ' + evidence.cases + ' cases.');
   const cwd = join(root, 'journal');
   const env = {};
   for (const key of ['PATH','HOME','HTTPS_PROXY','HTTP_PROXY','NO_PROXY','https_proxy','http_proxy','no_proxy','npm_config_cache','NODE_EXTRA_CA_CERTS']) {
@@ -52,7 +63,7 @@ try {
         return 'href="'+prefix+target.key+'/'+(fragment ?? '')+'"';
       });
   }
-  writeFileSync('generated-journal.json',JSON.stringify(catalog));
+  writeFileSync('generated-journal.json',JSON.stringify(admitJournalCatalog(catalog, journey, fieldGuide, revision)));
 } finally {
   rmSync(root, {recursive:true,force:true});
 }

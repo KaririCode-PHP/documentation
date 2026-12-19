@@ -1,6 +1,6 @@
 # KC-JRN-SPEC-001 · Jornadas de System Design no KaririCode Journal
 
-**Versão:** 0.1.0 · **Status:** proposta com piloto funcional; sem implementação no portal · **Data:** 18/12/2026
+**Versão:** 0.3.0 · **Status:** piloto no portal (os três episódios do checkout são artigos do Journal em EN e PT-BR, com navegação entre capítulos); cliente do E02 e D-01 decididos com a coleta KC-JRN-EXP-002; hub de jornadas e índice por sintoma ainda propostos · **Data:** 18/12/2026
 **Escopo:** padrão editorial, experiência navegável, contrato de evidência e integração com o portal. Não altera ARFA, a especificação central do KaririCode ou a API do Framework.
 
 ## 1. Decisão
@@ -46,7 +46,7 @@ A prosa dá contexto; números e código recebem links para auditoria. Frases cu
 
 ## 3. Experiência, URLs e estados
 
-**Hub:** entrada “Seguir uma jornada” e entrada “Encontrar meu problema”. Exemplo proposto: `/pt-br/journal/jornadas/` e `/journal/journeys/`. Cada mapa lista o que o leitor sabe ao começar e o que pode decidir ao terminar. Busca indexa sintoma, situação e conceito, com rótulos humanos.
+**Hub:** entrada “Seguir uma jornada” e entrada “Encontrar meu problema”. Exemplo proposto: `/pt-br/journal/jornadas/` e `/journal/journeys/`. Cada mapa lista o que o leitor sabe ao começar e o que pode decidir ao terminar. Busca indexa sintoma, situação e conceito, com rótulos humanos. Situação atual: o hub e a busca por sintoma não existem; os episódios publicados usam as rotas de artigo do Journal (`/journal/<slug>/` e `/pt-br/journal/<slug>/`).
 
 **Episódio:** rota por slug editorial estável, com anterior/próximo e retorno ao mapa; o índice de problemas referencia a mesma URL. URL compartilhada abre episódio/cena válidos. Estado efêmero da simulação não substitui o texto e não depende de conta. Slugs antigos permanecem válidos por alias/redirect; locale tem canonical próprio e alternates quando há par real.
 
@@ -66,9 +66,17 @@ Separação de responsabilidades:
 | **Documentation** | protocolo versionado, decisão, metadados, origem e evidências brutas (ou links perenes) | uma segunda cópia do código executável |
 | **Journal** | narrativa, interação, resumo de resultados e links para código/evidência | resultado inventado pela animação ou métricas manuais sem origem |
 
-Campos mínimos: `schemaVersion`, `journey.id`, `businessGoal`, `invariants[]`, `episodes[]`; por episódio, `id`, `localeSlugs`, `symptoms[]`, `entryState`, `episodeDecision`, `scenarios[]`, `codeRef`, `evidenceRef`, `limitations[]`. Evidência identifica versão, SHA do protocolo, identidade do caso e execução. Simulação declara cenário e aponta quais etapas são ilustrativas. Cenas não executam regras de negócio: interpretam estados e evidências.
+Campos do manifesto (`schemaVersion` 0.1), conferidos por `verifyJourneyManifest` em `journal-journey.mjs`:
 
-**Invariantes da série:** IDs são únicos; atalhos resolvem episódio; referências anteriores formam grafo acíclico; todo episódio define entrada independente; todo estado mostrado como medido tem caso executado; escolhas ainda não executadas recebem status explícito; nenhum agregado implica representatividade de produção.
+- **Raiz:** `schemaVersion`, `sourceRevision` (commit do Examples, 40 hex) e `protocol`, com `path`, `sha256` e `record` (o arquivo em que o executor gravou o SHA do protocolo usado na coleta).
+- **`journey`:** `id`, `businessGoal` e `invariants[]`.
+- **Por episódio:** `id`; `localeSlugs` e `symptoms`, ambos por idioma (`en` e `pt-BR`); `requires[]`; `entryState`; `episodeDecision`; `cases[]`, com os IDs de caso do protocolo; `invariants[]`, subconjunto das invariantes da jornada; `codeRef`; `evidenceRef`; `limitations[]`.
+
+A ordem do array é a ordem de leitura: um episódio só exige episódios anteriores. `codeRef` e `evidenceRef` apontam para a `sourceRevision`, com caminho sem segmentos `.` ou `..`. Opções, oráculo e recomendação de cada episódio ficam no JSON da história no Examples (`journal/*.json`), que o portal renderiza; o manifesto aponta para a evidência e não duplica esse conteúdo.
+
+A evidência é identificada pela revisão (`sourceRevision`), pelo SHA do protocolo (`protocol.sha256`, conferido contra o arquivo e contra `protocol.record`) e pela identidade do caso (`cases[]`, conferida contra as linhas do JSONL). As linhas não trazem identificador de execução: a execução é o próprio arquivo, e a segunda coleta (`jornada-repeticao.jsonl`) é idêntica. Simulação declara cenário e aponta quais etapas são ilustrativas. Cenas não executam regras de negócio: interpretam estados e evidências.
+
+**Invariantes da série:** IDs e slugs são únicos por idioma; as referências entre episódios formam grafo acíclico e seguem a ordem do array; toda invariante da jornada é exercitada por algum episódio; todo episódio define entrada independente; todo caso citado está pré-registrado no protocolo e tem linhas `observed_as_expected` na evidência; todo arquivo citado existe na revisão; escolhas ainda não executadas recebem status explícito; nenhum agregado implica representatividade de produção. Os testes unitários conferem a estrutura sem rede. O prebuild (`scripts/journal.mjs`) busca a `sourceRevision` e confere arquivos, protocolo e casos antes de gerar o Journal. Atalhos para episódio dependem do hub, ainda não implementado.
 
 **Rastreio de issues:** link, versão do relato, comportamento observado, regra comprovada ou inferida, como reproduzir em versão relevante e classificação (defeito, configuração/uso, documentação, comportamento deliberado, já corrigido ou não reproduzido). Anonimizar fixtures; não copiar dados pessoais ou logs sensíveis. Mesmo quando a pilha é concorrente, não atribuir à biblioteca um defeito reproduzido apenas no código de aplicação. O piloto desta proposta usa o caso corporativo e o laboratório já existentes; não é uma alegação nova sobre um issue de concorrente.
 
@@ -80,7 +88,7 @@ Campos mínimos: `schemaVersion`, `journey.id`, `businessGoal`, `invariants[]`, 
 |---|---|---|
 | E01 · Da confirmação ao recibo | Em que momento podemos emitir o recibo? | Pedido pendente → pago; estoque 5 → 3; um recibo e um registro de saída; HTTP 201. |
 | E02 · Gravou, mas não respondeu | Rejeitar, devolver o mesmo recibo ou encaminhar para consulta? | É possível preservar o estado sem recuperar o recibo. Diferenciar o canal de recuperação. |
-| E03 · Mesma operação, outro conteúdo | É nova intenção ou retry? | Mudança de valor, moeda, pedido ou segundo pagamento gera conflito sem alterações. |
+| E03 · Mesma operação, outro conteúdo | É nova intenção ou retry? | Mudança de valor, moeda, pedido ou segundo pagamento gera conflito sem alterações: HTTP 422 (D-01). |
 
 **Identidade:** `k = (loja, provedor, id_pagamento, operação)`; o ID de entrega não participa. **Intenção do pagamento na fixture:** `p = (pedido, centavos, moeda)`. Armazenamento abstrato `S = (pedidos, estoque, recibos, outbox)`. Um evento em outbox significa registro, não entrega ao broker.
 
@@ -88,10 +96,14 @@ Para a transição `T(S, k, p)`:
 
 - **Aceitar:** se a confirmação for elegível e inédita, aplicar exatamente uma baixa de duas unidades e criar exatamente um recibo e um registro de saída na mesma transação.
 - **Repetir:** se existe recibo para `k` e a intenção coincide, `S' = S`; o modo de resposta depende da alternativa.
-- **Conflitar:** se a mesma identidade referir-se a outra intenção, ou houver outro pagamento para o pedido já confirmado, `S' = S` e HTTP 409 com erro de conflito.
+- **Conflitar:** se a mesma identidade referir-se a outra intenção, ou houver outro pagamento para o pedido já confirmado, `S' = S` e HTTP 422 `conflicting_confirmation` (D-01).
 - **Queda pré-commit:** estado durável não muda; retry válido pode concluir como primeira aceitação.
 - **Queda pós-commit e pré-resposta:** estado durável já mudou; retry não altera o estado nem cria outro recibo.
 - **Sobreposição local:** dois PIDs distintos alcançam a barreira antes de liberar a primeira transação; só uma aceitação. Não equivale a certificação distribuída.
+
+**Cliente do E02 (decidido na 0.3.0).** Quem chama o endpoint é o serviço de checkout ou de integração de pagamentos do próprio lojista. Ele já recebeu a confirmação do provedor, precisa do recibo para seguir (mostrar ao comprador, notificar) e repete o POST com outro `event_id` depois de um timeout. O webhook do provedor não chama este endpoint: um receptor de webhook responde 2xx ao provedor logo depois de gravar a mensagem e processa depois, como a Stripe recomenda. Assim, o reenvio que um 4xx provoca em remetentes de webhook (a Stripe reenvia por até três dias em produção) fica fora deste endpoint. Com esse cliente, o critério do E02 continua sendo recuperar o recibo no mesmo canal, e a recomendação continua sendo B. O protocolo KC-JRN-EXP-002 registra esse cliente no campo `caller`.
+
+**D-01 · código do conflito (decidido na 0.3.0): 422.** Mesma identidade com outra intenção, ou segundo pagamento para o pedido já pago, responde 422 `conflicting_confirmation`, sem alterar o estado. O RFC 9110 admite os dois códigos: o 409 descreve um conflito com o estado atual que o usuário talvez resolva e reenvie; o 422, um conteúdo entendido cujas instruções não podem ser processadas. O desempate vem do draft-ietf-httpapi-idempotency-key-header-08, que usa 422 para chave reaproveitada com outro conteúdo e reserva o 409 para requisição original ainda em andamento, que o cliente repete depois. Aqui o `payment_id` faz o papel dessa chave, e reenviar o mesmo conteúdo nunca vai dar certo: a confirmação original é definitiva, e uma correção legítima é outra operação. Regra para o cliente: 2xx é concluído; 409 ou 503 com `Retry-After` é tentar depois; 422 é não reenviar o mesmo conteúdo e escalar. O draft ainda não é RFC, e a chave aqui vai no corpo, não no header `Idempotency-Key`: a decisão alinha o vocabulário, não declara conformidade. Consequência para as alternativas: o 409 `already_confirmed` de A e C diz "tente depois" para uma operação já concluída, mais um motivo para B. Fora do laboratório, `starter/postgres` no Examples ainda responde 409 a uma chave reaproveitada com outro conteúdo; alinhá-lo é uma mudança separada.
 
 **Escolha de implementação:** reutilizar caso de uso e lock do checkout com Framework 6.1.0. HTTP entra pelo router/kernel; a política de retorno não invade a regra; read-only no CLI não altera a confirmação; SQLite garante a transação nas condições testadas. A comparação controla exatamente o que muda: política de retorno na repetição ou consulta do operador. O adaptador comparativo é restrito ao harness.
 
@@ -99,17 +111,17 @@ Para a transição `T(S, k, p)`:
 
 ### X01 · Correção e recuperação (executado)
 
-Protocolo [protocolo JSON](https://github.com/KaririCode-PHP/examples/blob/eeffcabd2ea3844e9c468ab4962eac71e31e39d8/field-guide/labs/checkout-recovery/protocolo.json) congelado por SHA-256 antes da coleta válida. Três alternativas × cinco cenários. O controle A rejeita repetição já aplicada sem recuperar no fluxo; B devolve HTTP 200 e recibo original; C rejeita repetição e permite recuperar o recibo com o CLI do operador local. A e C compartilham a resposta pública: a diferença é o fluxo operacional, não outro algoritmo de escrita.
+Duas coletas, cada uma com o protocolo congelado por SHA-256 e versionado antes da coleta válida. A [KC-JRN-EXP-001](https://github.com/KaririCode-PHP/examples/blob/eeffcabd2ea3844e9c468ab4962eac71e31e39d8/field-guide/labs/checkout-recovery/protocolo.json) (`543eb7b1…`, revisão `eeffcab`) respondia 409 ao conflito. A [KC-JRN-EXP-002](https://github.com/KaririCode-PHP/examples/blob/6f16e0e7ba3b87fc09767a0450154bf1755b0caa/field-guide/labs/checkout-recovery/protocolo-002.json) (`60ad6e5a…`, revisão `6f16e0e`) registra o cliente do E02 e pré-registra o 422 da D-01. Trocando 422 por 409 nas linhas de `different_intent`, o JSONL da EXP-002 fica idêntico ao da EXP-001: só o código do conflito mudou. A ficha da jornada aponta para a EXP-002. Três alternativas × cinco cenários. O controle A rejeita repetição já aplicada sem recuperar no fluxo; B devolve HTTP 200 e recibo original; C rejeita repetição e permite recuperar o recibo com o CLI do operador local. A e C compartilham a resposta pública: a diferença é o fluxo operacional, não outro algoritmo de escrita.
 
 Objetivo obrigatório do piloto: **recuperação automática no mesmo canal, sem segundo lançamento**. Se for eliminado, a recomendação muda. Com recuperação em nível de operador, C é viável dentro do laboratório; não é equivalente a B para o cliente HTTP. Contabilizar passos de protocolo não é provar menor latência. Congelar contrato e validar estado após cada caso evita que HTTP 200 sozinho passe no teste.
 
 ### X02 · Controle de regressão do exemplo (executado)
 
-Reexecutar o contrato anterior de seis cenários, sem a política comparativa, no adaptador KaririCode original. Se houver falha, não avançar com o piloto; o novo episódio não pode perder as garantias do anterior. Guardar também o teste de timeout de bloqueio isolado quando disponível. Este controle não compara stacks.
+Reexecutar o contrato anterior de seis cenários, sem a política comparativa, no adaptador KaririCode original. Se houver falha, não avançar com o piloto; o novo episódio não pode perder as garantias do anterior. Guardar também o teste de timeout de bloqueio isolado quando disponível. Este controle não compara stacks. Na EXP-002, o contrato executado é o KC-EX-R03 0.2.0 (`contract-v2.json`, `24782da3…`), igual ao 0.1.0 exceto pelo status do P04 (422); os seis casos passaram, e o bloqueio continuou respondendo 503 com `Retry-After: 1`. O `contract.json` 0.1.0 fica preservado byte a byte como registro da Rodada 3.
 
-### X03 · Integridade do padrão editorial (executado no pacote)
+### X03 · Integridade do padrão editorial (executado no Documentation)
 
-O pacote piloto verificou IDs, referências, pré-requisitos acíclicos e correspondência com o JSONL do laboratório. Este repositório verifica a ficha e suas referências imutáveis sem baixar evidência durante os testes unitários. Controles negativos: quebrar referência de episódio, introduzir ciclo, atribuir resultado a caso inexistente e apontar para arquivo de origem inexistente. Reabrir a saída em cópia limpa antes de integrar ao portal. Um linter não decide se o texto é claro ou a evidência é suficiente.
+O README de resultados fixado em `eeffcab` cita um `validacao.log` que nunca foi publicado, e o validador do pacote piloto não está em nenhum repositório. A verificação passou a morar aqui. Os testes de `journal-journey.test.mjs` rodam sem rede e rejeitam: referência a episódio inexistente, ciclo, episódio fora da ordem de `requires`, `requires` ausente, slug duplicado, evidência presa a branch, caminho com `..`, invariante sem episódio, invariante desconhecida, caso fora do protocolo, caso sem linha na evidência, linha que não foi `observed_as_expected`, arquivo inexistente na revisão e protocolo com SHA divergente. O prebuild repete as checagens de evidência contra a `sourceRevision` real antes de gerar o Journal, e o build falha se algo divergir. Um linter não decide se o texto é claro ou a evidência é suficiente.
 
 ### X04 · Usabilidade e transferência (protocolo, não executado com pessoas)
 
@@ -126,15 +138,22 @@ Só compare alternativas com o mesmo requisito funcional. Se o objetivo é recup
 3. **Redação:** fatos e limites revisados; comparar de maneira justa. PT-BR/EN só liberados quando ambos estiverem completos.
 4. **Build:** validar schema, referências, links, comandos, publicação/versionamento; rodar navegação, teclado, celular, movimento reduzido e JS desligado. Separar teste de navegador e validação de compreensão por pessoas.
 5. **Adoção:** aprovar piloto com leitores antes de expandir. Evoluir manifesto compatível antes de romper schemas/rotas. Usar os gates já aplicáveis de Examples/Documentation e do DevKit; não declarar conformidade de perfil de componente num laboratório.
-6. **Operação:** integração via revisão de PR separada. Publicação exige build verificado, aprovação, via Hostinger MCP e smoke das rotas; não ocorreu nesta entrega.
+6. **Operação:** integração via revisão de PR separada. Publicação exige build verificado, aprovação, envio pela Hostinger MCP e smoke das rotas com `scripts/journal-live-smoke.mjs`.
 
 **Pronto para integrar** não significa **no ar**. Para promoção no menu, as duas entradas e os episódios precisam responder corretamente, com os links do código e feedback da navegação verificados. Se o primeiro leitor entende o resultado mas não encontra o PHP, corrigir a experiência antes de acrescentar outro capítulo.
 
 ## Artefatos do piloto
 
 - [Ficha dos três episódios](checkout-journey.json)
-- [Resultado, comandos e escopo](https://github.com/KaririCode-PHP/examples/blob/eeffcabd2ea3844e9c468ab4962eac71e31e39d8/field-guide/labs/checkout-recovery/results/journal-journey/README.pt-BR.md)
-- [Casos brutos](https://github.com/KaririCode-PHP/examples/blob/eeffcabd2ea3844e9c468ab4962eac71e31e39d8/field-guide/labs/checkout-recovery/results/journal-journey/jornada.jsonl)
+- [Resultado da EXP-002, comandos e escopo](https://github.com/KaririCode-PHP/examples/blob/6f16e0e7ba3b87fc09767a0450154bf1755b0caa/field-guide/labs/checkout-recovery/results/journal-journey-002/README.pt-BR.md)
+- [Casos brutos da EXP-002](https://github.com/KaririCode-PHP/examples/blob/6f16e0e7ba3b87fc09767a0450154bf1755b0caa/field-guide/labs/checkout-recovery/results/journal-journey-002/jornada.jsonl)
+- [Resultado da EXP-001](https://github.com/KaririCode-PHP/examples/blob/eeffcabd2ea3844e9c468ab4962eac71e31e39d8/field-guide/labs/checkout-recovery/results/journal-journey/README.pt-BR.md) e [casos brutos](https://github.com/KaririCode-PHP/examples/blob/eeffcabd2ea3844e9c468ab4962eac71e31e39d8/field-guide/labs/checkout-recovery/results/journal-journey/jornada.jsonl), com o conflito em 409
+
+## Admissão de todos os artigos
+
+O [manifesto dos casos do Field Guide](field-guide-journeys.json) classifica Compra, Telemetria e Workspace como casos independentes de decisão. Eles não usam artificialmente o mesmo sistema do checkout de confirmações. Um caso de decisão exige problema, previsão, evidência do comportamento testado e o limite da recomendação. Uma alternativa hipotética fica identificada como não medida. A animação não substitui o PHP, os testes ou a revisão editorial.
+
+O portal admite apenas episódios reconhecidos e renderizados em ambos os idiomas. Os três capítulos do checkout usam as mesmas referências de laboratório, entradas locais e URLs estáveis. A navegação não aponta para artigos que o catálogo não gerou.
 
 ## Referências de desenho
 
@@ -142,4 +161,7 @@ Só compare alternativas com o mesmo requisito funcional. Se o objetivo é recup
 - [Checkout Recovery do KaririCode](https://github.com/KaririCode-PHP/examples/tree/main/field-guide/labs/checkout-recovery): caso e implementação pública de origem.
 - [Idempotent Receiver](https://www.enterpriseintegrationpatterns.com/patterns/messaging/IdempotentReceiver.html): vocabulário para entregas repetidas, não solução automática da regra de negócio.
 - [Stripe: tratamento de eventos duplicados](https://docs.stripe.com/webhooks#handle-duplicate-events): evidência pública da classe de problema; não descreve a execução deste piloto.
+- [Stripe: reenvio automático](https://docs.stripe.com/webhooks#automatic-retries): respostas 4xx contam como entrega falha, e o reenvio dura até três dias em produção.
+- [draft-ietf-httpapi-idempotency-key-header-08](https://www.ietf.org/archive/id/draft-ietf-httpapi-idempotency-key-header-08.html): rascunho do IETF; 422 para chave reaproveitada com outro conteúdo e 409 para requisição original ainda em andamento.
+- [RFC 9110, §15.5.10 (409) e §15.5.21 (422)](https://www.rfc-editor.org/rfc/rfc9110.html#section-15.5.10): semântica dos dois códigos considerados na D-01.
 - [WCAG 2.2](https://www.w3.org/TR/WCAG22/): referência de critérios de acessibilidade.

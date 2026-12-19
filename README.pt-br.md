@@ -24,6 +24,7 @@ dos componentes permanecem como fontes de verdade.
 - [Recursos](#recursos)
 - [Requisitos](#requisitos)
 - [Instalação](#instalação)
+- [Engineering Journal](#engineering-journal)
 - [Uso](#uso)
 - [Centros de engenharia](#centros-de-engenharia)
 - [Registro de componentes](#registro-de-componentes)
@@ -96,6 +97,30 @@ npm ci
 
 O repositório é um projeto de site estático, não um pacote Composer ou npm
 publicado. O grafo de dependências está em [package-lock.json](package-lock.json).
+
+## Engineering Journal
+
+A [KC-JRN-SPEC-001](docs/journal/KC-JRN-SPEC-001.md) define as jornadas de
+System Design. A jornada do checkout publica três episódios em inglês e
+português: `checkout-confirmation`, `checkout-recovery` e `checkout-conflict`.
+O prebuild só os admite se o [manifesto da jornada](docs/journal/checkout-journey.json)
+bater com a evidência fixada no Examples: arquivos citados, SHA-256 do protocolo
+e casos observados. O hub de jornadas e o índice por sintoma ainda são propostas.
+
+As páginas iniciais destacam os [artigos em inglês](https://kariricode.org/journal/)
+e em [português do Brasil](https://kariricode.org/pt-br/journal/). Os dois usam
+o [código-fonte do Examples](https://github.com/KaririCode-PHP/examples/tree/main/journal);
+edite ali as demonstrações, as traduções e as especificações de fluxo. O
+[catálogo de estudos de engenharia](docs/studies/README.md) reúne a evidência
+reproduzível por trás de alguns tutoriais.
+
+Depois do merge no Examples, revise as mudanças no script de build, no lockfile,
+no HTML e nos assets de navegador antes de fixar o SHA do merge em
+`registry/journal.json` por PR. O prebuild e o predev buscam esse commit exato,
+rodam o gerador com dependências travadas e descartam o checkout. O portal
+estático resultante inclui diagramas, transcrições, fontes e licenças locais.
+Publique o diretório `dist` verificado como uma unidade; a hospedagem não precisa
+de processo Node nem de acesso ao GitHub em tempo de execução.
 
 ## Uso
 

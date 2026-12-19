@@ -16,6 +16,8 @@ Retirei apenas a entrada HTTP do KaririCode e liguei o mesmo caso de uso a um ad
 | P06: processo cai antes do commit | Estado pendente; retry 201 | Igual |
 | Espera real pelo bloqueio SQLite | 503 + Retry-After: 1; retry 200 | Igual |
 
+Atualização de 18/12/2026: desde a coleta KC-JRN-EXP-002 (decisão D-01 da [KC-JRN-SPEC-001](../journal/KC-JRN-SPEC-001.md)), o P04 responde 422 em vez de 409, sem alterar o estado. Os demais resultados da tabela valem como registrados na revisão `d31c447`.
+
 Os resultados dos cenários foram idênticos fora do identificador do adaptador. O teste não mede desempenho. PHP 8.4.28, SQLite 3.46.1 e processos Linux locais, sem provedor autenticado, sem broker e sem dados ou tráfego reais. P05 comprova sobreposição das requisições; o timeout de bloqueio foi exercitado no teste adicional, não inferido de P05.
 
 ## O que fica em cada camada

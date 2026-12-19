@@ -1,5 +1,11 @@
 {
   "schemaVersion": "0.1",
+  "sourceRevision": "6f16e0e7ba3b87fc09767a0450154bf1755b0caa",
+  "protocol": {
+    "path": "field-guide/labs/checkout-recovery/protocolo-002.json",
+    "sha256": "60ad6e5afe43e843ff0a769d247dd97a54616e3ad3a512ad7518ce61e951d464",
+    "record": "field-guide/labs/checkout-recovery/results/journal-journey-002/protocolo.sha256"
+  },
   "journey": {
     "id": "pedido-confirmado",
     "businessGoal": "Confirmar um pedido sem perder o recibo nem duplicar a baixa",
@@ -14,19 +20,31 @@
     {
       "id": "confirmacao",
       "localeSlugs": {
-        "pt-BR": "da-confirmacao-ao-recibo"
+        "en": "checkout-confirmation",
+        "pt-BR": "checkout-confirmation"
       },
-      "symptoms": [
-        "por onde passa uma confirmação"
-      ],
+      "symptoms": {
+        "en": [
+          "how a confirmation is recorded",
+          "when to send a receipt"
+        ],
+        "pt-BR": [
+          "por onde passa uma confirmação"
+        ]
+      },
       "requires": [],
       "entryState": "Pedido pendente, estoque com 5 unidades.",
       "episodeDecision": "Quando responder com o recibo?",
       "cases": [
         "normal"
       ],
-      "codeRef": "https://github.com/KaririCode-PHP/examples/blob/eeffcabd2ea3844e9c468ab4962eac71e31e39d8/field-guide/labs/checkout-recovery/src/Checkout.php",
-      "evidenceRef": "https://github.com/KaririCode-PHP/examples/blob/eeffcabd2ea3844e9c468ab4962eac71e31e39d8/field-guide/labs/checkout-recovery/results/journal-journey/jornada.jsonl",
+      "invariants": [
+        "estoque-uma-vez",
+        "um-recibo",
+        "uma-outbox"
+      ],
+      "codeRef": "https://github.com/KaririCode-PHP/examples/blob/6f16e0e7ba3b87fc09767a0450154bf1755b0caa/field-guide/labs/checkout-recovery/src/Checkout.php",
+      "evidenceRef": "https://github.com/KaririCode-PHP/examples/blob/6f16e0e7ba3b87fc09767a0450154bf1755b0caa/field-guide/labs/checkout-recovery/results/journal-journey-002/jornada.jsonl",
       "limitations": [
         "A confirmação já chegou de um provedor simulado."
       ]
@@ -34,12 +52,20 @@
     {
       "id": "resposta-perdida",
       "localeSlugs": {
-        "pt-BR": "resposta-perdida"
+        "en": "checkout-recovery",
+        "pt-BR": "checkout-recovery"
       },
-      "symptoms": [
-        "o pedido gravou mas a resposta se perdeu",
-        "a tentativa expirou"
-      ],
+      "symptoms": {
+        "en": [
+          "payment recorded but no reply",
+          "response timed out",
+          "recover a lost receipt"
+        ],
+        "pt-BR": [
+          "o pedido gravou mas a resposta se perdeu",
+          "a tentativa expirou"
+        ]
+      },
       "requires": [
         "confirmacao"
       ],
@@ -50,8 +76,13 @@
         "before_commit",
         "overlap"
       ],
-      "codeRef": "https://github.com/KaririCode-PHP/examples/blob/eeffcabd2ea3844e9c468ab4962eac71e31e39d8/field-guide/labs/checkout-recovery/tests/JourneyHttp.php",
-      "evidenceRef": "https://github.com/KaririCode-PHP/examples/blob/eeffcabd2ea3844e9c468ab4962eac71e31e39d8/field-guide/labs/checkout-recovery/results/journal-journey/jornada.jsonl",
+      "invariants": [
+        "estoque-uma-vez",
+        "um-recibo",
+        "uma-outbox"
+      ],
+      "codeRef": "https://github.com/KaririCode-PHP/examples/blob/6f16e0e7ba3b87fc09767a0450154bf1755b0caa/field-guide/labs/checkout-recovery/tests/JourneyHttp.php",
+      "evidenceRef": "https://github.com/KaririCode-PHP/examples/blob/6f16e0e7ba3b87fc09767a0450154bf1755b0caa/field-guide/labs/checkout-recovery/results/journal-journey-002/jornada.jsonl",
       "limitations": [
         "Queda de processo local, não desligamento da máquina.",
         "A consulta CLI não substitui recuperação HTTP."
@@ -60,12 +91,19 @@
     {
       "id": "conflito",
       "localeSlugs": {
-        "pt-BR": "mesma-chave-outro-conteudo"
+        "en": "checkout-conflict",
+        "pt-BR": "checkout-conflict"
       },
-      "symptoms": [
-        "mesma chave mas outro valor",
-        "segundo pagamento para o mesmo pedido"
-      ],
+      "symptoms": {
+        "en": [
+          "same payment key different amount",
+          "second payment for the same order"
+        ],
+        "pt-BR": [
+          "mesma chave mas outro valor",
+          "segundo pagamento para o mesmo pedido"
+        ]
+      },
       "requires": [
         "resposta-perdida"
       ],
@@ -74,12 +112,17 @@
       "cases": [
         "different_intent"
       ],
-      "codeRef": "https://github.com/KaririCode-PHP/examples/blob/eeffcabd2ea3844e9c468ab4962eac71e31e39d8/field-guide/labs/checkout-recovery/src/Checkout.php",
-      "evidenceRef": "https://github.com/KaririCode-PHP/examples/blob/eeffcabd2ea3844e9c468ab4962eac71e31e39d8/field-guide/labs/checkout-recovery/results/journal-journey/jornada.jsonl",
+      "invariants": [
+        "conflito-sem-mutacao",
+        "estoque-uma-vez",
+        "um-recibo",
+        "uma-outbox"
+      ],
+      "codeRef": "https://github.com/KaririCode-PHP/examples/blob/6f16e0e7ba3b87fc09767a0450154bf1755b0caa/field-guide/labs/checkout-recovery/src/ConfirmationEndpoint.php",
+      "evidenceRef": "https://github.com/KaririCode-PHP/examples/blob/6f16e0e7ba3b87fc09767a0450154bf1755b0caa/field-guide/labs/checkout-recovery/results/journal-journey-002/jornada.jsonl",
       "limitations": [
         "Não valida autenticação real do provedor."
       ]
     }
-  ],
-  "sourceRevision": "eeffcabd2ea3844e9c468ab4962eac71e31e39d8"
+  ]
 }
