@@ -174,7 +174,7 @@ export function attachJourneyEpisode(entry, manifest) {
   }
 }
 
-export function admitJournalCatalog(catalog, checkout, fieldGuide, revision) {
+export function admitJournalCatalog(catalog, checkout, fieldGuide, revision, additional = []) {
   if (fieldGuide.schemaVersion !== '0.1' || !/^[0-9a-f]{40}$/.test(revision)) {
     throw Error('Invalid Field Guide journey manifest or revision')
   }
@@ -191,6 +191,10 @@ export function admitJournalCatalog(catalog, checkout, fieldGuide, revision) {
     }
   }
   admit(checkout)
+  for (const manifest of additional) {
+    verifyJourneyManifest(manifest)
+    admit(manifest)
+  }
   for (const { episodes, ...journey } of fieldGuide.journeys) {
     admit({ schemaVersion: fieldGuide.schemaVersion, journey, episodes: episodes.map(e => {
       const relativeFile = path => /^(?:src|tests)\/[A-Za-z0-9/_-]+\.php$/.test(path)

@@ -1,0 +1,58 @@
+{
+  "schemaVersion": "0.1",
+  "sourceRevision": "7bc5f502974fe3c2fc5f66880f378eee99fce52e",
+  "protocol": {
+    "path": "labs/orm-stock-reservation/evidence/last-unit/protocol.json",
+    "sha256": "4043fa20d119b711972f6e741240d67155cc6d4c91e729a0e8cd78d327882b37",
+    "record": "labs/orm-stock-reservation/evidence/last-unit/protocol.sha256"
+  },
+  "journey": {
+    "id": "estoque-ultima-unidade",
+    "businessGoal": "Reservar a última unidade sem aceitar duas compras nem recusar uma repetição válida",
+    "invariants": [
+      "saldo-nao-negativo",
+      "uma-reserva",
+      "um-evento",
+      "repeticao-sem-escrita"
+    ]
+  },
+  "episodes": [
+    {
+      "id": "stock-last-unit",
+      "localeSlugs": {
+        "en": "stock-last-unit",
+        "pt-BR": "stock-last-unit"
+      },
+      "symptoms": {
+        "en": [
+          "two buyers for the last unit",
+          "retry after stock reaches zero"
+        ],
+        "pt-BR": [
+          "dois pedidos pela última unidade",
+          "repetir pedido com estoque zerado"
+        ]
+      },
+      "requires": [],
+      "entryState": "Uma unidade, dois processos PHP e uma transação ainda aberta no PostgreSQL.",
+      "episodeDecision": "A segunda solicitação representa uma compra nova ou repete uma intenção já confirmada?",
+      "cases": [
+        "distinct_intent",
+        "same_intent"
+      ],
+      "invariants": [
+        "saldo-nao-negativo",
+        "uma-reserva",
+        "um-evento",
+        "repeticao-sem-escrita"
+      ],
+      "codeRef": "https://github.com/KaririCode-PHP/examples/blob/7bc5f502974fe3c2fc5f66880f378eee99fce52e/labs/orm-stock-reservation/bin/verify-concurrency.php",
+      "evidenceRef": "https://github.com/KaririCode-PHP/examples/blob/7bc5f502974fe3c2fc5f66880f378eee99fce52e/labs/orm-stock-reservation/evidence/last-unit/observations.jsonl",
+      "limitations": [
+        "Dois fluxos controlados em PostgreSQL com um SKU; não mede vazão nem latência.",
+        "A gravação do outbox não prova entrega ao broker nem exatamente uma vez.",
+        "Quantidade diferente sob a mesma chave foi verificada apenas no teste sequencial."
+      ]
+    }
+  ]
+}

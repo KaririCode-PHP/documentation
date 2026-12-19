@@ -7,7 +7,8 @@ import { admitJournalCatalog, verifyJourneyEvidence, verifyJourneyManifest } fro
 
 const journey = JSON.parse(readFileSync('docs/journal/checkout-journey.json', 'utf8'));
 const fieldGuide = JSON.parse(readFileSync('docs/journal/field-guide-journeys.json', 'utf8'));
-verifyJourneyManifest(journey);
+const stock = JSON.parse(readFileSync('docs/journal/stock-last-unit-journey.json', 'utf8'));
+for (const manifest of [journey, stock]) verifyJourneyManifest(manifest);
 
 const { revision } = JSON.parse(readFileSync('registry/journal.json'));
 if (!/^[0-9a-f]{40}$/.test(revision)) throw Error('Expected an examples commit SHA');
@@ -19,11 +20,15 @@ try {
   if (git(root, ['rev-parse', 'FETCH_HEAD']) !== revision) throw Error('Unexpected examples revision');
   git(root, ['checkout', '-q', '--detach', revision]);
   // KC-JRN-SPEC-001 X03: the journey cites evidence at its own pinned commit.
-  const evidenceRevision = journey.sourceRevision;
-  git(root, ['fetch', '--depth=1', 'https://github.com/KaririCode-PHP/examples.git', evidenceRevision]);
-  if (git(root, ['rev-parse', 'FETCH_HEAD']) !== evidenceRevision) throw Error('Unexpected journey evidence revision');
-  const evidence = verifyJourneyEvidence(journey, path => gitBlob(root, evidenceRevision, path));
-  console.log('Journey evidence verified at ' + evidenceRevision.slice(0, 7) + ': ' + evidence.files + ' files, ' + evidence.cases + ' cases.');
+  for (const manifest of [journey, stock]) {
+    const evidenceRevision = manifest.sourceRevision;
+    if (evidenceRevision !== revision) {
+      git(root, ['fetch', '--depth=1', 'https://github.com/KaririCode-PHP/examples.git', evidenceRevision]);
+      if (git(root, ['rev-parse', 'FETCH_HEAD']) !== evidenceRevision) throw Error('Unexpected journey evidence revision');
+    }
+    const evidence = verifyJourneyEvidence(manifest, path => gitBlob(root, evidenceRevision, path));
+    console.log('Journey evidence verified at ' + evidenceRevision.slice(0, 7) + ': ' + evidence.files + ' files, ' + evidence.cases + ' cases.');
+  }
   const cwd = join(root, 'journal');
   const env = {};
   for (const key of ['PATH','HOME','HTTPS_PROXY','HTTP_PROXY','NO_PROXY','https_proxy','http_proxy','no_proxy','npm_config_cache','NODE_EXTRA_CA_CERTS']) {
@@ -63,7 +68,7 @@ try {
         return 'href="'+prefix+target.key+'/'+(fragment ?? '')+'"';
       });
   }
-  writeFileSync('generated-journal.json',JSON.stringify(admitJournalCatalog(catalog, journey, fieldGuide, revision)));
+  writeFileSync('generated-journal.json',JSON.stringify(admitJournalCatalog(catalog, journey, fieldGuide, revision, [stock])));
 } finally {
   rmSync(root, {recursive:true,force:true});
 }

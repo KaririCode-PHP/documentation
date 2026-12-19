@@ -124,3 +124,21 @@ test('the full Journal catalog is classified once in each locale', () => {
   unordered.episodes.reverse()
   assert.throws(() => admitJournalCatalog(items, unordered, guide, manifest.sourceRevision), /order must follow requires/)
 })
+
+test('a second verified journey cannot bypass classification or bilingual admission', () => {
+  const stock = JSON.parse(readFileSync(new URL('./docs/journal/stock-last-unit-journey.json', import.meta.url), 'utf8'))
+  const guide = JSON.parse(readFileSync(new URL('./docs/journal/field-guide-journeys.json', import.meta.url), 'utf8'))
+  const items = [...manifest.episodes, ...guide.journeys.flatMap(j => j.episodes), ...stock.episodes]
+    .flatMap(e => ['en', 'pt-BR'].map(locale => ({
+      key: e.localeSlugs[locale], locale, interactive: true, story: { episodeId: e.id },
+      body: '<p data-journal-episode="' + e.id + '">Decision</p>',
+    })))
+  const all = admitJournalCatalog(items, manifest, guide, stock.sourceRevision, [stock])
+  assert.equal(all.length, 14)
+  assert.equal(all.find(e => e.key === 'stock-last-unit').journey.evidence, stock.episodes[0].evidenceRef)
+  assert.throws(() => admitJournalCatalog(items.slice(0, -1), manifest, guide, stock.sourceRevision, [stock]), /Unrendered/)
+  assert.throws(() => admitJournalCatalog(items, manifest, guide, stock.sourceRevision, [stock, stock]), /Duplicate/)
+  const invalid = structuredClone(stock)
+  invalid.episodes[0].evidenceRef = invalid.episodes[0].evidenceRef.replace(stock.sourceRevision, 'main')
+  assert.throws(() => admitJournalCatalog(items, manifest, guide, stock.sourceRevision, [invalid]), /Evidence must be pinned/)
+})
