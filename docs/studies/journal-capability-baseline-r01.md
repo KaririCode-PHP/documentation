@@ -50,3 +50,16 @@ The kcli v5.4.0 tag remains on hold. No examples were modified and no portal dep
 - The [PostgreSQL 17 CI run](https://github.com/KaririCode-PHP/examples/actions/runs/50542421544) also passed separate console runs, negative DevKit adoption control, and untouched manual inventory. All seven workflows dispatched on that candidate passed.
 
 The mechanism is observed blocking, not a sleep-based inference. One controlled schedule does not establish capacity, fairness, other databases, exactly-once delivery, or win rates. A simultaneous repeat of the same intent and a controlled performance comparison remain separate cases.
+
+## Follow-up: two commands, one intent
+
+The same barrier was reused with the contender's request ID set to the winner's request ID and the quantity unchanged. The lab does not change the stock rule: the contender resolves the already committed reservation before checking the depleted stock.
+
+| Frame | First process | Second process | State visible to the observer |
+| --- | --- | --- | --- |
+| Before the commit | Reservation and outbox inserted in its transaction | PostgreSQL reports it waiting on the first process | One unit, no committed reservation or outbox row |
+| After the commit | Reports `reserved` | Different intent: `out_of_stock`; same intent and quantity: `replayed` | Zero units, one reservation, one outbox row in either run |
+
+**Reader decision:** pause before releasing the first commit and ask whether the duplicate should be treated as sold out. In the second frame, show that the durable request identity, not the current stock count, settles the answer. Expose both paths in equivalent text before adding animation. Keep same-key/different-quantity concurrency and a second implementation outside this claim; the earlier sequential verifier covers the conflict. This is not an exactly-once delivery claim or a performance benchmark.
+
+Reproduced on [Examples CI run 50542797726](https://github.com/KaririCode-PHP/examples/actions/runs/50542797726/job/155954201922) at `db0f0431a8b4d5af0d26604e52e042be1da5bda6`; both result rows were recorded in the verified job log. Do not substitute this result for the historical candidate above.
