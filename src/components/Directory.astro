@@ -2,6 +2,7 @@
 import { packages, commandRows, groups, librarySections, libraryName, tools, date, source } from '../../directory.mjs';
 import model from '../../generated-portal-model.json';
 import SiteFooter from './SiteFooter.astro';
+import StitchIcon from './StitchIcon.astro';
 const {pt, libraries, reference = false} = Astro.props;
 const t = (en:string, br:string) => pt ? br : en;
 const home = pt ? '/pt-br/' : '/';
@@ -34,6 +35,7 @@ const count = libraries ? packages.length : commandRows.length;
       : libraries ? t(' Open a package for dependencies and source. API pages use separately pinned revisions.', ' Abra o pacote para ver dependências e código. As páginas de API usam revisões próprias.')
         : t(' Compare the main branch snapshot with kcli list or kcode --help --json.', ' Compare a revisão da main com kcli list ou kcode --help --json.')}
     </p>
+    {!libraries && <p class="note">{t('Copy the command name and add the arguments required by your project.','Copie o nome do comando e acrescente os argumentos exigidos pelo seu projeto.')}</p>}
     {!libraries && <aside>
       <strong>{t('Two different migrations','Duas migrações diferentes')}</strong>
       <p><code>kcli migrate</code> {t('changes the application database through the ORM.','altera o banco da aplicação pelo ORM.')}
@@ -73,10 +75,16 @@ const count = libraries ? packages.length : commandRows.length;
       </details>
       })}
     </section>) : commandRows.map(c=><div class="command" data-row data-scope-key={c.tool} id={c.tool+'-'+c.name}>
-      <code>{c.tool} {c.name}</code>
+      <div class="command-snippet">
+        <code>{c.tool + ' ' + c.name}</code>
+        <button type="button" data-directory-copy data-copy-ok={t('Copied','Copiado')} data-copy-fallback={t('Command selected','Comando selecionado')} aria-label={t('Copy command','Copiar comando') + ': ' + c.tool + ' ' + c.name}>
+          <StitchIcon name="content_copy" size={18} />
+        </button>
+      </div>
       <span>{pt ? c.pt : c.en}</span>
       <small>{c.project ? t('Project','Projeto') : c.startup ? t('Startup','Inicialização') : c.tool==='kcli' ? 'CLI' : ['DevKit',c.json && 'JSON',c.container && 'Docker',c.toolchain && t('Toolchain','Ferramentas')].filter(Boolean).join(' · ')}</small>
     </div>)}
+    {!libraries && <p class="sr-only" role="status" data-directory-copy-status></p>}
     <div class="foot">
       {libraries ? <><a href={home+'commands/'}>{t('Command reference','Referência de comandos')}</a>
         {reference ? <a href={home+'libraries/'}>{t('Library catalog','Catálogo de bibliotecas')}</a> : <a href={home+'api/'}>{t('API reference index','Índice de referências de API')}</a>}
@@ -128,6 +136,21 @@ const count = libraries ? packages.length : commandRows.length;
   const group = new URLSearchParams(location.search).get('group');
   if(group && Array.from(scope.options).some(o=>o.value===group)) scope.value=group;
   filter(); jump();
+  const copyStatus = document.querySelector<HTMLElement>('[data-directory-copy-status]');
+  for (const button of document.querySelectorAll<HTMLButtonElement>('[data-directory-copy]')) {
+    button.addEventListener('click', async () => {
+      const code = button.parentElement?.querySelector('code');
+      if (!code || !copyStatus) return;
+      try {
+        await navigator.clipboard.writeText(code.textContent ?? '');
+        copyStatus.textContent = button.dataset.copyOk ?? '';
+      } catch {
+        const selection = window.getSelection();
+        selection?.selectAllChildren(code);
+        copyStatus.textContent = button.dataset.copyFallback ?? '';
+      }
+    });
+  }
 </script>
 <style>
   .directory {padding-block:2rem 5rem;overflow-wrap:anywhere;color:var(--kc-on-surface)}
@@ -143,6 +166,9 @@ const count = libraries ? packages.length : commandRows.length;
   .library-category > p {color:var(--kc-on-surface-variant);margin:0 0 .75rem}
   .note,.foot,aside {margin-block:1.5rem}
   .command,summary {display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,2fr) minmax(0,.7fr);align-items:center;gap:1rem;padding:1rem}
+  .command-snippet {display:flex;align-items:center;justify-content:space-between;gap:.5rem;border:1px solid var(--kc-outline);background:var(--kc-surface-low);padding-inline-start:.6rem;border-radius:.5rem}
+  .command-snippet button {display:grid;place-items:center;min-width:44px;min-height:44px;flex:none;background:transparent;color:inherit;border:0;border-inline-start:1px solid var(--kc-outline);cursor:pointer}
+  .command-snippet button:hover,.command-snippet button:focus-visible {color:var(--kc-primary)}
   summary {cursor:pointer;list-style:none}
   summary strong:before {content:'＋';margin-right:.5rem}
   [open] summary strong:before {content:'−'}

@@ -22,7 +22,7 @@ export default defineConfig({
       favicon: '/favicon.ico',
       description: 'Documentation of the KaririCode Framework PHP components: API reference, architecture maps, decision records and guides, built from each source.',
       customCss: ['@fontsource-variable/mulish', '@fontsource-variable/instrument-sans', '@fontsource-variable/spline-sans-mono', './src/styles/portal.css', './src/styles/stitch.css', './src/styles/product.css'],
-      components: { ThemeProvider: './src/components/ThemeProvider.astro', Header: './src/components/PortalHeader.astro', Hero: './src/components/PortalHero.astro', PageTitle: './src/components/PortalPageTitle.astro', Footer: './src/components/PortalFooter.astro' },
+      components: { ThemeProvider: './src/components/ThemeProvider.astro', Header: './src/components/PortalHeader.astro', Sidebar: './src/components/PortalSidebar.astro', Hero: './src/components/PortalHero.astro', PageTitle: './src/components/PortalPageTitle.astro', Footer: './src/components/PortalFooter.astro' },
       routeMiddleware: './src/route-seo.ts',
       head: [
         { tag: 'link', attrs: { rel: 'icon', type: 'image/png', sizes: '32x32', href: '/favicon-32x32.png' } },

@@ -17,3 +17,19 @@ export function buildNavigation(pages){
   }
   return [{label:'Home',link:'/'},{label:'Components',items:[...byPackage].sort(([a],[b])=>cmp(a,b)).map(([name,versions])=>({label:name,collapsed:true,items:versions.sort((a,b)=>cmp(a.version,b.version)).map(({version,...v})=>v)}))}];
 }
+
+/** Select a version by its exact route prefix, never by "latest" or scrape order. */
+export function contextualComponent(path, navigation) {
+  const localizedPath = path.replace(/^\/pt-br\//, '/');
+  const groups = navigation.find(item => item.label === 'Components')?.items ?? [];
+  for (const group of groups) {
+    for (const version of group.items) {
+      const root = version.items[0]?.link;
+      if (root && localizedPath.startsWith(root)) {
+        const active = version.items.findLast(item => localizedPath.startsWith(item.link))?.link;
+        return { package: group.label, items: version.items, active };
+      }
+    }
+  }
+  return null;
+}

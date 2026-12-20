@@ -1,0 +1,47 @@
+---
+import navigation from '../../generated-navigation.json';
+import { contextualComponent } from '../../navigation.mjs';
+import { libraryName } from '../../directory.mjs';
+
+const path = Astro.url.pathname;
+const pt = path.startsWith('/pt-br/');
+const home = pt ? '/pt-br/' : '/';
+const t = (en: string, br: string) => pt ? br : en;
+const context = contextualComponent(path, navigation);
+const primary = [
+  ['Framework', home],
+  [t('Libraries', 'Bibliotecas'), home + 'libraries/'],
+  [t('API index', 'Índice de API'), home + 'api/'],
+  [t('Commands', 'Comandos'), home + 'commands/'],
+  ['Journal', home + 'journal/'],
+];
+const labels: Record<string,string> = {
+  Overview: 'Visão geral', 'API reference': 'Referência de API',
+  Architecture: 'Arquitetura', Traceability: 'Rastreabilidade', Evidence: 'Evidências',
+};
+---
+<div class="portal-sidebar">
+  <nav aria-label={t('Explore KaririCode', 'Explore o KaririCode')}>
+    <p class="sidebar-label">{t('Explore', 'Explore')}</p>
+    <ul>
+      {primary.map(([label, href]) => <li><a href={href} aria-current={path === href ? 'page' : undefined}>{label}</a></li>)}
+    </ul>
+  </nav>
+  {context && <nav aria-label={t('This component', 'Este componente')} data-kc-context-navigation>
+    <p class="sidebar-label">{t('This component', 'Este componente')}</p>
+    <p class="component-name">{libraryName(context.package.split('/').at(-1) ?? context.package)}</p>
+    <ul>
+      {context.items.map(item => <li><a href={item.link} aria-current={context.active === item.link ? 'page' : undefined}>{pt ? (labels[item.label] ?? item.label) : item.label}</a></li>)}
+    </ul>
+  </nav>}
+</div>
+<style>
+  .portal-sidebar {display:grid;gap:1.25rem;overflow-wrap:anywhere}
+  .portal-sidebar nav + nav {border-top:1px solid var(--kc-outline-variant);padding-top:1.25rem}
+  .sidebar-label {font-size:.75rem;font-weight:700;color:var(--kc-on-surface-variant);margin:0 0 .35rem}
+  .component-name {font-weight:750;margin:0 0 .4rem}
+  ul {list-style:none;margin:0;padding:0}
+  a {display:flex;align-items:center;min-height:2.75rem;padding:.25rem .6rem;border-radius:.4rem;color:inherit;text-decoration:none}
+  a:hover,a:focus-visible {background:var(--kc-surface-low);text-decoration:underline}
+  a[aria-current] {background:var(--kc-surface-low);font-weight:750;border-inline-start:3px solid var(--kc-primary)}
+</style>

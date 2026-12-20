@@ -172,7 +172,7 @@ try{
       const docs=page.locator('.kc-nav-menu').first();
       assert.equal(await docs.locator('a[href="'+guide.path+'"]').count(),1,'documentation menu links the framework guide');
       const api=routes.find(r=>r.kind==='api'&&r.source==null);
-      if(api)assert.equal(await docs.locator('a[href="'+api.path+'"]').count(),1,'documentation menu links the API reference');
+      if(api)assert.equal(await docs.locator('a[href="/api/"]').count(),1,'documentation menu links the API index');
       const architecture=routes.find(r=>r.kind==='architecture'&&r.source==null);
       if(architecture)assert.equal(await docs.locator('a[href="'+architecture.path+'"]').count(),1,'documentation menu links the framework architecture');
       assert.equal(await page.locator('.kc-hero .kc-secondary').getAttribute('href'),'#catalog');
@@ -253,7 +253,14 @@ try{
     await page.locator('[data-scope]').selectOption('kcode');
     assert.equal(await page.locator('[data-row]:visible').count(),1);
     await page.goto(origin+'/');
-    report.checks.push('Public library directory and command filters');
+    await page.goto(origin+'/commands/');
+    const copy=page.locator('#kcode-migrate [data-directory-copy]');
+    await page.context().grantPermissions(['clipboard-read','clipboard-write']);
+    await copy.click();
+    await page.waitForFunction(() => document.querySelector('[data-directory-copy-status]')?.textContent === 'Copied');
+    assert.equal(await page.evaluate(() => navigator.clipboard.readText()), 'kcode migrate');
+    await page.goto(origin+'/');
+    report.checks.push('Public library directory and command filters with copy');
     report.checks.push('Stitch home: navigation, catalog, API, installation and index interactions');
     const search=page.getByRole('button',{name:/search/i}).first();
     await search.click();
@@ -333,6 +340,16 @@ try{
       await phone.locator('.kc-mobile-navigation summary').click();
       assert.ok(await phone.locator('.kc-mobile-navigation').getByRole('link',{name:'Documentação do framework',exact:true}).isVisible());
       assert.ok(await phone.evaluate(()=>document.documentElement.scrollWidth-innerWidth<=2));
+      const componentPage = sample.find(path => path.startsWith('/components/kariricode/framework/') && path.includes('/api/'));
+      if (width <= 390 && componentPage) {
+        await phone.goto(origin+componentPage);
+        await phone.locator('.sl-menu-button').click();
+        const context = phone.locator('[data-kc-context-navigation]');
+        assert.ok(await context.isVisible());
+        assert.ok((await context.innerText()).includes('Framework'));
+        assert.doesNotMatch(await context.innerText(), /Snapshot|kariricode\//);
+        assert.equal(await context.getByRole('link', {name:'API reference', exact:true}).getAttribute('aria-current'), 'page');
+      }
     }catch(e){report.issues.push('Mobile interaction @ '+width+': '+String(e.message??e))}
     finally{await phone.close()}
   }
