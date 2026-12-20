@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { packages, groups, commandRows, directories, librarySections, libraryName } from './directory.mjs';
+import { packages, groups, commandRows, directories, librarySections, libraryName, commandTree } from './directory.mjs';
 import inventory from './registry/ecosystem-inventory.json' with { type: 'json' };
 import registry from './registry/components.json' with { type: 'json' };
 import reviewed from './registry/reviewed-candidates.json' with { type: 'json' };
@@ -67,4 +67,18 @@ test('the task sections keep every library visible exactly once in both language
   assert.equal(libraryName('rest-api'), 'REST API');
   assert.equal(libraryName('dependency-injection'), 'Dependency Injection');
   assert.equal(libraryName('cli'), 'kcli');
+});
+
+test('every command explains its result and separates examples from help-only entries', () => {
+  for (const {tool, name, guide} of commandRows) {
+    assert.ok(guide.pt.trim() && guide.en.trim());
+    assert.notEqual(Boolean(guide.example), Boolean(guide.usage));
+    if (guide.example) assert.ok(guide.example.startsWith(tool + ' ' + name));
+    if (guide.paths) assert.ok(guide.example && guide.paths.every(path => !path.startsWith('/') && !path.split('/').includes('..')));
+  }
+  const flow = commandRows.find(c => c.name === 'make:flow').guide;
+  assert.equal(flow.paths.length, 5);
+  assert.match(commandTree(flow.paths), /PlaceOrderInput\.php/);
+  assert.match(commandTree(flow.paths), /PlaceOrderFlowTest\.php/);
+  assert.equal(commandTree(['.kcode/']), '.\n└── .kcode/');
 });

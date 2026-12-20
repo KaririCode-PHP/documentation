@@ -254,7 +254,10 @@ try{
     assert.equal(await page.locator('[data-row]:visible').count(),1);
     await page.goto(origin+'/');
     await page.goto(origin+'/commands/');
-    const copy=page.locator('#kcode-migrate [data-directory-copy]');
+    assert.equal(await page.locator('.command-example').count(),88);
+    await page.locator('#kcli-make\\:flow .command-example summary').click();
+    assert.ok((await page.locator('#kcli-make\\:flow pre').innerText()).includes('PlaceOrderFlowTest.php'));
+    const copy=page.locator('#kcode-migrate > .command-snippet [data-directory-copy]');
     await page.context().grantPermissions(['clipboard-read','clipboard-write']);
     await copy.click();
     await page.waitForFunction(() => document.querySelector('[data-directory-copy-status]')?.textContent === 'Copied');

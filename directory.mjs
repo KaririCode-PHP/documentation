@@ -2,6 +2,7 @@ import libraries from './registry/library-guide.json' with { type: 'json' };
 import reviewed from './registry/reviewed-candidates.json' with { type: 'json' };
 import report from './registry/ecosystem-report.json' with { type: 'json' };
 import commands from './registry/command-guide.json' with { type: 'json' };
+import commandExamples from './registry/command-examples.json' with { type: 'json' };
 
 export const groups = {
   "kernel": [
@@ -78,7 +79,33 @@ export const source = repo => {
   return c.base + '/tree/' + c.revision;
 };
 export const tools = Object.keys(commands);
-export const commandRows = tools.flatMap(tool => commands[tool].map(c => ({ ...c, tool })));
+export const commandRows = tools.flatMap(tool => commands[tool].map(c => {
+  const guide = commandExamples[tool]?.[c.name];
+  if (!guide) throw Error('Missing command walkthrough: ' + tool + ' ' + c.name);
+  return { ...c, tool, guide };
+}));
+
+/** Format reviewed output paths without adding files outside their source contract. */
+export function commandTree(paths) {
+  const tree = new Map();
+  for (const path of paths) {
+    let node = tree;
+    for (const part of path.replace(/\/$/, '').split('/')) {
+      if (!node.has(part)) node.set(part, new Map());
+      node = node.get(part);
+    }
+  }
+  const directories = new Set(paths.filter(path => path.endsWith('/')).map(path => path.slice(0, -1)));
+  function lines(node, indent = '', prefix = '') {
+    return [...node].flatMap(([name, children], index) => {
+      const last = index === node.size - 1;
+      const path = prefix + name;
+      return [indent + (last ? '└── ' : '├── ') + name + (children.size || directories.has(path) ? '/' : ''),
+        ...lines(children, indent + (last ? '    ' : '│   '), path + '/')];
+    });
+  }
+  return ['.', ...lines(tree)].join('\n');
+}
 export const date = report.observedOn;
 export const directories = {
   api: [

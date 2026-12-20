@@ -1,5 +1,5 @@
 ---
-import { packages, commandRows, groups, librarySections, libraryName, tools, date, source } from '../../directory.mjs';
+import { packages, commandRows, groups, librarySections, libraryName, commandTree, tools, date, source } from '../../directory.mjs';
 import model from '../../generated-portal-model.json';
 import SiteFooter from './SiteFooter.astro';
 import StitchIcon from './StitchIcon.astro';
@@ -81,8 +81,23 @@ const count = libraries ? packages.length : commandRows.length;
           <StitchIcon name="content_copy" size={18} />
         </button>
       </div>
-      <span>{pt ? c.pt : c.en}</span>
+      <span data-command-description>{pt ? c.pt : c.en}</span>
       <small>{c.project ? t('Project','Projeto') : c.startup ? t('Startup','Inicialização') : c.tool==='kcli' ? 'CLI' : ['DevKit',c.json && 'JSON',c.container && 'Docker',c.toolchain && t('Toolchain','Ferramentas')].filter(Boolean).join(' · ')}</small>
+      <details class="command-example">
+        <summary>{c.guide.example ? t('Example and expected result','Exemplo e resultado esperado') : t('Usage and expected result','Como consultar e o que esperar')}</summary>
+        <p>{pt ? c.guide.pt : c.guide.en}</p>
+        {!c.guide.example && <p>{t('Check the supported arguments on your installed version before running it.','Confira os argumentos disponíveis na versão instalada antes de executar.')}</p>}
+        <div class="command-snippet">
+          <code>{c.guide.example ?? c.guide.usage}</code>
+          <button type="button" data-directory-copy data-copy-ok={t('Copied','Copiado')} data-copy-fallback={t('Command selected','Comando selecionado')} aria-label={t('Copy example for','Copiar exemplo de') + ' ' + c.tool + ' ' + c.name}>
+            <StitchIcon name="content_copy" size={18} />
+          </button>
+        </div>
+        {c.guide.paths && <figure>
+          <figcaption>{t('Generated paths shown','Caminhos gerados neste exemplo')}</figcaption>
+          <pre><code>{commandTree(c.guide.paths)}</code></pre>
+        </figure>}
+      </details>
     </div>)}
     {!libraries && <p class="sr-only" role="status" data-directory-copy-status></p>}
     <div class="foot">
@@ -103,7 +118,9 @@ const count = libraries ? packages.length : commandRows.length;
   const scope = document.querySelector<HTMLSelectElement>('[data-scope]')!;
   const fold = (s:string)=>s.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
   const rows = Array.from(document.querySelectorAll<HTMLElement>('[data-row]'),row=>({
-    row, text:fold((row.querySelector('summary')?.textContent ?? row.textContent ?? '') + ' ' + (row.dataset.package ?? '')),
+    row, text:fold(row.matches('.command')
+      ? (row.querySelector('code')?.textContent ?? '') + ' ' + (row.querySelector('[data-command-description]')?.textContent ?? '')
+      : (row.querySelector('summary')?.textContent ?? '') + ' ' + (row.dataset.package ?? '')),
   }));
   const sections = Array.from(document.querySelectorAll<HTMLElement>('[data-library-section]'));
   function filter(){
@@ -169,6 +186,11 @@ const count = libraries ? packages.length : commandRows.length;
   .command-snippet {display:flex;align-items:center;justify-content:space-between;gap:.5rem;border:1px solid var(--kc-outline);background:var(--kc-surface-low);padding-inline-start:.6rem;border-radius:.5rem}
   .command-snippet button {display:grid;place-items:center;min-width:44px;min-height:44px;flex:none;background:transparent;color:inherit;border:0;border-inline-start:1px solid var(--kc-outline);cursor:pointer}
   .command-snippet button:hover,.command-snippet button:focus-visible {color:var(--kc-primary)}
+  .command-example {grid-column:1/-1;border:0}
+  .command-example summary {display:block;padding:.5rem 0;text-decoration:underline;text-underline-offset:3px}
+  .command-example figure,.command-example p {margin:.6rem 0}
+  .command-example pre {margin:.4rem 0;overflow:auto;padding:.75rem;background:var(--kc-surface-low);border-radius:.5rem}
+  .command-example pre code {white-space:pre;overflow-wrap:normal}
   summary {cursor:pointer;list-style:none}
   summary strong:before {content:'＋';margin-right:.5rem}
   [open] summary strong:before {content:'−'}
