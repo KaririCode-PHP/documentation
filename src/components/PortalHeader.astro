@@ -34,7 +34,7 @@ const menus: Menu[] = [
   { id: 'journal', icon:'menu_book', label:'Journal', href: home + 'journal/' },
 ];
 const current = onHome ? 'home' : path.includes('/journal/') ? 'journal'
-  : (path.endsWith('/libraries/') || path.startsWith('/centers/ecosystem')) ? 'libraries' : 'documentation';
+  : (path.includes('/libraries/') || path.startsWith('/centers/ecosystem')) ? 'libraries' : 'documentation';
 ---
 <div class="kc-header">
   <a class="kc-brand" href={home} title="KaririCode Engineering Portal">

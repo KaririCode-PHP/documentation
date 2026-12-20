@@ -12,7 +12,60 @@
     },
     "recipe": {},
     "sourceFiles": 87,
-    "testFiles": 33
+    "testFiles": 33,
+    "requirements": {
+      "psr/clock": "^1.0",
+      "psr/http-message": "^2.0",
+      "psr/http-server-handler": "^1.0",
+      "psr/http-server-middleware": "^1.0"
+    },
+    "suggestions": [
+      "dependency-injection",
+      "runtime",
+      "error-handling",
+      "async",
+      "http",
+      "dotenv",
+      "configurator",
+      "sanitizer",
+      "validator",
+      "transformer",
+      "observability",
+      "rate-limiter",
+      "authenticator",
+      "tenancy",
+      "console",
+      "queue",
+      "grpc",
+      "graphql",
+      "websocket"
+    ],
+    "spec": "4.8.1",
+    "symbol": "KaririCode\\Framework\\Core\\Flow\\Flow",
+    "methods": [
+      {
+        "name": "run",
+        "line": 94
+      },
+      {
+        "name": "runAsync",
+        "line": 116
+      }
+    ],
+    "cases": [
+      {
+        "name": "aValidInputBecomesStateAndRunsThroughThePipeline",
+        "line": 52
+      },
+      {
+        "name": "aRejectedInputNeverBecomesState",
+        "line": 73
+      },
+      {
+        "name": "adaptiveControlReconfiguresTheFlowForTheNextInputOnly",
+        "line": 87
+      }
+    ]
   },
   {
     "repo": "contract",
@@ -24,7 +77,35 @@
     "dependencies": {},
     "recipe": {},
     "sourceFiles": 93,
-    "testFiles": 72
+    "testFiles": 72,
+    "requirements": {},
+    "suggestions": [],
+    "spec": "4.8.1",
+    "symbol": "KaririCode\\Contract\\DI\\ServiceProvider",
+    "methods": [
+      {
+        "name": "register",
+        "line": 42
+      },
+      {
+        "name": "boot",
+        "line": 44
+      }
+    ],
+    "cases": [
+      {
+        "name": "everyProviderRegistersBeforeAnyBoots",
+        "line": 20
+      },
+      {
+        "name": "aSingletonIsBuiltOnceAndAPlainBindingEveryTime",
+        "line": 44
+      },
+      {
+        "name": "nullBuildsTheAbstractItselfAndInstanceBindsAValue",
+        "line": 55
+      }
+    ]
   },
   {
     "repo": "exception",
@@ -38,7 +119,39 @@
     },
     "recipe": {},
     "sourceFiles": 21,
-    "testFiles": 12
+    "testFiles": 12,
+    "requirements": {},
+    "suggestions": [],
+    "spec": "4.8.1",
+    "symbol": "KaririCode\\Exception\\Failure",
+    "methods": [
+      {
+        "name": "of",
+        "line": 85
+      },
+      {
+        "name": "invalid",
+        "line": 100
+      },
+      {
+        "name": "rateLimited",
+        "line": 110
+      }
+    ],
+    "cases": [
+      {
+        "name": "aFailureTheCallerCanActOnShowsItsOwnTextAndItsCode",
+        "line": 71
+      },
+      {
+        "name": "validationAndProtocolShowTheirOwnTextWithoutTheTag",
+        "line": 98
+      },
+      {
+        "name": "aMessageWithoutATagKeepsItsTextAndHasNoCode",
+        "line": 107
+      }
+    ]
   },
   {
     "repo": "dependency-injection",
@@ -46,14 +159,60 @@
     "en": "Resolve scoped services in the PSR-11 container used by the starter.",
     "pt": "Resolva serviços por escopo no contêiner PSR-11 do projeto inicial.",
     "source": "src/Core/Container.php",
-    "test": null,
+    "test": "tests/Integration/CompiledContainerTest.php",
     "dependencies": {
       "contract": "^2.11",
       "exception": "^2.0.2"
     },
     "recipe": {},
     "sourceFiles": 37,
-    "testFiles": 27
+    "testFiles": 27,
+    "requirements": {
+      "ext-tokenizer": "*",
+      "psr/container": "^2.0",
+      "psr/event-dispatcher": "^1.0"
+    },
+    "suggestions": [
+      "class-discovery"
+    ],
+    "spec": "4.8.1",
+    "symbol": "KaririCode\\DependencyInjection\\Core\\Container",
+    "methods": [
+      {
+        "name": "fromCompiled",
+        "line": 124
+      },
+      {
+        "name": "get",
+        "line": 140
+      },
+      {
+        "name": "has",
+        "line": 163
+      },
+      {
+        "name": "bind",
+        "line": 184
+      },
+      {
+        "name": "instance",
+        "line": 195
+      }
+    ],
+    "cases": [
+      {
+        "name": "sharedTransientAndAliasSemantics",
+        "line": 65
+      },
+      {
+        "name": "scopedLazyDecoratedAndTaggedServices",
+        "line": 87
+      },
+      {
+        "name": "injectContextualAndDefaultsAreCompiled",
+        "line": 116
+      }
+    ]
   },
   {
     "repo": "container",
@@ -61,11 +220,35 @@
     "en": "Build a modular container with decorators. Check the package name before installation.",
     "pt": "Monte um contêiner modular com decoradores. Confira o nome do pacote antes de instalar.",
     "source": "src/ContainerBuilder.php",
-    "test": null,
+    "test": "tests/ContainerTest.php",
     "dependencies": {},
     "recipe": {},
     "sourceFiles": 23,
-    "testFiles": 14
+    "testFiles": 14,
+    "requirements": {},
+    "suggestions": [],
+    "spec": "4.6.0",
+    "symbol": "KaririCode\\Container\\ContainerBuilder",
+    "methods": [
+      {
+        "name": "create",
+        "line": 29
+      }
+    ],
+    "cases": [
+      {
+        "name": "testContainerCreation",
+        "line": 27
+      },
+      {
+        "name": "testSingleton",
+        "line": 34
+      },
+      {
+        "name": "testSingletonBoundToAFactory",
+        "line": 45
+      }
+    ]
   },
   {
     "repo": "configurator",
@@ -80,7 +263,52 @@
     },
     "recipe": {},
     "sourceFiles": 56,
-    "testFiles": 35
+    "testFiles": 35,
+    "requirements": {},
+    "suggestions": [
+      "cache",
+      "dotenv",
+      "event-dispatcher",
+      "processor-pipeline"
+    ],
+    "spec": "4.8.1",
+    "symbol": "KaririCode\\Configurator\\ConfigurationBuilder",
+    "methods": [
+      {
+        "name": "create",
+        "line": 101
+      },
+      {
+        "name": "withMergeStrategy",
+        "line": 108
+      },
+      {
+        "name": "withSchema",
+        "line": 118
+      },
+      {
+        "name": "withValidator",
+        "line": 125
+      },
+      {
+        "name": "withLoader",
+        "line": 132
+      }
+    ],
+    "cases": [
+      {
+        "name": "buildsFromDirectory",
+        "line": 24
+      },
+      {
+        "name": "buildsFromSingleFile",
+        "line": 37
+      },
+      {
+        "name": "appliesEnvironmentOverlay",
+        "line": 48
+      }
+    ]
   },
   {
     "repo": "dotenv",
@@ -88,14 +316,54 @@
     "en": "Load environment variables and convert values to their expected types.",
     "pt": "Carregue variáveis de ambiente e converta os valores para os tipos esperados.",
     "source": "src/Dotenv.php",
-    "test": null,
+    "test": "tests/Integration/DotenvIntegrationTest.php",
     "dependencies": {
       "contract": "^2.11",
       "exception": "^2.0.3"
     },
     "recipe": {},
     "sourceFiles": 61,
-    "testFiles": 33
+    "testFiles": 33,
+    "requirements": {},
+    "suggestions": [],
+    "spec": "4.8.1",
+    "symbol": "KaririCode\\Dotenv\\Dotenv",
+    "methods": [
+      {
+        "name": "load",
+        "line": 156
+      },
+      {
+        "name": "safeLoad",
+        "line": 164
+      },
+      {
+        "name": "bootEnv",
+        "line": 183
+      },
+      {
+        "name": "required",
+        "line": 224
+      },
+      {
+        "name": "validate",
+        "line": 250
+      }
+    ],
+    "cases": [
+      {
+        "name": "loadsEnvFile",
+        "line": 25
+      },
+      {
+        "name": "envHelperFunction",
+        "line": 57
+      },
+      {
+        "name": "variableInterpolation",
+        "line": 73
+      }
+    ]
   },
   {
     "repo": "class-discovery",
@@ -103,13 +371,55 @@
     "en": "Find PHP classes by attributes and cache the scan.",
     "pt": "Encontre classes PHP por atributos e guarde o resultado em cache.",
     "source": "src/Contract/Scanner.php",
-    "test": null,
+    "test": "tests/Unit/Provider/ClassDiscoveryServiceProviderTest.php",
     "dependencies": {
       "contract": "^2.11"
     },
     "recipe": {},
     "sourceFiles": 48,
-    "testFiles": 35
+    "testFiles": 35,
+    "requirements": {
+      "psr/clock": "^1.0"
+    },
+    "suggestions": [
+      "cache",
+      "configurator",
+      "dependency-injection"
+    ],
+    "spec": "4.8.1",
+    "symbol": "KaririCode\\ClassDiscovery\\Contract\\Scanner",
+    "methods": [
+      {
+        "name": "scan",
+        "line": 47
+      },
+      {
+        "name": "addFilter",
+        "line": 59
+      },
+      {
+        "name": "setCacheStrategy",
+        "line": 71
+      },
+      {
+        "name": "clearCache",
+        "line": 76
+      }
+    ],
+    "cases": [
+      {
+        "name": "registerBindsWithoutBuilding",
+        "line": 36
+      },
+      {
+        "name": "scannerIdsShareOneSingleton",
+        "line": 50
+      },
+      {
+        "name": "resolvedScannerFindsClassesByFqcn",
+        "line": 60
+      }
+    ]
   },
   {
     "repo": "autoload",
@@ -121,7 +431,43 @@
     "dependencies": {},
     "recipe": {},
     "sourceFiles": 1,
-    "testFiles": 1
+    "testFiles": 1,
+    "requirements": {},
+    "suggestions": [],
+    "spec": null,
+    "symbol": "KaririCode\\Autoload\\Autoloader",
+    "methods": [
+      {
+        "name": "register",
+        "line": 20
+      },
+      {
+        "name": "addNamespacePrefix",
+        "line": 27
+      },
+      {
+        "name": "loadClass",
+        "line": 38
+      },
+      {
+        "name": "unregister",
+        "line": 108
+      }
+    ],
+    "cases": [
+      {
+        "name": "testLoadsAClassUnderARegisteredPrefix",
+        "line": 30
+      },
+      {
+        "name": "testWritesTheClassMapToTheCacheFile",
+        "line": 41
+      },
+      {
+        "name": "testLoadsAClassFromAnExistingCacheFile",
+        "line": 54
+      }
+    ]
   },
   {
     "repo": "http",
@@ -129,14 +475,52 @@
     "en": "Create PSR-7 messages and process requests through PSR-15 middleware.",
     "pt": "Crie mensagens PSR-7 e processe requisições com middleware PSR-15.",
     "source": "src/Core/Message/Response.php",
-    "test": null,
+    "test": "tests/Unit/Integration/CallableHandlerTest.php",
     "dependencies": {
       "exception": "^2.1",
       "router": "^6.0"
     },
     "recipe": {},
     "sourceFiles": 72,
-    "testFiles": 39
+    "testFiles": 39,
+    "requirements": {
+      "psr/clock": "^1.0",
+      "psr/http-factory": "^1.1",
+      "psr/http-message": "^2.0",
+      "psr/http-server-handler": "^1.0",
+      "psr/http-server-middleware": "^1.0"
+    },
+    "suggestions": [],
+    "spec": "4.8.1",
+    "symbol": "KaririCode\\Http\\Core\\Message\\Response",
+    "methods": [
+      {
+        "name": "getStatusCode",
+        "line": 66
+      },
+      {
+        "name": "withStatus",
+        "line": 71
+      },
+      {
+        "name": "getReasonPhrase",
+        "line": 79
+      }
+    ],
+    "cases": [
+      {
+        "name": "theHandlerReceivesTheRequest",
+        "line": 21
+      },
+      {
+        "name": "aResponsePassesThroughUntouched",
+        "line": 31
+      },
+      {
+        "name": "whatTheHandlerReturnsBecomesAResponse",
+        "line": 59
+      }
+    ]
   },
   {
     "repo": "router",
@@ -144,13 +528,45 @@
     "en": "Match routes and extract parameters before invoking a handler.",
     "pt": "Identifique rotas e extraia parâmetros antes de chamar o manipulador.",
     "source": "src/Contract/Router.php",
-    "test": null,
+    "test": "tests/Unit/Core/ObservedRouterTest.php",
     "dependencies": {
       "exception": "^2.0"
     },
     "recipe": {},
     "sourceFiles": 64,
-    "testFiles": 32
+    "testFiles": 32,
+    "requirements": {},
+    "suggestions": [],
+    "spec": "4.8.1",
+    "symbol": "KaririCode\\Router\\Contract\\Router",
+    "methods": [
+      {
+        "name": "match",
+        "line": 54
+      },
+      {
+        "name": "addRoute",
+        "line": 56
+      },
+      {
+        "name": "routes",
+        "line": 61
+      }
+    ],
+    "cases": [
+      {
+        "name": "aMatchIsReportedAndReturned",
+        "line": 22
+      },
+      {
+        "name": "aMissIsReportedAndRethrown",
+        "line": 38
+      },
+      {
+        "name": "registrationAndListingGoToTheInnerRouter",
+        "line": 64
+      }
+    ]
   },
   {
     "repo": "rest-api",
@@ -158,7 +574,7 @@
     "en": "Negotiate response formats and apply REST conventions to HTTP endpoints.",
     "pt": "Negocie formatos de resposta e aplique convenções REST aos endpoints HTTP.",
     "source": "src/Core/Content.php",
-    "test": null,
+    "test": "tests/Unit/Core/JsonBodyTest.php",
     "dependencies": {
       "contract": "^2.16",
       "exception": "^2.1.10",
@@ -169,7 +585,41 @@
       "recipe/rest-api.php": "config/packages/rest-api.php"
     },
     "sourceFiles": 46,
-    "testFiles": 26
+    "testFiles": 26,
+    "requirements": {
+      "ext-json": "*"
+    },
+    "suggestions": [],
+    "spec": "4.8.1",
+    "symbol": "KaririCode\\RestApi\\Core\\Content",
+    "methods": [
+      {
+        "name": "assertIdentity",
+        "line": 59
+      },
+      {
+        "name": "text",
+        "line": 69
+      },
+      {
+        "name": "decode",
+        "line": 120
+      }
+    ],
+    "cases": [
+      {
+        "name": "anEmptyReadBeforeEofRejectsEvenAValidJsonPrefix",
+        "line": 45
+      },
+      {
+        "name": "aFinalEmptyReadMaySignalEof",
+        "line": 57
+      },
+      {
+        "name": "anObjectOrAnArrayIsRead",
+        "line": 67
+      }
+    ]
   },
   {
     "repo": "openapi",
@@ -188,7 +638,47 @@
       "recipe/OpenApiExportTest.php": "tests/OpenApiExportTest.php"
     },
     "sourceFiles": 65,
-    "testFiles": 20
+    "testFiles": 20,
+    "requirements": {},
+    "suggestions": [],
+    "spec": "4.8.1",
+    "symbol": "KaririCode\\OpenApi\\Document",
+    "methods": [
+      {
+        "name": "withServer",
+        "line": 96
+      },
+      {
+        "name": "withTag",
+        "line": 106
+      },
+      {
+        "name": "withSecurity",
+        "line": 113
+      },
+      {
+        "name": "withOperation",
+        "line": 124
+      },
+      {
+        "name": "withSchema",
+        "line": 140
+      }
+    ],
+    "cases": [
+      {
+        "name": "itFollowsOpenApi312",
+        "line": 35
+      },
+      {
+        "name": "withersAddWhatTheyNameAndKeepTheRest",
+        "line": 41
+      },
+      {
+        "name": "aTagListedAgainChangesNothingAndAnotherOfTheSameNameFails",
+        "line": 67
+      }
+    ]
   },
   {
     "repo": "hateoas",
@@ -202,7 +692,35 @@
     },
     "recipe": {},
     "sourceFiles": 45,
-    "testFiles": 21
+    "testFiles": 21,
+    "requirements": {
+      "ext-mbstring": "*"
+    },
+    "suggestions": [
+      "router"
+    ],
+    "spec": "4.8.1",
+    "symbol": "KaririCode\\Hateoas\\Integration\\RouteLinks",
+    "methods": [
+      {
+        "name": "link",
+        "line": 52
+      }
+    ],
+    "cases": [
+      {
+        "name": "aLinkPointsAtTheUrlOfANamedRoute",
+        "line": 35
+      },
+      {
+        "name": "aQueryIsEncodedByTheRouter",
+        "line": 44
+      },
+      {
+        "name": "theRouterRefusesAnUnknownRouteOrABadParameter",
+        "line": 50
+      }
+    ]
   },
   {
     "repo": "query-filter",
@@ -216,7 +734,36 @@
     },
     "recipe": {},
     "sourceFiles": 45,
-    "testFiles": 31
+    "testFiles": 31,
+    "requirements": {
+      "ext-mbstring": "*"
+    },
+    "suggestions": [
+      "database",
+      "nosql"
+    ],
+    "spec": "4.8.1",
+    "symbol": "KaririCode\\QueryFilter\\QueryParser",
+    "methods": [
+      {
+        "name": "parse",
+        "line": 65
+      }
+    ],
+    "cases": [
+      {
+        "name": "noParameterIsTheDefaultSortOnTheFirstPage",
+        "line": 58
+      },
+      {
+        "name": "anEmptyFilterIsNoFilter",
+        "line": 69
+      },
+      {
+        "name": "aValueIsEqAndAnObjectNamesItsOperators",
+        "line": 77
+      }
+    ]
   },
   {
     "repo": "graphql",
@@ -224,14 +771,40 @@
     "en": "Resolve typed operations against a GraphQL schema.",
     "pt": "Resolva operações tipadas com um esquema GraphQL.",
     "source": "src/Contract/Resolver.php",
-    "test": null,
+    "test": "tests/Unit/Core/Execution/ExecutorTest.php",
     "dependencies": {
       "exception": "^2.1",
       "router": "^6.0"
     },
     "recipe": {},
     "sourceFiles": 95,
-    "testFiles": 26
+    "testFiles": 26,
+    "requirements": {
+      "psr/http-message": "^2.0"
+    },
+    "suggestions": [],
+    "spec": "4.8.1",
+    "symbol": "KaririCode\\GraphQL\\Contract\\Resolver",
+    "methods": [
+      {
+        "name": "resolve",
+        "line": 47
+      }
+    ],
+    "cases": [
+      {
+        "name": "fieldsResolveInDocumentOrderWithAliases",
+        "line": 43
+      },
+      {
+        "name": "argumentsTakeVariablesAndDefaults",
+        "line": 51
+      },
+      {
+        "name": "nestedListsCompleteItemByItem",
+        "line": 63
+      }
+    ]
   },
   {
     "repo": "grpc",
@@ -239,7 +812,7 @@
     "en": "Expose RPC services with interceptors, deadlines and status codes.",
     "pt": "Exponha serviços RPC com interceptadores, prazos e códigos de status.",
     "source": "src/Enum/CallType.php",
-    "test": null,
+    "test": "tests/Unit/Integration/GrpcNormalizerTest.php",
     "dependencies": {
       "contract": "^2.14.1",
       "exception": "^2.1",
@@ -248,7 +821,37 @@
     },
     "recipe": {},
     "sourceFiles": 50,
-    "testFiles": 22
+    "testFiles": 22,
+    "requirements": {
+      "psr/clock": "^1.0"
+    },
+    "suggestions": [],
+    "spec": "4.8.1",
+    "symbol": "KaririCode\\Grpc\\Enum\\CallType",
+    "methods": [
+      {
+        "name": "routerMethod",
+        "line": 40
+      },
+      {
+        "name": "isSingleRequest",
+        "line": 45
+      },
+      {
+        "name": "isSingleResponse",
+        "line": 50
+      }
+    ],
+    "cases": [
+      {
+        "name": "aCallIsRoutedByCallTypeAndPath",
+        "line": 21
+      },
+      {
+        "name": "normalizingSomethingElseIsAWiringError",
+        "line": 42
+      }
+    ]
   },
   {
     "repo": "sse",
@@ -263,7 +866,49 @@
     },
     "recipe": {},
     "sourceFiles": 21,
-    "testFiles": 13
+    "testFiles": 13,
+    "requirements": {
+      "psr/http-message": "^2.0"
+    },
+    "suggestions": [],
+    "spec": "4.8.1",
+    "symbol": "KaririCode\\Sse\\Event\\SseEvent",
+    "methods": [
+      {
+        "name": "message",
+        "line": 78
+      },
+      {
+        "name": "named",
+        "line": 84
+      },
+      {
+        "name": "failure",
+        "line": 95
+      },
+      {
+        "name": "withId",
+        "line": 118
+      },
+      {
+        "name": "withRetry",
+        "line": 123
+      }
+    ],
+    "cases": [
+      {
+        "name": "factoriesSetOnlyWhatTheyName",
+        "line": 24
+      },
+      {
+        "name": "withersReturnNewEventsAndKeepTheOtherFields",
+        "line": 34
+      },
+      {
+        "name": "dataMayHoldAnyTextAndTheIdMayBeEmpty",
+        "line": 48
+      }
+    ]
   },
   {
     "repo": "websocket",
@@ -271,7 +916,7 @@
     "en": "Exchange messages in both directions over a persistent connection.",
     "pt": "Troque mensagens nos dois sentidos por uma conexão persistente.",
     "source": "src/Contract/Connection.php",
-    "test": null,
+    "test": "tests/Unit/Core/Connection/ConnectionPoolTest.php",
     "dependencies": {
       "exception": "^2.1",
       "http": "^6.0.1",
@@ -279,7 +924,47 @@
     },
     "recipe": {},
     "sourceFiles": 70,
-    "testFiles": 22
+    "testFiles": 22,
+    "requirements": {},
+    "suggestions": [],
+    "spec": "4.8.1",
+    "symbol": "KaririCode\\WebSocket\\Contract\\Connection",
+    "methods": [
+      {
+        "name": "id",
+        "line": 47
+      },
+      {
+        "name": "state",
+        "line": 49
+      },
+      {
+        "name": "remoteAddress",
+        "line": 52
+      },
+      {
+        "name": "request",
+        "line": 54
+      },
+      {
+        "name": "path",
+        "line": 57
+      }
+    ],
+    "cases": [
+      {
+        "name": "connectionsAreKeptById",
+        "line": 22
+      },
+      {
+        "name": "aBroadcastReachesOpenConnectionsTheFilterAccepts",
+        "line": 46
+      },
+      {
+        "name": "aConnectionThatFailsToSendDoesNotStopTheBroadcast",
+        "line": 68
+      }
+    ]
   },
   {
     "repo": "service-client",
@@ -287,14 +972,58 @@
     "en": "Call remote services through a transport abstraction.",
     "pt": "Chame serviços remotos por uma abstração de transporte.",
     "source": "src/Contract/Channel.php",
-    "test": null,
+    "test": "tests/Unit/Core/ResolutionTest.php",
     "dependencies": {
       "contract": "^2.11",
       "exception": "^2.1"
     },
     "recipe": {},
     "sourceFiles": 46,
-    "testFiles": 25
+    "testFiles": 25,
+    "requirements": {},
+    "suggestions": [
+      "circuit-breaker",
+      "rate-limiter",
+      "observability"
+    ],
+    "spec": "4.8.1",
+    "symbol": "KaririCode\\ServiceClient\\Contract\\Channel",
+    "methods": [
+      {
+        "name": "send",
+        "line": 47
+      },
+      {
+        "name": "receive",
+        "line": 50
+      },
+      {
+        "name": "listen",
+        "line": 53
+      },
+      {
+        "name": "close",
+        "line": 55
+      },
+      {
+        "name": "isOpen",
+        "line": 57
+      }
+    ],
+    "cases": [
+      {
+        "name": "theMapResolverResolvesRegisteredServices",
+        "line": 26
+      },
+      {
+        "name": "anUnknownServiceIsAConfigurationError",
+        "line": 38
+      },
+      {
+        "name": "registeringAgainReplacesTheEndpoint",
+        "line": 48
+      }
+    ]
   },
   {
     "repo": "webhook",
@@ -308,7 +1037,34 @@
     },
     "recipe": {},
     "sourceFiles": 61,
-    "testFiles": 21
+    "testFiles": 21,
+    "requirements": {
+      "ext-openssl": "*",
+      "psr/clock": "^1.0"
+    },
+    "suggestions": [],
+    "spec": "4.8.1",
+    "symbol": "KaririCode\\Webhook\\Verifier",
+    "methods": [
+      {
+        "name": "verify",
+        "line": 97
+      }
+    ],
+    "cases": [
+      {
+        "name": "acceptsTheReferenceTestVector",
+        "line": 43
+      },
+      {
+        "name": "acceptsWhatTheSignerSigns",
+        "line": 53
+      },
+      {
+        "name": "headerNamesMatchWithoutRegardToCaseAndListsGiveTheirFirstValue",
+        "line": 66
+      }
+    ]
   },
   {
     "repo": "database",
@@ -322,7 +1078,39 @@
     },
     "recipe": {},
     "sourceFiles": 92,
-    "testFiles": 31
+    "testFiles": 31,
+    "requirements": {
+      "psr/event-dispatcher": "^1.0",
+      "psr/log": "^3.0",
+      "psr/simple-cache": "^3.0"
+    },
+    "suggestions": [
+      "cache",
+      "logging",
+      "event-dispatcher"
+    ],
+    "spec": "4.8.1",
+    "symbol": "KaririCode\\Database\\DsnParser",
+    "methods": [
+      {
+        "name": "parse",
+        "line": 58
+      }
+    ],
+    "cases": [
+      {
+        "name": "AFullServerDsn",
+        "line": 19
+      },
+      {
+        "name": "hostPortAndCredentialsDefault",
+        "line": 42
+      },
+      {
+        "name": "anUnknownDriverAliasHasNoDefaultPort",
+        "line": 50
+      }
+    ]
   },
   {
     "repo": "orm",
@@ -330,7 +1118,7 @@
     "en": "Map rows to entities and track changes in a unit of work.",
     "pt": "Mapeie linhas para entidades e acompanhe alterações em uma unidade de trabalho.",
     "source": "src/Contract/Session.php",
-    "test": null,
+    "test": "tests/Integration/Provider/OrmServiceProviderTest.php",
     "dependencies": {
       "contract": "^2.14.1",
       "console": "^6.1",
@@ -340,7 +1128,57 @@
       "recipe/orm.php": "config/packages/orm.php"
     },
     "sourceFiles": 239,
-    "testFiles": 105
+    "testFiles": 105,
+    "requirements": {
+      "psr/clock": "^1.0",
+      "psr/log": "^3.0",
+      "psr/simple-cache": "^3.0"
+    },
+    "suggestions": [
+      "contract",
+      "event-dispatcher",
+      "processor-pipeline",
+      "cache",
+      "logging"
+    ],
+    "spec": "4.8.1",
+    "symbol": "KaririCode\\ORM\\Contract\\Session",
+    "methods": [
+      {
+        "name": "getRepository",
+        "line": 47
+      },
+      {
+        "name": "persist",
+        "line": 49
+      },
+      {
+        "name": "remove",
+        "line": 56
+      },
+      {
+        "name": "restore",
+        "line": 63
+      },
+      {
+        "name": "forceDelete",
+        "line": 68
+      }
+    ],
+    "cases": [
+      {
+        "name": "theSessionIsWiredAndWorks",
+        "line": 35
+      },
+      {
+        "name": "thePsrServicesOfTheContainerAreUsed",
+        "line": 54
+      },
+      {
+        "name": "theOrmsQueryLoggerWinsOverAPsrLogger",
+        "line": 75
+      }
+    ]
   },
   {
     "repo": "query",
@@ -356,7 +1194,13 @@
     },
     "recipe": {},
     "sourceFiles": 139,
-    "testFiles": 0
+    "testFiles": 0,
+    "requirements": {},
+    "suggestions": [],
+    "spec": null,
+    "symbol": "KaririCode\\Query\\Attribute\\Join",
+    "methods": [],
+    "cases": []
   },
   {
     "repo": "nosql",
@@ -364,7 +1208,7 @@
     "en": "Access document stores, key-value stores and search indexes.",
     "pt": "Acesse bancos de documentos, estruturas chave-valor e índices de busca.",
     "source": "src/Enum/Aggregate.php",
-    "test": null,
+    "test": "tests/Unit/Core/KeyValue/CommandMappingTest.php",
     "dependencies": {
       "contract": "^2.14.1",
       "exception": "^2.1.4",
@@ -372,7 +1216,20 @@
     },
     "recipe": {},
     "sourceFiles": 116,
-    "testFiles": 36
+    "testFiles": 36,
+    "requirements": {
+      "psr/event-dispatcher": "^1.0"
+    },
+    "suggestions": [],
+    "spec": "4.8.1",
+    "symbol": "KaririCode\\NoSql\\Enum\\Aggregate",
+    "methods": [],
+    "cases": [
+      {
+        "name": "sendsTheCommandAndDecodesItsReply",
+        "line": 39
+      }
+    ]
   },
   {
     "repo": "redis",
@@ -387,7 +1244,47 @@
     },
     "recipe": {},
     "sourceFiles": 166,
-    "testFiles": 61
+    "testFiles": 61,
+    "requirements": {},
+    "suggestions": [],
+    "spec": "4.8.1",
+    "symbol": "KaririCode\\Redis\\Client",
+    "methods": [
+      {
+        "name": "fromDsn",
+        "line": 179
+      },
+      {
+        "name": "execute",
+        "line": 201
+      },
+      {
+        "name": "pipeline",
+        "line": 239
+      },
+      {
+        "name": "blockingPipeline",
+        "line": 258
+      },
+      {
+        "name": "transaction",
+        "line": 284
+      }
+    ],
+    "cases": [
+      {
+        "name": "runsCommandsAndReadsAMissingKeyAsNull",
+        "line": 47
+      },
+      {
+        "name": "waitsABlockTimeLongerThanTheReadBudget",
+        "line": 63
+      },
+      {
+        "name": "keepsTheDeadlineTheCallerPasses",
+        "line": 79
+      }
+    ]
   },
   {
     "repo": "cache",
@@ -403,7 +1300,51 @@
       "recipe/cache.php": "config/packages/cache.php"
     },
     "sourceFiles": 71,
-    "testFiles": 59
+    "testFiles": 59,
+    "requirements": {
+      "psr/clock": "^1.0"
+    },
+    "suggestions": [
+      "console"
+    ],
+    "spec": "4.8.1",
+    "symbol": "KaririCode\\Cache\\Cache",
+    "methods": [
+      {
+        "name": "get",
+        "line": 64
+      },
+      {
+        "name": "set",
+        "line": 83
+      },
+      {
+        "name": "delete",
+        "line": 97
+      },
+      {
+        "name": "has",
+        "line": 109
+      },
+      {
+        "name": "clear",
+        "line": 117
+      }
+    ],
+    "cases": [
+      {
+        "name": "getAndSet",
+        "line": 30
+      },
+      {
+        "name": "getReturnsDefaultOnMiss",
+        "line": 38
+      },
+      {
+        "name": "deleteRemovesTheEntry",
+        "line": 44
+      }
+    ]
   },
   {
     "repo": "dataflow",
@@ -411,14 +1352,61 @@
     "en": "Stream records through extraction, transformation and loading steps.",
     "pt": "Processe registros em fluxo nas etapas de extração, transformação e carga.",
     "source": "src/DataFlow.php",
-    "test": null,
+    "test": "tests/Integration/Regression/SpecV43Test.php",
     "dependencies": {
       "contract": "^2.13",
       "exception": "^2.0.2"
     },
     "recipe": {},
     "sourceFiles": 136,
-    "testFiles": 42
+    "testFiles": 42,
+    "requirements": {
+      "ext-json": "*",
+      "psr/event-dispatcher": "^1.0",
+      "psr/log": "^3.0",
+      "psr/simple-cache": "^3.0"
+    },
+    "suggestions": [
+      "validator",
+      "sanitizer",
+      "transformer",
+      "normalizer",
+      "mapper",
+      "event-dispatcher",
+      "logging",
+      "cache",
+      "rate-limiter",
+      "circuit-breaker",
+      "processor-pipeline",
+      "observability",
+      "async-primitives"
+    ],
+    "spec": "4.8.1",
+    "symbol": "KaririCode\\DataFlow\\DataFlow",
+    "methods": [
+      {
+        "name": "pipeline",
+        "line": 68
+      },
+      {
+        "name": "run",
+        "line": 74
+      }
+    ],
+    "cases": [
+      {
+        "name": "everyRunCarriesOneW3cTraceIdAcrossResultEventsAndLogs",
+        "line": 52
+      },
+      {
+        "name": "propagatedTraceIdIsReusedAndEachUnpropagatedRunGetsItsOwn",
+        "line": 82
+      },
+      {
+        "name": "invalidTraceIdFailsFastAsConfiguration",
+        "line": 93
+      }
+    ]
   },
   {
     "repo": "data-structure",
@@ -433,7 +1421,47 @@
     },
     "recipe": {},
     "sourceFiles": 21,
-    "testFiles": 14
+    "testFiles": 14,
+    "requirements": {},
+    "suggestions": [],
+    "spec": "4.8.1",
+    "symbol": "KaririCode\\DataStructure\\Core\\Map\\HashMap",
+    "methods": [
+      {
+        "name": "put",
+        "line": 69
+      },
+      {
+        "name": "get",
+        "line": 76
+      },
+      {
+        "name": "remove",
+        "line": 84
+      },
+      {
+        "name": "containsKey",
+        "line": 100
+      },
+      {
+        "name": "size",
+        "line": 109
+      }
+    ],
+    "cases": [
+      {
+        "name": "putAddsKeyValuePairToMap",
+        "line": 23
+      },
+      {
+        "name": "getReturnsValueForKey",
+        "line": 31
+      },
+      {
+        "name": "removeDeletesKeyValuePairFromMap",
+        "line": 40
+      }
+    ]
   },
   {
     "repo": "property-inspector",
@@ -441,13 +1469,41 @@
     "en": "Read property attributes and apply changes using reflection.",
     "pt": "Leia atributos de propriedades e aplique alterações por reflexão.",
     "source": "src/Core/AttributeAnalyzer.php",
-    "test": null,
+    "test": "tests/Unit/Core/ReflectionPropertyInspectorTest.php",
     "dependencies": {
       "contract": "^2.12"
     },
     "recipe": {},
     "sourceFiles": 8,
-    "testFiles": 9
+    "testFiles": 9,
+    "requirements": {},
+    "suggestions": [],
+    "spec": "4.8.1",
+    "symbol": "KaririCode\\PropertyInspector\\Core\\AttributeAnalyzer",
+    "methods": [
+      {
+        "name": "analyze",
+        "line": 50
+      },
+      {
+        "name": "clearCache",
+        "line": 55
+      }
+    ],
+    "cases": [
+      {
+        "name": "everyMatchingAttributeReachesTheHandlerInDeclarationOrder",
+        "line": 45
+      },
+      {
+        "name": "anInterfaceMatchesEveryAttributeThatImplementsIt",
+        "line": 58
+      },
+      {
+        "name": "inheritedProtectedPropertiesAreInspectedButAParentsPrivateOnesAreNot",
+        "line": 68
+      }
+    ]
   },
   {
     "repo": "sanitizer",
@@ -462,7 +1518,33 @@
     },
     "recipe": {},
     "sourceFiles": 60,
-    "testFiles": 16
+    "testFiles": 16,
+    "requirements": {},
+    "suggestions": [
+      "property-inspector"
+    ],
+    "spec": "4.8.1",
+    "symbol": "KaririCode\\Sanitizer\\Core\\SanitizerEngine",
+    "methods": [
+      {
+        "name": "sanitize",
+        "line": 75
+      }
+    ],
+    "cases": [
+      {
+        "name": "rulesRunInOrderEachOnTheOutputOfThePrevious",
+        "line": 40
+      },
+      {
+        "name": "definitionsMayBeAliasesRulesOrPairs",
+        "line": 60
+      },
+      {
+        "name": "malformedDefinitionsAreRefused",
+        "line": 96
+      }
+    ]
   },
   {
     "repo": "validator",
@@ -477,7 +1559,33 @@
     },
     "recipe": {},
     "sourceFiles": 89,
-    "testFiles": 21
+    "testFiles": 21,
+    "requirements": {},
+    "suggestions": [
+      "property-inspector"
+    ],
+    "spec": "4.8.1",
+    "symbol": "KaririCode\\Validator\\Core\\ValidatorEngine",
+    "methods": [
+      {
+        "name": "validate",
+        "line": 83
+      }
+    ],
+    "cases": [
+      {
+        "name": "everyFailingRuleOfEveryFieldIsReportedInOrder",
+        "line": 40
+      },
+      {
+        "name": "definitionsMayBeAliasesRulesOrPairs",
+        "line": 56
+      },
+      {
+        "name": "malformedDefinitionsAreRefused",
+        "line": 88
+      }
+    ]
   },
   {
     "repo": "transformer",
@@ -485,14 +1593,48 @@
     "en": "Apply conversion rules to values in a data structure.",
     "pt": "Aplique regras de conversão a valores de uma estrutura de dados.",
     "source": "src/Core/DataPath.php",
-    "test": null,
+    "test": "tests/Unit/Core/RuleContextTest.php",
     "dependencies": {
       "contract": "^2.13",
       "exception": "^2.0.3"
     },
     "recipe": {},
     "sourceFiles": 61,
-    "testFiles": 18
+    "testFiles": 18,
+    "requirements": {},
+    "suggestions": [
+      "property-inspector"
+    ],
+    "spec": "4.8.1",
+    "symbol": "KaririCode\\Transformer\\Core\\DataPath",
+    "methods": [
+      {
+        "name": "exists",
+        "line": 38
+      },
+      {
+        "name": "value",
+        "line": 46
+      },
+      {
+        "name": "with",
+        "line": 56
+      }
+    ],
+    "cases": [
+      {
+        "name": "copiesKeepWhatTheyDoNotChange",
+        "line": 34
+      },
+      {
+        "name": "parametersAreReadWithTheirTypesChecked",
+        "line": 47
+      },
+      {
+        "name": "wrongParametersAreTheApplicationsMistake",
+        "line": 98
+      }
+    ]
   },
   {
     "repo": "normalizer",
@@ -500,14 +1642,50 @@
     "en": "Convert dates and enums to portable values and reconstruct them.",
     "pt": "Converta datas e enumerações em valores portáveis e reconstrua os tipos.",
     "source": "src/Core/DataPath.php",
-    "test": null,
+    "test": "tests/Unit/Core/RuleContextTest.php",
     "dependencies": {
       "contract": "^2.12",
       "exception": "^2.0.3"
     },
     "recipe": {},
     "sourceFiles": 48,
-    "testFiles": 18
+    "testFiles": 18,
+    "requirements": {
+      "ext-mbstring": "*"
+    },
+    "suggestions": [
+      "property-inspector"
+    ],
+    "spec": "4.8.1",
+    "symbol": "KaririCode\\Normalizer\\Core\\DataPath",
+    "methods": [
+      {
+        "name": "exists",
+        "line": 38
+      },
+      {
+        "name": "value",
+        "line": 46
+      },
+      {
+        "name": "with",
+        "line": 56
+      }
+    ],
+    "cases": [
+      {
+        "name": "copiesKeepWhatTheyDoNotChange",
+        "line": 33
+      },
+      {
+        "name": "parametersAreReadWithTheirTypesChecked",
+        "line": 46
+      },
+      {
+        "name": "wrongParametersAreTheApplicationsMistake",
+        "line": 90
+      }
+    ]
   },
   {
     "repo": "mapper",
@@ -515,14 +1693,46 @@
     "en": "Map fields between arrays and objects using declarations.",
     "pt": "Mapeie campos entre arrays e objetos com declarações.",
     "source": "src/Attribute/Map.php",
-    "test": null,
+    "test": "tests/Unit/Core/AttributeMapperTest.php",
     "dependencies": {
       "contract": "^2.12",
       "exception": "^2.0.3"
     },
     "recipe": {},
     "sourceFiles": 52,
-    "testFiles": 20
+    "testFiles": 20,
+    "requirements": {
+      "ext-mbstring": "*"
+    },
+    "suggestions": [
+      "property-inspector"
+    ],
+    "spec": "4.8.1",
+    "symbol": "KaririCode\\Mapper\\Attribute\\Map",
+    "methods": [
+      {
+        "name": "outgoing",
+        "line": 66
+      },
+      {
+        "name": "incoming",
+        "line": 75
+      }
+    ],
+    "cases": [
+      {
+        "name": "sourceDeclarationsAndConventionFillACopyOfTheTarget",
+        "line": 69
+      },
+      {
+        "name": "aSourceMayDeclareTargetsATargetDoesNotHave",
+        "line": 90
+      },
+      {
+        "name": "targetDeclarationsReceiveFromSourcePathsAndOpenPrivateProperties",
+        "line": 99
+      }
+    ]
   },
   {
     "repo": "serializer",
@@ -530,14 +1740,44 @@
     "en": "Encode or read data in formats such as JSON, XML and CSV.",
     "pt": "Grave ou leia dados em formatos como JSON, XML e CSV.",
     "source": "src/Core/CsvReader.php",
-    "test": null,
+    "test": "tests/Unit/Core/Encoder/CsvEncoderTest.php",
     "dependencies": {
       "contract": "^2.12",
       "exception": "^2.0.3"
     },
     "recipe": {},
     "sourceFiles": 37,
-    "testFiles": 18
+    "testFiles": 18,
+    "requirements": {
+      "ext-dom": "*",
+      "ext-libxml": "*",
+      "ext-mbstring": "*"
+    },
+    "suggestions": [
+      "property-inspector"
+    ],
+    "spec": "4.8.1",
+    "symbol": "KaririCode\\Serializer\\Core\\CsvReader",
+    "methods": [
+      {
+        "name": "records",
+        "line": 62
+      }
+    ],
+    "cases": [
+      {
+        "name": "recordsAreWrittenAsCsv",
+        "line": 57
+      },
+      {
+        "name": "whatCsvCannotHoldIsRefused",
+        "line": 84
+      },
+      {
+        "name": "misconfiguredCsvThrowsOnBothSides",
+        "line": 113
+      }
+    ]
   },
   {
     "repo": "processor-pipeline",
@@ -551,7 +1791,31 @@
     },
     "recipe": {},
     "sourceFiles": 17,
-    "testFiles": 18
+    "testFiles": 18,
+    "requirements": {},
+    "suggestions": [],
+    "spec": "4.8.1",
+    "symbol": "KaririCode\\ProcessorPipeline\\ProcessorBuilder",
+    "methods": [
+      {
+        "name": "buildPipeline",
+        "line": 779
+      }
+    ],
+    "cases": [
+      {
+        "name": "buildPipelineFromSimpleNameList",
+        "line": 33
+      },
+      {
+        "name": "buildPipelineExecutesCorrectly",
+        "line": 45
+      },
+      {
+        "name": "buildPipelinePreservesSpecOrder",
+        "line": 57
+      }
+    ]
   },
   {
     "repo": "authenticator",
@@ -565,7 +1829,38 @@
     },
     "recipe": {},
     "sourceFiles": 170,
-    "testFiles": 61
+    "testFiles": 61,
+    "requirements": {
+      "ext-openssl": "*",
+      "psr/clock": "^1.0"
+    },
+    "suggestions": [
+      "http",
+      "grpc",
+      "websocket"
+    ],
+    "spec": "4.8.1",
+    "symbol": "KaririCode\\Authenticator\\AuthenticationPipeline",
+    "methods": [
+      {
+        "name": "authenticate",
+        "line": 66
+      }
+    ],
+    "cases": [
+      {
+        "name": "fullSuccessPath",
+        "line": 28
+      },
+      {
+        "name": "missingCredentialReturnsMissingFailure",
+        "line": 47
+      },
+      {
+        "name": "validationFailurePropagatesToResult",
+        "line": 65
+      }
+    ]
   },
   {
     "repo": "authorization",
@@ -573,14 +1868,52 @@
     "en": "Decide whether a principal may act on a resource using policies.",
     "pt": "Use políticas para decidir se uma identidade pode agir sobre um recurso.",
     "source": "src/Contract/Policy.php",
-    "test": null,
+    "test": "tests/Unit/Core/LayeredAuthorizerTest.php",
     "dependencies": {
       "contract": "^2.14",
       "exception": "^2.1"
     },
     "recipe": {},
     "sourceFiles": 50,
-    "testFiles": 17
+    "testFiles": 17,
+    "requirements": {
+      "psr/http-message": "^2.0",
+      "psr/http-server-handler": "^1.0",
+      "psr/http-server-middleware": "^1.0"
+    },
+    "suggestions": [
+      "authenticator"
+    ],
+    "spec": "4.8.1",
+    "symbol": "KaririCode\\Authorization\\Contract\\Policy",
+    "methods": [
+      {
+        "name": "evaluate",
+        "line": 45
+      },
+      {
+        "name": "appliesTo",
+        "line": 47
+      },
+      {
+        "name": "policyName",
+        "line": 50
+      }
+    ],
+    "cases": [
+      {
+        "name": "aPolicyGrantIsReturnedAndAudited",
+        "line": 43
+      },
+      {
+        "name": "aPolicyDenyIsTerminalEvenWhenRbacWouldGrant",
+        "line": 55
+      },
+      {
+        "name": "anAbstainingPolicyStageFallsThroughToRbac",
+        "line": 67
+      }
+    ]
   },
   {
     "repo": "saml",
@@ -595,7 +1928,55 @@
     },
     "recipe": {},
     "sourceFiles": 88,
-    "testFiles": 21
+    "testFiles": 21,
+    "requirements": {
+      "ext-dom": "*",
+      "ext-libxml": "*",
+      "ext-openssl": "*",
+      "ext-zlib": "*",
+      "psr/clock": "^1.0"
+    },
+    "suggestions": [
+      "http"
+    ],
+    "spec": "4.8.1",
+    "symbol": "KaririCode\\Saml\\Core\\ServiceProvider",
+    "methods": [
+      {
+        "name": "login",
+        "line": 108
+      },
+      {
+        "name": "acceptLogin",
+        "line": 133
+      },
+      {
+        "name": "logout",
+        "line": 143
+      },
+      {
+        "name": "acceptLogoutResponse",
+        "line": 155
+      },
+      {
+        "name": "acceptLogoutRequest",
+        "line": 167
+      }
+    ],
+    "cases": [
+      {
+        "name": "loginRedirectsToTheIdentityProviderWithAnAuthnRequest",
+        "line": 63
+      },
+      {
+        "name": "loginAsksForForcedOrPassiveAuthenticationAndANameIdFormat",
+        "line": 96
+      },
+      {
+        "name": "aSignedRedirectLoginCarriesTheQuerySignature",
+        "line": 111
+      }
+    ]
   },
   {
     "repo": "tenancy",
@@ -603,14 +1984,48 @@
     "en": "Resolve the current tenant and scope work to that tenant.",
     "pt": "Identifique o cliente da requisição e delimite seu escopo de execução.",
     "source": "src/Contract/TenantScope.php",
-    "test": null,
+    "test": "tests/Conformance/ArfaConformanceTest.php",
     "dependencies": {
       "contract": "^2.14.1",
       "exception": "^2.1"
     },
     "recipe": {},
     "sourceFiles": 44,
-    "testFiles": 30
+    "testFiles": 30,
+    "requirements": {
+      "psr/http-factory": "^1.1",
+      "psr/http-message": "^2.0",
+      "psr/http-server-handler": "^1.0",
+      "psr/http-server-middleware": "^1.0",
+      "psr/log": "^3.0",
+      "psr/simple-cache": "^3.0"
+    },
+    "suggestions": [
+      "database",
+      "runtime"
+    ],
+    "spec": "4.8.1",
+    "symbol": "KaririCode\\Tenancy\\Contract\\TenantScope",
+    "methods": [
+      {
+        "name": "apply",
+        "line": 38
+      }
+    ],
+    "cases": [
+      {
+        "name": "everySourceFileIsStrictAndDeclaresExactlyOneNamedType",
+        "line": 131
+      },
+      {
+        "name": "docblocksMeetTheFiveCommentCriteria",
+        "line": 141
+      },
+      {
+        "name": "sectionMarkersAreSeventyTwoColumnsWide",
+        "line": 159
+      }
+    ]
   },
   {
     "repo": "idempotency",
@@ -624,7 +2039,45 @@
     },
     "recipe": {},
     "sourceFiles": 21,
-    "testFiles": 15
+    "testFiles": 15,
+    "requirements": {
+      "psr/clock": "^1.0",
+      "psr/http-factory": "^1.1",
+      "psr/http-message": "^2.0",
+      "psr/http-server-handler": "^1.0",
+      "psr/http-server-middleware": "^1.0"
+    },
+    "suggestions": [],
+    "spec": "4.8.1",
+    "symbol": "KaririCode\\Idempotency\\Core\\Idempotency",
+    "methods": [
+      {
+        "name": "begin",
+        "line": 80
+      },
+      {
+        "name": "complete",
+        "line": 100
+      },
+      {
+        "name": "abandon",
+        "line": 113
+      }
+    ],
+    "cases": [
+      {
+        "name": "theFirstRequestRunsAndTheOnesThatRepeatItGetItsResult",
+        "line": 49
+      },
+      {
+        "name": "aKeyUsedWithAnotherFingerprintIsMismatchedWhateverBecameOfTheFirstRequest",
+        "line": 67
+      },
+      {
+        "name": "scopesKeepTheKeysOfOneClientApartFromAnother",
+        "line": 80
+      }
+    ]
   },
   {
     "repo": "rate-limiter",
@@ -639,7 +2092,50 @@
     },
     "recipe": {},
     "sourceFiles": 33,
-    "testFiles": 19
+    "testFiles": 19,
+    "requirements": {
+      "psr/clock": "^1.0",
+      "psr/event-dispatcher": "^1.0",
+      "psr/http-factory": "^1.1",
+      "psr/http-message": "^2.0",
+      "psr/http-server-handler": "^1.0",
+      "psr/http-server-middleware": "^1.0"
+    },
+    "suggestions": [],
+    "spec": "4.8.1",
+    "symbol": "KaririCode\\RateLimiter\\Core\\RateLimiter",
+    "methods": [
+      {
+        "name": "attempt",
+        "line": 69
+      },
+      {
+        "name": "peek",
+        "line": 92
+      },
+      {
+        "name": "reset",
+        "line": 99
+      },
+      {
+        "name": "capacityFor",
+        "line": 105
+      }
+    ],
+    "cases": [
+      {
+        "name": "implementsTheEcosystemContract",
+        "line": 51
+      },
+      {
+        "name": "attemptConsumesAndDenialConsumesNothing",
+        "line": 57
+      },
+      {
+        "name": "keysArePartitionedIndependently",
+        "line": 75
+      }
+    ]
   },
   {
     "repo": "circuit-breaker",
@@ -647,14 +2143,46 @@
     "en": "Pause calls to a failing dependency and probe for recovery.",
     "pt": "Suspenda chamadas a uma dependência com falhas e teste sua recuperação.",
     "source": "src/Core/CallPermit.php",
-    "test": null,
+    "test": "tests/Integration/RedisStateStoreTest.php",
     "dependencies": {
       "contract": "^2.11",
       "exception": "^2.1"
     },
     "recipe": {},
     "sourceFiles": 29,
-    "testFiles": 19
+    "testFiles": 19,
+    "requirements": {
+      "psr/clock": "^1.0",
+      "psr/event-dispatcher": "^1.0",
+      "psr/log": "^3.0"
+    },
+    "suggestions": [],
+    "spec": "4.8.1",
+    "symbol": "KaririCode\\CircuitBreaker\\Core\\CallPermit",
+    "methods": [
+      {
+        "name": "isIssuedBy",
+        "line": 53
+      },
+      {
+        "name": "settle",
+        "line": 63
+      }
+    ],
+    "cases": [
+      {
+        "name": "unknownCircuitLoadsTheInitialSnapshotAtVersionZero",
+        "line": 73
+      },
+      {
+        "name": "compareAndSetFallsBackToEvalWhenTheScriptCacheIsEmpty",
+        "line": 82
+      },
+      {
+        "name": "staleVersionIsRejectedWithoutWriting",
+        "line": 100
+      }
+    ]
   },
   {
     "repo": "queue",
@@ -672,7 +2200,54 @@
       "recipe/queue.php": "config/packages/queue.php"
     },
     "sourceFiles": 79,
-    "testFiles": 48
+    "testFiles": 48,
+    "requirements": {
+      "psr/clock": "^1.0"
+    },
+    "suggestions": [
+      "async",
+      "console",
+      "eventloop",
+      "rate-limiter"
+    ],
+    "spec": "4.8.1",
+    "symbol": "KaririCode\\Queue\\Core\\JobQueue",
+    "methods": [
+      {
+        "name": "registerHandler",
+        "line": 138
+      },
+      {
+        "name": "addMiddleware",
+        "line": 146
+      },
+      {
+        "name": "dispatch",
+        "line": 153
+      },
+      {
+        "name": "dispatchBatch",
+        "line": 192
+      },
+      {
+        "name": "processNext",
+        "line": 239
+      }
+    ],
+    "cases": [
+      {
+        "name": "dispatchEnqueuesAPendingEnvelopeOnTheDefaultQueue",
+        "line": 50
+      },
+      {
+        "name": "processNextReturnsNullWhenTheQueueIsEmpty",
+        "line": 60
+      },
+      {
+        "name": "successfulJobIsAcknowledged",
+        "line": 66
+      }
+    ]
   },
   {
     "repo": "runtime",
@@ -687,7 +2262,54 @@
     },
     "recipe": {},
     "sourceFiles": 33,
-    "testFiles": 26
+    "testFiles": 26,
+    "requirements": {
+      "psr/container": "^2.0",
+      "psr/http-message": "^2.0",
+      "psr/http-server-handler": "^1.0",
+      "psr/log": "^3.0"
+    },
+    "suggestions": [
+      "http"
+    ],
+    "spec": "4.8.1",
+    "symbol": "KaririCode\\Runtime\\Runtime",
+    "methods": [
+      {
+        "name": "boot",
+        "line": 113
+      },
+      {
+        "name": "run",
+        "line": 127
+      },
+      {
+        "name": "useErrorHandler",
+        "line": 141
+      },
+      {
+        "name": "addLifecycleHook",
+        "line": 149
+      },
+      {
+        "name": "metrics",
+        "line": 156
+      }
+    ],
+    "cases": [
+      {
+        "name": "bootsTheExplicitDriver",
+        "line": 24
+      },
+      {
+        "name": "exposesTheSandboxItWasGiven",
+        "line": 34
+      },
+      {
+        "name": "driverFactoryReceivesTheSharedSandboxAndLifecycle",
+        "line": 44
+      }
+    ]
   },
   {
     "repo": "async",
@@ -704,7 +2326,47 @@
     },
     "recipe": {},
     "sourceFiles": 50,
-    "testFiles": 38
+    "testFiles": 38,
+    "requirements": {
+      "psr/clock": "^1.0"
+    },
+    "suggestions": [
+      "circuit-breaker"
+    ],
+    "spec": "4.8.1",
+    "symbol": "KaririCode\\Async\\Contract\\Promise",
+    "methods": [
+      {
+        "name": "then",
+        "line": 71
+      },
+      {
+        "name": "catch",
+        "line": 82
+      },
+      {
+        "name": "finally",
+        "line": 94
+      },
+      {
+        "name": "wait",
+        "line": 106
+      }
+    ],
+    "cases": [
+      {
+        "name": "startsInPendingState",
+        "line": 24
+      },
+      {
+        "name": "resolveFulfillsWithValue",
+        "line": 31
+      },
+      {
+        "name": "rejectSetsRejectedState",
+        "line": 41
+      }
+    ]
   },
   {
     "repo": "async-primitives",
@@ -712,14 +2374,52 @@
     "en": "Manage pools and retries independently of an event loop.",
     "pt": "Gerencie pools e retentativas de forma independente do loop de eventos.",
     "source": "src/Contract/Pool.php",
-    "test": null,
+    "test": "tests/Unit/Core/Pool/GenericPoolLendingTest.php",
     "dependencies": {
       "contract": "^2.14.1",
       "exception": "^2.1"
     },
     "recipe": {},
     "sourceFiles": 42,
-    "testFiles": 42
+    "testFiles": 42,
+    "requirements": {
+      "psr/clock": "^1.0"
+    },
+    "suggestions": [],
+    "spec": "4.8.1",
+    "symbol": "KaririCode\\AsyncPrimitives\\Contract\\Pool",
+    "methods": [
+      {
+        "name": "acquire",
+        "line": 63
+      },
+      {
+        "name": "release",
+        "line": 71
+      },
+      {
+        "name": "destroy",
+        "line": 78
+      },
+      {
+        "name": "close",
+        "line": 90
+      }
+    ],
+    "cases": [
+      {
+        "name": "aReleasedResourceIsResetAtOnceNotWhenItIsLentAgain",
+        "line": 37
+      },
+      {
+        "name": "aResourceWhoseResetFailsIsClosedInsteadOfKept",
+        "line": 50
+      },
+      {
+        "name": "aSecondReleaseCannotLendOneResourceToTwoBorrowers",
+        "line": 65
+      }
+    ]
   },
   {
     "repo": "eventloop",
@@ -727,7 +2427,7 @@
     "en": "Schedule timers and react to stream readiness and signals.",
     "pt": "Agende temporizadores e reaja a sinais e fluxos prontos para leitura.",
     "source": "src/Contract/EventLoop.php",
-    "test": null,
+    "test": "tests/Integration/LoopDriverTest.php",
     "dependencies": {
       "async-primitives": "^5.0",
       "contract": "^2.11",
@@ -735,7 +2435,47 @@
     },
     "recipe": {},
     "sourceFiles": 37,
-    "testFiles": 25
+    "testFiles": 25,
+    "requirements": {},
+    "suggestions": [],
+    "spec": "4.8.1",
+    "symbol": "KaririCode\\EventLoop\\Contract\\EventLoop",
+    "methods": [
+      {
+        "name": "run",
+        "line": 62
+      },
+      {
+        "name": "stop",
+        "line": 64
+      },
+      {
+        "name": "isRunning",
+        "line": 66
+      },
+      {
+        "name": "delay",
+        "line": 79
+      },
+      {
+        "name": "repeat",
+        "line": 90
+      }
+    ],
+    "cases": [
+      {
+        "name": "runReturnsAtOnceWithNothingToDoAndAfterTheLastCallback",
+        "line": 47
+      },
+      {
+        "name": "callbacksRunInLoopOrder",
+        "line": 65
+      },
+      {
+        "name": "aDelayRunsOnceAndARepeatUntilCancelled",
+        "line": 91
+      }
+    ]
   },
   {
     "repo": "event-dispatcher",
@@ -750,7 +2490,35 @@
     },
     "recipe": {},
     "sourceFiles": 43,
-    "testFiles": 34
+    "testFiles": 34,
+    "requirements": {
+      "psr/event-dispatcher": "^1.0"
+    },
+    "suggestions": [
+      "class-discovery",
+      "configurator",
+      "circuit-breaker",
+      "rate-limiter",
+      "observability",
+      "processor-pipeline"
+    ],
+    "spec": "4.8.1",
+    "symbol": "KaririCode\\EventDispatcher\\Core\\Event",
+    "methods": [],
+    "cases": [
+      {
+        "name": "metadataIsAutoGenerated",
+        "line": 19
+      },
+      {
+        "name": "readonlySubclassesAreSupported",
+        "line": 35
+      },
+      {
+        "name": "eventDataCannotBeModified",
+        "line": 44
+      }
+    ]
   },
   {
     "repo": "error-handling",
@@ -765,7 +2533,45 @@
     },
     "recipe": {},
     "sourceFiles": 9,
-    "testFiles": 12
+    "testFiles": 12,
+    "requirements": {
+      "psr/log": "^3.0"
+    },
+    "suggestions": [],
+    "spec": "4.8.1",
+    "symbol": "KaririCode\\ErrorHandling\\ErrorHandler",
+    "methods": [
+      {
+        "name": "install",
+        "line": 126
+      },
+      {
+        "name": "uninstall",
+        "line": 145
+      },
+      {
+        "name": "handle",
+        "line": 158
+      },
+      {
+        "name": "report",
+        "line": 168
+      }
+    ],
+    "cases": [
+      {
+        "name": "installStacksOneErrorAndOneExceptionHandlerAndRegistersTheShutdownCheck",
+        "line": 48
+      },
+      {
+        "name": "anEdgeThatKnowsOnlyTheContractsPortReportsOnceAndQuotesTheCorrelationId",
+        "line": 56
+      },
+      {
+        "name": "installingTwiceInstallsOnce",
+        "line": 73
+      }
+    ]
   },
   {
     "repo": "logging",
@@ -773,14 +2579,56 @@
     "en": "Write structured records through a PSR-3 logger.",
     "pt": "Registre eventos estruturados com um logger PSR-3.",
     "source": "src/Core/Logger.php",
-    "test": null,
+    "test": "tests/Unit/Core/LoggersTest.php",
     "dependencies": {
       "contract": "^2.11",
       "exception": "^2.0.3"
     },
     "recipe": {},
     "sourceFiles": 55,
-    "testFiles": 31
+    "testFiles": 31,
+    "requirements": {
+      "ext-mbstring": "*",
+      "psr/log": "^3.0"
+    },
+    "suggestions": [
+      "configurator",
+      "processor-pipeline"
+    ],
+    "spec": "4.8.1",
+    "symbol": "KaririCode\\Logging\\Core\\Logger",
+    "methods": [
+      {
+        "name": "withHandler",
+        "line": 52
+      },
+      {
+        "name": "channel",
+        "line": 58
+      },
+      {
+        "name": "log",
+        "line": 65
+      },
+      {
+        "name": "close",
+        "line": 71
+      }
+    ],
+    "cases": [
+      {
+        "name": "loggerWritesToItsDefaultChannel",
+        "line": 25
+      },
+      {
+        "name": "withHandlerDefaults",
+        "line": 39
+      },
+      {
+        "name": "loggerHandsOutRegisteredChannelsAndFallsBackToTheDefault",
+        "line": 48
+      }
+    ]
   },
   {
     "repo": "observability",
@@ -795,7 +2643,65 @@
     },
     "recipe": {},
     "sourceFiles": 146,
-    "testFiles": 70
+    "testFiles": 70,
+    "requirements": {
+      "ext-mbstring": "*",
+      "psr/clock": "^1.0",
+      "psr/http-message": "^2.0",
+      "psr/http-server-middleware": "^1.0",
+      "psr/log": "^3.0"
+    },
+    "suggestions": [
+      "processor-pipeline",
+      "property-inspector",
+      "class-discovery",
+      "event-dispatcher",
+      "circuit-breaker",
+      "rate-limiter",
+      "queue",
+      "dependency-injection",
+      "cache",
+      "configurator",
+      "logging"
+    ],
+    "spec": "4.8.1",
+    "symbol": "KaririCode\\Observability\\Contract\\Span",
+    "methods": [
+      {
+        "name": "setAttribute",
+        "line": 53
+      },
+      {
+        "name": "addEvent",
+        "line": 56
+      },
+      {
+        "name": "recordException",
+        "line": 58
+      },
+      {
+        "name": "setStatus",
+        "line": 64
+      },
+      {
+        "name": "end",
+        "line": 66
+      }
+    ],
+    "cases": [
+      {
+        "name": "newSpanIsRecording",
+        "line": 23
+      },
+      {
+        "name": "endStopsRecording",
+        "line": 30
+      },
+      {
+        "name": "doubleEndIsNoop",
+        "line": 38
+      }
+    ]
   },
   {
     "repo": "i18n",
@@ -814,7 +2720,46 @@
       "recipe/lang/pt-BR/messages.php": "lang/pt-BR/messages.php"
     },
     "sourceFiles": 81,
-    "testFiles": 41
+    "testFiles": 41,
+    "requirements": {
+      "psr/event-dispatcher": "^1.0",
+      "psr/http-message": "^2.0",
+      "psr/http-server-handler": "^1.0",
+      "psr/http-server-middleware": "^1.0",
+      "psr/simple-cache": "^3.0"
+    },
+    "suggestions": [
+      "cache",
+      "event-dispatcher",
+      "configurator",
+      "console"
+    ],
+    "spec": "4.8.1",
+    "symbol": "KaririCode\\I18n\\Core\\FallbackChain",
+    "methods": [
+      {
+        "name": "fallbacksFor",
+        "line": 50
+      },
+      {
+        "name": "addCustomChain",
+        "line": 87
+      }
+    ],
+    "cases": [
+      {
+        "name": "regionLocaleProducesLanguageOnlyThenDefault",
+        "line": 24
+      },
+      {
+        "name": "languageOnlyLocaleProducesDefaultOnly",
+        "line": 35
+      },
+      {
+        "name": "defaultLocaleProducesEmptyChain",
+        "line": 46
+      }
+    ]
   },
   {
     "repo": "template",
@@ -822,14 +2767,60 @@
     "en": "Render views from reusable template components.",
     "pt": "Renderize páginas com componentes de template reutilizáveis.",
     "source": "src/Contract/Engine.php",
-    "test": null,
+    "test": "tests/Integration/IntegrationsTest.php",
     "dependencies": {
       "contract": "^2.11",
       "exception": "^2.0.2"
     },
     "recipe": {},
     "sourceFiles": 101,
-    "testFiles": 33
+    "testFiles": 33,
+    "requirements": {
+      "ext-ctype": "*",
+      "ext-mbstring": "*",
+      "psr/event-dispatcher": "^1.0",
+      "psr/log": "^3.0",
+      "psr/simple-cache": "^3.0"
+    },
+    "suggestions": [],
+    "spec": "4.8.1",
+    "symbol": "KaririCode\\Template\\Contract\\Engine",
+    "methods": [
+      {
+        "name": "render",
+        "line": 42
+      },
+      {
+        "name": "stream",
+        "line": 56
+      },
+      {
+        "name": "exists",
+        "line": 59
+      },
+      {
+        "name": "addFilter",
+        "line": 62
+      },
+      {
+        "name": "addFunction",
+        "line": 65
+      }
+    ],
+    "cases": [
+      {
+        "name": "lifecycleIsPublishedAsTypedPsr14Events",
+        "line": 96
+      },
+      {
+        "name": "streamingPublishesItsStartBeforeTheFirstChunk",
+        "line": 125
+      },
+      {
+        "name": "renderTelemetryUsesPsr3Levels",
+        "line": 140
+      }
+    ]
   },
   {
     "repo": "calendar",
@@ -844,7 +2835,37 @@
     },
     "recipe": {},
     "sourceFiles": 71,
-    "testFiles": 22
+    "testFiles": 22,
+    "requirements": {
+      "psr/clock": "^1.0"
+    },
+    "suggestions": [],
+    "spec": "4.8.1",
+    "symbol": "KaririCode\\Calendar\\Core\\Expander",
+    "methods": [
+      {
+        "name": "occurrences",
+        "line": 55
+      },
+      {
+        "name": "expand",
+        "line": 73
+      }
+    ],
+    "cases": [
+      {
+        "name": "anOverrideTakesThePlaceOfTheInstanceItNames",
+        "line": 38
+      },
+      {
+        "name": "theOverridesOfEachRecurringEventSetAsideItsOwnInstances",
+        "line": 55
+      },
+      {
+        "name": "anOverrideMovedOutOfTheWindowTakesItsInstanceWithIt",
+        "line": 71
+      }
+    ]
   },
   {
     "repo": "notification",
@@ -860,7 +2881,31 @@
     },
     "recipe": {},
     "sourceFiles": 27,
-    "testFiles": 13
+    "testFiles": 13,
+    "requirements": {},
+    "suggestions": [],
+    "spec": "4.8.1",
+    "symbol": "KaririCode\\Notification\\Notifier",
+    "methods": [
+      {
+        "name": "notify",
+        "line": 93
+      }
+    ],
+    "cases": [
+      {
+        "name": "everyChannelAskedForIsTriedInTheOrderAsked",
+        "line": 40
+      },
+      {
+        "name": "aChannelTheNotificationDoesNotAskForIsLeftAlone",
+        "line": 57
+      },
+      {
+        "name": "firstSuccessStopsAtTheFirstChannelThatSends",
+        "line": 69
+      }
+    ]
   },
   {
     "repo": "email",
@@ -874,7 +2919,50 @@
     },
     "recipe": {},
     "sourceFiles": 71,
-    "testFiles": 25
+    "testFiles": 25,
+    "requirements": {
+      "ext-openssl": "*",
+      "psr/clock": "^1.0"
+    },
+    "suggestions": [],
+    "spec": "4.8.1",
+    "symbol": "KaririCode\\Email\\Email",
+    "methods": [
+      {
+        "name": "withSubject",
+        "line": 87
+      },
+      {
+        "name": "withTo",
+        "line": 93
+      },
+      {
+        "name": "withCc",
+        "line": 99
+      },
+      {
+        "name": "withBcc",
+        "line": 105
+      },
+      {
+        "name": "withReplyTo",
+        "line": 111
+      }
+    ],
+    "cases": [
+      {
+        "name": "aNewMessageHasOnlyItsSenderAndSubject",
+        "line": 30
+      },
+      {
+        "name": "eachWitherReturnsANewMessageAndKeepsTheRest",
+        "line": 49
+      },
+      {
+        "name": "everyWitherCarriesEveryOtherField",
+        "line": 84
+      }
+    ]
   },
   {
     "repo": "cli",
@@ -882,7 +2970,7 @@
     "en": "Scaffold projects and flows, apply recipes and inspect applications with kcli.",
     "pt": "Crie projetos e fluxos, aplique receitas e inspecione aplicações com kcli.",
     "source": "src/Integration/CliServiceProvider.php",
-    "test": null,
+    "test": "tests/Unit/Core/Command/CommandsTest.php",
     "dependencies": {
       "console": "^6.1",
       "exception": "^2.2.1",
@@ -890,7 +2978,50 @@
     },
     "recipe": {},
     "sourceFiles": 98,
-    "testFiles": 38
+    "testFiles": 38,
+    "requirements": {
+      "ext-json": "*",
+      "ext-mbstring": "*"
+    },
+    "suggestions": [
+      "parser",
+      "dependency-injection",
+      "router"
+    ],
+    "spec": "4.8.1",
+    "symbol": "KaririCode\\Cli\\Integration\\CliServiceProvider",
+    "methods": [
+      {
+        "name": "register",
+        "line": 73
+      },
+      {
+        "name": "boot",
+        "line": 89
+      },
+      {
+        "name": "buildApplication",
+        "line": 92
+      },
+      {
+        "name": "commands",
+        "line": 104
+      }
+    ],
+    "cases": [
+      {
+        "name": "checkArfaFailsOnP0AndPassesWithOnlyP1",
+        "line": 59
+      },
+      {
+        "name": "checkArfaKeepsMachineFormatsParseable",
+        "line": 76
+      },
+      {
+        "name": "checkArfaRejectsAMissingDirectory",
+        "line": 88
+      }
+    ]
   },
   {
     "repo": "console",
@@ -906,7 +3037,51 @@
     },
     "recipe": {},
     "sourceFiles": 95,
-    "testFiles": 45
+    "testFiles": 45,
+    "requirements": {
+      "ext-mbstring": "*",
+      "psr/event-dispatcher": "^1.0",
+      "psr/log": "^3.0"
+    },
+    "suggestions": [],
+    "spec": "4.8.1",
+    "symbol": "KaririCode\\Console\\Core\\Application",
+    "methods": [
+      {
+        "name": "addMiddleware",
+        "line": 84
+      },
+      {
+        "name": "add",
+        "line": 95
+      },
+      {
+        "name": "dispatch",
+        "line": 124
+      },
+      {
+        "name": "run",
+        "line": 160
+      },
+      {
+        "name": "buildDefinitionFor",
+        "line": 202
+      }
+    ],
+    "cases": [
+      {
+        "name": "applicationExposesNameAndVersion",
+        "line": 51
+      },
+      {
+        "name": "runDispatchesCommandViaFactoryAndReturnsSuccess",
+        "line": 60
+      },
+      {
+        "name": "runReturnsFailureForUnregisteredCommand",
+        "line": 76
+      }
+    ]
   },
   {
     "repo": "devkit",
@@ -918,7 +3093,47 @@
     "dependencies": {},
     "recipe": {},
     "sourceFiles": 218,
-    "testFiles": 161
+    "testFiles": 161,
+    "requirements": {},
+    "suggestions": [],
+    "spec": "4.8.1",
+    "symbol": "KaririCode\\Devkit\\Core\\Devkit",
+    "methods": [
+      {
+        "name": "version",
+        "line": 59
+      },
+      {
+        "name": "addGenerator",
+        "line": 66
+      },
+      {
+        "name": "addRunner",
+        "line": 71
+      },
+      {
+        "name": "context",
+        "line": 85
+      },
+      {
+        "name": "init",
+        "line": 95
+      }
+    ],
+    "cases": [
+      {
+        "name": "versionReturnsString",
+        "line": 77
+      },
+      {
+        "name": "contextReturnsProjectContext",
+        "line": 84
+      },
+      {
+        "name": "contextLocatesProjectRootFromSubdirectory",
+        "line": 91
+      }
+    ]
   },
   {
     "repo": "parser",
@@ -933,6 +3148,32 @@
     },
     "recipe": {},
     "sourceFiles": 333,
-    "testFiles": 252
+    "testFiles": 252,
+    "requirements": {},
+    "suggestions": [
+      "cache"
+    ],
+    "spec": "4.8.1",
+    "symbol": "KaririCode\\Parser\\Contract\\Lexer",
+    "methods": [
+      {
+        "name": "stream",
+        "line": 31
+      }
+    ],
+    "cases": [
+      {
+        "name": "tokenizesSimpleExpression",
+        "line": 23
+      },
+      {
+        "name": "privateSetToken",
+        "line": 39
+      },
+      {
+        "name": "protectedSetToken",
+        "line": 51
+      }
+    ]
   }
 ]

@@ -13,7 +13,7 @@ if(!workspace||!reportPath)throw Error('Usage: node scripts/browser-acceptance.m
 const root=resolve(directory);
 const budget=JSON.parse(await readFile(new URL('../registry/experience-budgets.json',import.meta.url),'utf8'));
 const manifest=JSON.parse(await readFile(join(workspace,'knowledge','manifest.json'),'utf8'));
-const sample=['/libraries/','/pt-br/libraries/','/commands/','/pt-br/commands/','/','/journal/','/pt-br/journal/','/architecture-explorer/','/centers/ecosystem/','/centers/architecture/','/centers/engineering/','/centers/observatory/','/pt-br/'];
+const sample=['/libraries/dependency-injection/','/pt-br/libraries/orm/','/libraries/','/pt-br/libraries/','/commands/','/pt-br/commands/','/','/journal/','/pt-br/journal/','/architecture-explorer/','/centers/ecosystem/','/centers/architecture/','/centers/engineering/','/centers/observatory/','/pt-br/'];
 for(const component of manifest.components){
   const bundle=JSON.parse(await readFile(join(workspace,'knowledge',component.pages),'utf8'));
   const routes=bundle.catalog.routes;
@@ -233,6 +233,12 @@ try{
     assert.equal(await page.locator('[data-row]:visible').count(),6);
     await page.locator('[data-find]').fill('queue');
     assert.equal(await page.locator('[data-row]:visible').count(),1);
+    await page.locator('#queue summary').click();
+    await page.locator('#queue a[href="/libraries/queue/"]').click();
+    await page.waitForURL(origin+'/libraries/queue/');
+    assert.ok((await page.locator('h1').textContent()).includes('kariricode/queue'));
+    await page.locator('.kc-language').click();
+    await page.waitForURL(origin+'/pt-br/libraries/queue/');
     await page.goto(origin+'/pt-br/commands/');
     await page.locator('[data-find]').fill('migrate');
     assert.equal(await page.locator('[data-row]:visible').count(),4);

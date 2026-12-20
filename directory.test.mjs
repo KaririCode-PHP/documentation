@@ -31,3 +31,28 @@ test('both command surfaces include dispatch outside the regular lists',()=>{
   for(const c of commandRows)assert.ok(c.en && c.pt && /^[a-z][a-z:-]+$/.test(c.name));
   for(const slug of Object.keys(directories)) assert.equal(translationOf('/'+slug+'/').path,'/pt-br/'+slug+'/');
 });
+
+test('every library has two guides with a stable page identity and source references',async()=>{
+  const {portalPage}=await import('./portal-pages.mjs');
+  const titles=new Set(),descriptions=new Set();
+  for(const pkg of packages){
+    const en='/libraries/'+pkg.repo+'/';
+    assert.equal(translationOf(en).path,'/pt-br'+en);
+    assert.equal(translationOf('/pt-br'+en).path,en);
+    for(const path of [en,'/pt-br'+en]){
+      const page=portalPage(path);
+      assert.equal(page.heading,pkg.package);
+      assert.equal(page.crumbs.at(-1).path,path);
+      assert.ok(page.description.length>=120 && page.description.length<=155);
+      titles.add(page.title); descriptions.add(page.description);
+    }
+    for(const ref of [...pkg.methods,...pkg.cases]){
+      assert.match(ref.name,/^[a-zA-Z_]\w*$/);
+      assert.ok(Number.isInteger(ref.line) && ref.line>0);
+    }
+    if(pkg.cases.length) assert.ok(pkg.test);
+    for(const name of pkg.suggestions) assert.ok(packages.some(p=>p.package==='kariricode/'+name));
+  }
+  assert.equal(titles.size,packages.length*2);
+  assert.equal(descriptions.size,packages.length*2);
+});

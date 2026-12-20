@@ -4,6 +4,8 @@ The [repository inventory](../registry/ecosystem-inventory.json) covers all 67 p
 
 The [62 individual reviews](../registry/library-guide.json) identify each task, representative declaration, direct KaririCode requirements, recipe targets and test locations. Join on the repository basename to the [Composer identities](../registry/reviewed-candidates.json) for the full revision and manifest blob. This snapshot includes the current source of the six admitted repositories. Their older reference revisions remain pinned independently in [components.json](../registry/components.json).
 
+Each package has a guide in English and Brazilian Portuguese. The guides link to 189 selected method declarations and 180 test cases across the source snapshots. These are reading aids. Test links identify examples in the package suite, without asserting that each test covers the selected declaration. The archived query repository has no matching test file.
+
 ## Findings for adopters
 
 - The runtime dependency graph contains 118 direct KaririCode requirements and no cycles. No other package in this snapshot requires the framework at runtime. This makes selective adoption possible. Check PHP, extensions and third-party dependencies in each manifest before choosing a version.

@@ -1,0 +1,14 @@
+---
+import StarlightPage from '@astrojs/starlight/components/StarlightPage.astro';
+import LibraryGuide from '../../../components/LibraryGuide.astro';
+import { packages } from '../../../../directory.mjs';
+
+export function getStaticPaths(){
+  return packages.map(pkg => ({params:{repo:pkg.repo}, props:{pkg}}));
+}
+const { pkg } = Astro.props;
+const title = pkg.package;
+---
+<StarlightPage frontmatter={{title,template:'splash',prev:false,next:false,hero:{title}}}>
+  <LibraryGuide pkg={pkg} pt={true}/>
+</StarlightPage>
