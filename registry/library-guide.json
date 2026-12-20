@@ -1,0 +1,938 @@
+[
+  {
+    "repo": "framework",
+    "group": "kernel",
+    "en": "Prepare input once and run the same business stages behind different adapters.",
+    "pt": "Prepare a entrada uma vez e execute as mesmas etapas de negócio por adaptadores diferentes.",
+    "source": "src/Core/Flow/Flow.php",
+    "test": "tests/Integration/FlowTest.php",
+    "dependencies": {
+      "contract": "^2.16",
+      "exception": "^2.1"
+    },
+    "recipe": {},
+    "sourceFiles": 87,
+    "testFiles": 33
+  },
+  {
+    "repo": "contract",
+    "group": "kernel",
+    "en": "Share interfaces for providers, containers and results across packages.",
+    "pt": "Compartilhe interfaces de provedores, contêineres e resultados entre pacotes.",
+    "source": "src/DI/ServiceProvider.php",
+    "test": "tests/Unit/DI/ServiceProviderTest.php",
+    "dependencies": {},
+    "recipe": {},
+    "sourceFiles": 93,
+    "testFiles": 72
+  },
+  {
+    "repo": "exception",
+    "group": "kernel",
+    "en": "Classify failures so callers can handle related exceptions together.",
+    "pt": "Classifique falhas para tratar famílias de exceções em conjunto.",
+    "source": "src/Failure.php",
+    "test": "tests/Unit/FailureTest.php",
+    "dependencies": {
+      "contract": "^2.14.1"
+    },
+    "recipe": {},
+    "sourceFiles": 21,
+    "testFiles": 12
+  },
+  {
+    "repo": "dependency-injection",
+    "group": "kernel",
+    "en": "Resolve scoped services in the PSR-11 container used by the starter.",
+    "pt": "Resolva serviços por escopo no contêiner PSR-11 do projeto inicial.",
+    "source": "src/Core/Container.php",
+    "test": null,
+    "dependencies": {
+      "contract": "^2.11",
+      "exception": "^2.0.2"
+    },
+    "recipe": {},
+    "sourceFiles": 37,
+    "testFiles": 27
+  },
+  {
+    "repo": "container",
+    "group": "kernel",
+    "en": "Build a modular container with decorators. Check the package name before installation.",
+    "pt": "Monte um contêiner modular com decoradores. Confira o nome do pacote antes de instalar.",
+    "source": "src/ContainerBuilder.php",
+    "test": null,
+    "dependencies": {},
+    "recipe": {},
+    "sourceFiles": 23,
+    "testFiles": 14
+  },
+  {
+    "repo": "configurator",
+    "group": "kernel",
+    "en": "Read and combine application settings from configuration files.",
+    "pt": "Leia e combine configurações da aplicação a partir de arquivos.",
+    "source": "src/ConfigurationBuilder.php",
+    "test": "tests/Unit/ConfigurationBuilderTest.php",
+    "dependencies": {
+      "contract": "^2.11",
+      "exception": "^2.0.3"
+    },
+    "recipe": {},
+    "sourceFiles": 56,
+    "testFiles": 35
+  },
+  {
+    "repo": "dotenv",
+    "group": "kernel",
+    "en": "Load environment variables and convert values to their expected types.",
+    "pt": "Carregue variáveis de ambiente e converta os valores para os tipos esperados.",
+    "source": "src/Dotenv.php",
+    "test": null,
+    "dependencies": {
+      "contract": "^2.11",
+      "exception": "^2.0.3"
+    },
+    "recipe": {},
+    "sourceFiles": 61,
+    "testFiles": 33
+  },
+  {
+    "repo": "class-discovery",
+    "group": "kernel",
+    "en": "Find PHP classes by attributes and cache the scan.",
+    "pt": "Encontre classes PHP por atributos e guarde o resultado em cache.",
+    "source": "src/Contract/Scanner.php",
+    "test": null,
+    "dependencies": {
+      "contract": "^2.11"
+    },
+    "recipe": {},
+    "sourceFiles": 48,
+    "testFiles": 35
+  },
+  {
+    "repo": "autoload",
+    "group": "kernel",
+    "en": "Load PHP classes with the older kariri vendor prefix.",
+    "pt": "Carregue classes PHP com o prefixo legado kariri.",
+    "source": "src/Autoloader.php",
+    "test": "tests/AutoloaderTest.php",
+    "dependencies": {},
+    "recipe": {},
+    "sourceFiles": 1,
+    "testFiles": 1
+  },
+  {
+    "repo": "http",
+    "group": "api",
+    "en": "Create PSR-7 messages and process requests through PSR-15 middleware.",
+    "pt": "Crie mensagens PSR-7 e processe requisições com middleware PSR-15.",
+    "source": "src/Core/Message/Response.php",
+    "test": null,
+    "dependencies": {
+      "exception": "^2.1",
+      "router": "^6.0"
+    },
+    "recipe": {},
+    "sourceFiles": 72,
+    "testFiles": 39
+  },
+  {
+    "repo": "router",
+    "group": "api",
+    "en": "Match routes and extract parameters before invoking a handler.",
+    "pt": "Identifique rotas e extraia parâmetros antes de chamar o manipulador.",
+    "source": "src/Contract/Router.php",
+    "test": null,
+    "dependencies": {
+      "exception": "^2.0"
+    },
+    "recipe": {},
+    "sourceFiles": 64,
+    "testFiles": 32
+  },
+  {
+    "repo": "rest-api",
+    "group": "api",
+    "en": "Negotiate response formats and apply REST conventions to HTTP endpoints.",
+    "pt": "Negocie formatos de resposta e aplique convenções REST aos endpoints HTTP.",
+    "source": "src/Core/Content.php",
+    "test": null,
+    "dependencies": {
+      "contract": "^2.16",
+      "exception": "^2.1.10",
+      "hateoas": "^3.1",
+      "http": "^6.0.1"
+    },
+    "recipe": {
+      "recipe/rest-api.php": "config/packages/rest-api.php"
+    },
+    "sourceFiles": 46,
+    "testFiles": 26
+  },
+  {
+    "repo": "openapi",
+    "group": "api",
+    "en": "Describe operations and export an OpenAPI 3.1 contract.",
+    "pt": "Descreva operações e exporte um contrato OpenAPI 3.1.",
+    "source": "src/Document.php",
+    "test": "tests/Unit/DocumentTest.php",
+    "dependencies": {
+      "exception": "^2.1.1",
+      "router": "^6.0"
+    },
+    "recipe": {
+      "recipe/openapi.php": "config/packages/openapi.php",
+      "recipe/OpenApiExportCommand.php": "src/Console/OpenApiExportCommand.php",
+      "recipe/OpenApiExportTest.php": "tests/OpenApiExportTest.php"
+    },
+    "sourceFiles": 65,
+    "testFiles": 20
+  },
+  {
+    "repo": "hateoas",
+    "group": "api",
+    "en": "Add links to related resources and available actions in API responses.",
+    "pt": "Inclua links para recursos relacionados e ações disponíveis nas respostas da API.",
+    "source": "src/Integration/RouteLinks.php",
+    "test": "tests/Unit/Integration/RouteLinksTest.php",
+    "dependencies": {
+      "exception": "^2.1.8"
+    },
+    "recipe": {},
+    "sourceFiles": 45,
+    "testFiles": 21
+  },
+  {
+    "repo": "query-filter",
+    "group": "api",
+    "en": "Limit the filters, sorting and pagination clients may request.",
+    "pt": "Limite os filtros, a ordenação e a paginação que o cliente pode solicitar.",
+    "source": "src/QueryParser.php",
+    "test": "tests/Unit/QueryParserTest.php",
+    "dependencies": {
+      "exception": "^2.1.7"
+    },
+    "recipe": {},
+    "sourceFiles": 45,
+    "testFiles": 31
+  },
+  {
+    "repo": "graphql",
+    "group": "api",
+    "en": "Resolve typed operations against a GraphQL schema.",
+    "pt": "Resolva operações tipadas com um esquema GraphQL.",
+    "source": "src/Contract/Resolver.php",
+    "test": null,
+    "dependencies": {
+      "exception": "^2.1",
+      "router": "^6.0"
+    },
+    "recipe": {},
+    "sourceFiles": 95,
+    "testFiles": 26
+  },
+  {
+    "repo": "grpc",
+    "group": "api",
+    "en": "Expose RPC services with interceptors, deadlines and status codes.",
+    "pt": "Exponha serviços RPC com interceptadores, prazos e códigos de status.",
+    "source": "src/Enum/CallType.php",
+    "test": null,
+    "dependencies": {
+      "contract": "^2.14.1",
+      "exception": "^2.1",
+      "http": "^6.0.1",
+      "router": "^6.0.1"
+    },
+    "recipe": {},
+    "sourceFiles": 50,
+    "testFiles": 22
+  },
+  {
+    "repo": "sse",
+    "group": "api",
+    "en": "Push a stream of server events to a browser over HTTP.",
+    "pt": "Envie uma sequência de eventos ao navegador por HTTP.",
+    "source": "src/Event/SseEvent.php",
+    "test": "tests/Unit/Event/SseEventTest.php",
+    "dependencies": {
+      "exception": "^2.1",
+      "router": "^6.0"
+    },
+    "recipe": {},
+    "sourceFiles": 21,
+    "testFiles": 13
+  },
+  {
+    "repo": "websocket",
+    "group": "api",
+    "en": "Exchange messages in both directions over a persistent connection.",
+    "pt": "Troque mensagens nos dois sentidos por uma conexão persistente.",
+    "source": "src/Contract/Connection.php",
+    "test": null,
+    "dependencies": {
+      "exception": "^2.1",
+      "http": "^6.0.1",
+      "router": "^6.0.1"
+    },
+    "recipe": {},
+    "sourceFiles": 70,
+    "testFiles": 22
+  },
+  {
+    "repo": "service-client",
+    "group": "api",
+    "en": "Call remote services through a transport abstraction.",
+    "pt": "Chame serviços remotos por uma abstração de transporte.",
+    "source": "src/Contract/Channel.php",
+    "test": null,
+    "dependencies": {
+      "contract": "^2.11",
+      "exception": "^2.1"
+    },
+    "recipe": {},
+    "sourceFiles": 46,
+    "testFiles": 25
+  },
+  {
+    "repo": "webhook",
+    "group": "api",
+    "en": "Sign outgoing notifications and verify incoming webhook messages.",
+    "pt": "Assine notificações de saída e verifique mensagens de webhook recebidas.",
+    "source": "src/Verifier.php",
+    "test": "tests/Unit/VerifierTest.php",
+    "dependencies": {
+      "exception": "^2.1.3"
+    },
+    "recipe": {},
+    "sourceFiles": 61,
+    "testFiles": 21
+  },
+  {
+    "repo": "database",
+    "group": "data",
+    "en": "Connect to SQL databases and work directly with transactions and rows.",
+    "pt": "Conecte bancos SQL e trabalhe diretamente com transações e linhas.",
+    "source": "src/DsnParser.php",
+    "test": "tests/Unit/DsnParserTest.php",
+    "dependencies": {
+      "contract": "^2.11"
+    },
+    "recipe": {},
+    "sourceFiles": 92,
+    "testFiles": 31
+  },
+  {
+    "repo": "orm",
+    "group": "data",
+    "en": "Map rows to entities and track changes in a unit of work.",
+    "pt": "Mapeie linhas para entidades e acompanhe alterações em uma unidade de trabalho.",
+    "source": "src/Contract/Session.php",
+    "test": null,
+    "dependencies": {
+      "contract": "^2.14.1",
+      "console": "^6.1",
+      "exception": "^2.1.0"
+    },
+    "recipe": {
+      "recipe/orm.php": "config/packages/orm.php"
+    },
+    "sourceFiles": 239,
+    "testFiles": 105
+  },
+  {
+    "repo": "query",
+    "group": "data",
+    "en": "Compose SQL clauses with a separate query builder.",
+    "pt": "Combine cláusulas SQL com um construtor de consultas independente.",
+    "source": "src/Attribute/Join.php",
+    "test": null,
+    "dependencies": {
+      "contract": "^2.7",
+      "exception": "^1.0",
+      "logging": "^1.1"
+    },
+    "recipe": {},
+    "sourceFiles": 139,
+    "testFiles": 0
+  },
+  {
+    "repo": "nosql",
+    "group": "data",
+    "en": "Access document stores, key-value stores and search indexes.",
+    "pt": "Acesse bancos de documentos, estruturas chave-valor e índices de busca.",
+    "source": "src/Enum/Aggregate.php",
+    "test": null,
+    "dependencies": {
+      "contract": "^2.14.1",
+      "exception": "^2.1.4",
+      "service-client": "^5.0"
+    },
+    "recipe": {},
+    "sourceFiles": 116,
+    "testFiles": 36
+  },
+  {
+    "repo": "redis",
+    "group": "data",
+    "en": "Send Redis and Valkey commands over RESP.",
+    "pt": "Envie comandos para Redis e Valkey pelo protocolo RESP.",
+    "source": "src/Client.php",
+    "test": "tests/Integration/ClientTest.php",
+    "dependencies": {
+      "contract": "^2.16",
+      "exception": "^2.1.11"
+    },
+    "recipe": {},
+    "sourceFiles": 166,
+    "testFiles": 61
+  },
+  {
+    "repo": "cache",
+    "group": "data",
+    "en": "Combine cache tiers and refresh entries before they expire.",
+    "pt": "Combine camadas de cache e renove entradas antes de expirarem.",
+    "source": "src/Cache.php",
+    "test": "tests/Unit/CacheTest.php",
+    "dependencies": {
+      "contract": "^2.11"
+    },
+    "recipe": {
+      "recipe/cache.php": "config/packages/cache.php"
+    },
+    "sourceFiles": 71,
+    "testFiles": 59
+  },
+  {
+    "repo": "dataflow",
+    "group": "data",
+    "en": "Stream records through extraction, transformation and loading steps.",
+    "pt": "Processe registros em fluxo nas etapas de extração, transformação e carga.",
+    "source": "src/DataFlow.php",
+    "test": null,
+    "dependencies": {
+      "contract": "^2.13",
+      "exception": "^2.0.2"
+    },
+    "recipe": {},
+    "sourceFiles": 136,
+    "testFiles": 42
+  },
+  {
+    "repo": "data-structure",
+    "group": "data",
+    "en": "Choose collection structures for in-memory lookups and traversal.",
+    "pt": "Escolha estruturas de coleção para consultas e percursos em memória.",
+    "source": "src/Core/Map/HashMap.php",
+    "test": "tests/Unit/Core/Map/HashMapTest.php",
+    "dependencies": {
+      "contract": "^2.0",
+      "exception": "^2.2.1"
+    },
+    "recipe": {},
+    "sourceFiles": 21,
+    "testFiles": 14
+  },
+  {
+    "repo": "property-inspector",
+    "group": "input",
+    "en": "Read property attributes and apply changes using reflection.",
+    "pt": "Leia atributos de propriedades e aplique alterações por reflexão.",
+    "source": "src/Core/AttributeAnalyzer.php",
+    "test": null,
+    "dependencies": {
+      "contract": "^2.12"
+    },
+    "recipe": {},
+    "sourceFiles": 8,
+    "testFiles": 9
+  },
+  {
+    "repo": "sanitizer",
+    "group": "input",
+    "en": "Clean individual input fields before validation.",
+    "pt": "Limpe campos de entrada antes da validação.",
+    "source": "src/Core/SanitizerEngine.php",
+    "test": "tests/Unit/Core/SanitizerEngineTest.php",
+    "dependencies": {
+      "contract": "^2.13",
+      "exception": "^2.0.3"
+    },
+    "recipe": {},
+    "sourceFiles": 60,
+    "testFiles": 16
+  },
+  {
+    "repo": "validator",
+    "group": "input",
+    "en": "Collect rule violations and report them by field.",
+    "pt": "Reúna violações de regras e apresente erros por campo.",
+    "source": "src/Core/ValidatorEngine.php",
+    "test": "tests/Unit/Core/ValidatorEngineTest.php",
+    "dependencies": {
+      "contract": "^2.13",
+      "exception": "^2.0.3"
+    },
+    "recipe": {},
+    "sourceFiles": 89,
+    "testFiles": 21
+  },
+  {
+    "repo": "transformer",
+    "group": "input",
+    "en": "Apply conversion rules to values in a data structure.",
+    "pt": "Aplique regras de conversão a valores de uma estrutura de dados.",
+    "source": "src/Core/DataPath.php",
+    "test": null,
+    "dependencies": {
+      "contract": "^2.13",
+      "exception": "^2.0.3"
+    },
+    "recipe": {},
+    "sourceFiles": 61,
+    "testFiles": 18
+  },
+  {
+    "repo": "normalizer",
+    "group": "input",
+    "en": "Convert dates and enums to portable values and reconstruct them.",
+    "pt": "Converta datas e enumerações em valores portáveis e reconstrua os tipos.",
+    "source": "src/Core/DataPath.php",
+    "test": null,
+    "dependencies": {
+      "contract": "^2.12",
+      "exception": "^2.0.3"
+    },
+    "recipe": {},
+    "sourceFiles": 48,
+    "testFiles": 18
+  },
+  {
+    "repo": "mapper",
+    "group": "input",
+    "en": "Map fields between arrays and objects using declarations.",
+    "pt": "Mapeie campos entre arrays e objetos com declarações.",
+    "source": "src/Attribute/Map.php",
+    "test": null,
+    "dependencies": {
+      "contract": "^2.12",
+      "exception": "^2.0.3"
+    },
+    "recipe": {},
+    "sourceFiles": 52,
+    "testFiles": 20
+  },
+  {
+    "repo": "serializer",
+    "group": "input",
+    "en": "Encode or read data in formats such as JSON, XML and CSV.",
+    "pt": "Grave ou leia dados em formatos como JSON, XML e CSV.",
+    "source": "src/Core/CsvReader.php",
+    "test": null,
+    "dependencies": {
+      "contract": "^2.12",
+      "exception": "^2.0.3"
+    },
+    "recipe": {},
+    "sourceFiles": 37,
+    "testFiles": 18
+  },
+  {
+    "repo": "processor-pipeline",
+    "group": "input",
+    "en": "Compose observable processors and define retry behavior.",
+    "pt": "Combine processadores observáveis e defina como repetir uma operação.",
+    "source": "src/ProcessorBuilder.php",
+    "test": "tests/Unit/ProcessorBuilderTest.php",
+    "dependencies": {
+      "contract": "^2.11"
+    },
+    "recipe": {},
+    "sourceFiles": 17,
+    "testFiles": 18
+  },
+  {
+    "repo": "authenticator",
+    "group": "access",
+    "en": "Verify credentials and coordinate login and multi-factor authentication.",
+    "pt": "Verifique credenciais e coordene login e autenticação multifator.",
+    "source": "src/AuthenticationPipeline.php",
+    "test": "tests/Unit/AuthenticationPipelineTest.php",
+    "dependencies": {
+      "contract": "^2.14.1"
+    },
+    "recipe": {},
+    "sourceFiles": 170,
+    "testFiles": 61
+  },
+  {
+    "repo": "authorization",
+    "group": "access",
+    "en": "Decide whether a principal may act on a resource using policies.",
+    "pt": "Use políticas para decidir se uma identidade pode agir sobre um recurso.",
+    "source": "src/Contract/Policy.php",
+    "test": null,
+    "dependencies": {
+      "contract": "^2.14",
+      "exception": "^2.1"
+    },
+    "recipe": {},
+    "sourceFiles": 50,
+    "testFiles": 17
+  },
+  {
+    "repo": "saml",
+    "group": "access",
+    "en": "Integrate enterprise single sign-on as a SAML 2.0 service provider.",
+    "pt": "Integre login único corporativo como provedor de serviço SAML 2.0.",
+    "source": "src/Core/ServiceProvider.php",
+    "test": "tests/Unit/Core/ServiceProviderTest.php",
+    "dependencies": {
+      "contract": "^2.16",
+      "exception": "^2.1.13"
+    },
+    "recipe": {},
+    "sourceFiles": 88,
+    "testFiles": 21
+  },
+  {
+    "repo": "tenancy",
+    "group": "access",
+    "en": "Resolve the current tenant and scope work to that tenant.",
+    "pt": "Identifique o cliente da requisição e delimite seu escopo de execução.",
+    "source": "src/Contract/TenantScope.php",
+    "test": null,
+    "dependencies": {
+      "contract": "^2.14.1",
+      "exception": "^2.1"
+    },
+    "recipe": {},
+    "sourceFiles": 44,
+    "testFiles": 30
+  },
+  {
+    "repo": "idempotency",
+    "group": "access",
+    "en": "Recognize repeated HTTP writes by key and replay the saved result.",
+    "pt": "Identifique escritas HTTP repetidas pela chave e devolva o resultado salvo.",
+    "source": "src/Core/Idempotency.php",
+    "test": "tests/Unit/Core/IdempotencyTest.php",
+    "dependencies": {
+      "exception": "^2.2.2"
+    },
+    "recipe": {},
+    "sourceFiles": 21,
+    "testFiles": 15
+  },
+  {
+    "repo": "rate-limiter",
+    "group": "access",
+    "en": "Enforce request quotas across processes.",
+    "pt": "Aplique cotas de requisições entre processos.",
+    "source": "src/Core/RateLimiter.php",
+    "test": "tests/Unit/Core/RateLimiterTest.php",
+    "dependencies": {
+      "contract": "^2.11",
+      "exception": "^2.0.2"
+    },
+    "recipe": {},
+    "sourceFiles": 33,
+    "testFiles": 19
+  },
+  {
+    "repo": "circuit-breaker",
+    "group": "access",
+    "en": "Pause calls to a failing dependency and probe for recovery.",
+    "pt": "Suspenda chamadas a uma dependência com falhas e teste sua recuperação.",
+    "source": "src/Core/CallPermit.php",
+    "test": null,
+    "dependencies": {
+      "contract": "^2.11",
+      "exception": "^2.1"
+    },
+    "recipe": {},
+    "sourceFiles": 29,
+    "testFiles": 19
+  },
+  {
+    "repo": "queue",
+    "group": "runtime",
+    "en": "Dispatch jobs for workers using memory or Redis.",
+    "pt": "Distribua tarefas para workers usando memória ou Redis.",
+    "source": "src/Core/JobQueue.php",
+    "test": "tests/Unit/Core/JobQueueTest.php",
+    "dependencies": {
+      "async-primitives": "^5.0",
+      "contract": "^2.14.1",
+      "exception": "^2.1"
+    },
+    "recipe": {
+      "recipe/queue.php": "config/packages/queue.php"
+    },
+    "sourceFiles": 79,
+    "testFiles": 48
+  },
+  {
+    "repo": "runtime",
+    "group": "runtime",
+    "en": "Run a PSR-15 handler in persistent PHP workers.",
+    "pt": "Execute um manipulador PSR-15 em workers PHP persistentes.",
+    "source": "src/Runtime.php",
+    "test": "tests/Unit/RuntimeTest.php",
+    "dependencies": {
+      "contract": "^2.15",
+      "exception": "^2.0.3"
+    },
+    "recipe": {},
+    "sourceFiles": 33,
+    "testFiles": 26
+  },
+  {
+    "repo": "async",
+    "group": "runtime",
+    "en": "Coordinate concurrent work with promises, fibers and channels.",
+    "pt": "Coordene trabalho concorrente com promessas, fibers e canais.",
+    "source": "src/Contract/Promise.php",
+    "test": "tests/Unit/Core/PromiseTest.php",
+    "dependencies": {
+      "async-primitives": "^5.0",
+      "contract": "^2.16",
+      "eventloop": "^6.0",
+      "exception": "^2.0.2"
+    },
+    "recipe": {},
+    "sourceFiles": 50,
+    "testFiles": 38
+  },
+  {
+    "repo": "async-primitives",
+    "group": "runtime",
+    "en": "Manage pools and retries independently of an event loop.",
+    "pt": "Gerencie pools e retentativas de forma independente do loop de eventos.",
+    "source": "src/Contract/Pool.php",
+    "test": null,
+    "dependencies": {
+      "contract": "^2.14.1",
+      "exception": "^2.1"
+    },
+    "recipe": {},
+    "sourceFiles": 42,
+    "testFiles": 42
+  },
+  {
+    "repo": "eventloop",
+    "group": "runtime",
+    "en": "Schedule timers and react to stream readiness and signals.",
+    "pt": "Agende temporizadores e reaja a sinais e fluxos prontos para leitura.",
+    "source": "src/Contract/EventLoop.php",
+    "test": null,
+    "dependencies": {
+      "async-primitives": "^5.0",
+      "contract": "^2.11",
+      "exception": "^2.0.2"
+    },
+    "recipe": {},
+    "sourceFiles": 37,
+    "testFiles": 25
+  },
+  {
+    "repo": "event-dispatcher",
+    "group": "runtime",
+    "en": "Deliver in-process events to prioritized PSR-14 listeners.",
+    "pt": "Entregue eventos no processo a ouvintes PSR-14 por prioridade.",
+    "source": "src/Core/Event.php",
+    "test": "tests/Unit/Core/EventTest.php",
+    "dependencies": {
+      "contract": "^2.11",
+      "exception": "^2.0.2"
+    },
+    "recipe": {},
+    "sourceFiles": 43,
+    "testFiles": 34
+  },
+  {
+    "repo": "error-handling",
+    "group": "runtime",
+    "en": "Handle uncaught exceptions and PHP errors at the process boundary.",
+    "pt": "Trate exceções não capturadas e erros do PHP no limite do processo.",
+    "source": "src/ErrorHandler.php",
+    "test": "tests/Unit/ErrorHandlerTest.php",
+    "dependencies": {
+      "contract": "^2.15",
+      "exception": "^2.1"
+    },
+    "recipe": {},
+    "sourceFiles": 9,
+    "testFiles": 12
+  },
+  {
+    "repo": "logging",
+    "group": "runtime",
+    "en": "Write structured records through a PSR-3 logger.",
+    "pt": "Registre eventos estruturados com um logger PSR-3.",
+    "source": "src/Core/Logger.php",
+    "test": null,
+    "dependencies": {
+      "contract": "^2.11",
+      "exception": "^2.0.3"
+    },
+    "recipe": {},
+    "sourceFiles": 55,
+    "testFiles": 31
+  },
+  {
+    "repo": "observability",
+    "group": "runtime",
+    "en": "Connect logs, metrics and traces across an operation.",
+    "pt": "Relacione logs, métricas e rastros de uma operação.",
+    "source": "src/Contract/Span.php",
+    "test": "tests/Unit/Core/Tracing/SpanTest.php",
+    "dependencies": {
+      "contract": "^2.11",
+      "exception": "^2.0.2"
+    },
+    "recipe": {},
+    "sourceFiles": 146,
+    "testFiles": 70
+  },
+  {
+    "repo": "i18n",
+    "group": "delivery",
+    "en": "Translate messages with plural forms and fallback locales.",
+    "pt": "Traduza mensagens com plurais e idiomas alternativos.",
+    "source": "src/Core/FallbackChain.php",
+    "test": "tests/Unit/Core/FallbackChainTest.php",
+    "dependencies": {
+      "contract": "^2.11",
+      "exception": "^2.0.2"
+    },
+    "recipe": {
+      "recipe/i18n.php": "config/packages/i18n.php",
+      "recipe/lang/en/messages.php": "lang/en/messages.php",
+      "recipe/lang/pt-BR/messages.php": "lang/pt-BR/messages.php"
+    },
+    "sourceFiles": 81,
+    "testFiles": 41
+  },
+  {
+    "repo": "template",
+    "group": "delivery",
+    "en": "Render views from reusable template components.",
+    "pt": "Renderize páginas com componentes de template reutilizáveis.",
+    "source": "src/Contract/Engine.php",
+    "test": null,
+    "dependencies": {
+      "contract": "^2.11",
+      "exception": "^2.0.2"
+    },
+    "recipe": {},
+    "sourceFiles": 101,
+    "testFiles": 33
+  },
+  {
+    "repo": "calendar",
+    "group": "delivery",
+    "en": "Exchange iCalendar events and expand recurring dates.",
+    "pt": "Troque eventos iCalendar e calcule datas recorrentes.",
+    "source": "src/Core/Expander.php",
+    "test": "tests/Unit/Core/ExpanderTest.php",
+    "dependencies": {
+      "contract": "^2.16",
+      "exception": "^2.1.14"
+    },
+    "recipe": {},
+    "sourceFiles": 71,
+    "testFiles": 22
+  },
+  {
+    "repo": "notification",
+    "group": "delivery",
+    "en": "Route a notification to a recipient across channels.",
+    "pt": "Encaminhe uma notificação ao destinatário pelos canais disponíveis.",
+    "source": "src/Notifier.php",
+    "test": "tests/Unit/NotifierTest.php",
+    "dependencies": {
+      "email": "^3.0",
+      "exception": "^2.1.4",
+      "webhook": "^3.0"
+    },
+    "recipe": {},
+    "sourceFiles": 27,
+    "testFiles": 13
+  },
+  {
+    "repo": "email",
+    "group": "delivery",
+    "en": "Build validated email messages and write MIME content.",
+    "pt": "Monte mensagens de e-mail validadas e gere conteúdo MIME.",
+    "source": "src/Email.php",
+    "test": "tests/Unit/EmailTest.php",
+    "dependencies": {
+      "exception": "^2.1.2"
+    },
+    "recipe": {},
+    "sourceFiles": 71,
+    "testFiles": 25
+  },
+  {
+    "repo": "cli",
+    "group": "tools",
+    "en": "Scaffold projects and flows, apply recipes and inspect applications with kcli.",
+    "pt": "Crie projetos e fluxos, aplique receitas e inspecione aplicações com kcli.",
+    "source": "src/Integration/CliServiceProvider.php",
+    "test": null,
+    "dependencies": {
+      "console": "^6.1",
+      "exception": "^2.2.1",
+      "contract": "^2.12"
+    },
+    "recipe": {},
+    "sourceFiles": 98,
+    "testFiles": 38
+  },
+  {
+    "repo": "console",
+    "group": "tools",
+    "en": "Register and dispatch terminal commands in your application.",
+    "pt": "Registre e execute comandos de terminal na aplicação.",
+    "source": "src/Core/Application.php",
+    "test": "tests/Unit/Core/ApplicationTest.php",
+    "dependencies": {
+      "contract": "^2.14.1",
+      "exception": "^2.1",
+      "router": "^6.0"
+    },
+    "recipe": {},
+    "sourceFiles": 95,
+    "testFiles": 45
+  },
+  {
+    "repo": "devkit",
+    "group": "tools",
+    "en": "Run quality checks and collect engineering evidence with kcode.",
+    "pt": "Execute verificações de qualidade e reúna evidências de engenharia com kcode.",
+    "source": "src/Core/Devkit.php",
+    "test": "tests/Unit/Core/DevkitTest.php",
+    "dependencies": {},
+    "recipe": {},
+    "sourceFiles": 218,
+    "testFiles": 161
+  },
+  {
+    "repo": "parser",
+    "group": "tools",
+    "en": "Parse PHP source and report diagnostics even for incomplete code.",
+    "pt": "Analise código PHP e gere diagnósticos mesmo com código incompleto.",
+    "source": "src/Contract/Lexer.php",
+    "test": "tests/Unit/LexerTest.php",
+    "dependencies": {
+      "contract": "^2.11",
+      "exception": "^2.0.4"
+    },
+    "recipe": {},
+    "sourceFiles": 333,
+    "testFiles": 252
+  }
+]

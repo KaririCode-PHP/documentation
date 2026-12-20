@@ -1,0 +1,14 @@
+---
+import StarlightPage from '@astrojs/starlight/components/StarlightPage.astro';
+import Directory from '../../components/Directory.astro';
+import { directories } from '../../../directory.mjs';
+export function getStaticPaths() {
+  return Object.entries(directories).map(([directory, labels]) => ({
+    params: {directory}, props: {title: labels[1][0]},
+  }));
+}
+const { title } = Astro.props;
+---
+<StarlightPage frontmatter={{title,template:'splash',prev:false,next:false,hero:{title}}}>
+  <Directory pt={true} libraries={Astro.params.directory === 'libraries'} />
+</StarlightPage>

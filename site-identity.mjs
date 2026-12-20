@@ -78,6 +78,8 @@ export const LANGUAGES = {
 /** Pages that exist in both languages: path in English and in Portuguese. */
 export const TRANSLATED_PAGES = [
   ['/', '/pt-br/'],
+  ['/libraries/', '/pt-br/libraries/'],
+  ['/commands/', '/pt-br/commands/'],
   ['/accessibility/', '/pt-br/acessibilidade/'],
   ...Object.values(legalPagePaths).map(paths => [paths.en, paths['pt-BR']]),
 ];

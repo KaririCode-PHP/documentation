@@ -13,7 +13,7 @@ if(!workspace||!reportPath)throw Error('Usage: node scripts/browser-acceptance.m
 const root=resolve(directory);
 const budget=JSON.parse(await readFile(new URL('../registry/experience-budgets.json',import.meta.url),'utf8'));
 const manifest=JSON.parse(await readFile(join(workspace,'knowledge','manifest.json'),'utf8'));
-const sample=['/','/journal/','/pt-br/journal/','/architecture-explorer/','/centers/ecosystem/','/centers/architecture/','/centers/engineering/','/centers/observatory/','/pt-br/'];
+const sample=['/libraries/','/pt-br/libraries/','/commands/','/pt-br/commands/','/','/journal/','/pt-br/journal/','/architecture-explorer/','/centers/ecosystem/','/centers/architecture/','/centers/engineering/','/centers/observatory/','/pt-br/'];
 for(const component of manifest.components){
   const bundle=JSON.parse(await readFile(join(workspace,'knowledge',component.pages),'utf8'));
   const routes=bundle.catalog.routes;
@@ -202,17 +202,19 @@ try{
     assert.deepEqual(await page.locator('[data-total]').allTextContents(),['2500','2500']);
     await page.locator('.product-hero .kc-primary').click();
     assert.ok(await page.locator('#getting-started').isVisible());
+    await page.locator('a[href="#manual-installation"]').first().click();
+    assert.ok(await page.locator('#manual-installation').isVisible());
     if(await page.locator('[data-kc-api]').count()>1){
       await page.locator('[data-kc-api]').nth(1).click();
       assert.ok(await page.locator('pre[data-kc-panel="1"][data-kc-tab="example"]').isVisible(),'API example follows the selected declaration');
       await page.locator('#api-reference [role="tab"][data-kc-tab="signatures"]').click();
       assert.ok(await page.locator('pre[data-kc-panel="1"][data-kc-tab="signatures"]').isVisible(),'signature tab');
     }
-    if(await page.locator('#getting-started [role="tab"]').count()>1){
-      const tab=page.locator('#getting-started [role="tab"]').nth(1);
+    if(await page.locator('#manual-installation [role="tab"]').count()>1){
+      const tab=page.locator('#manual-installation [role="tab"]').nth(1);
       const id=await tab.getAttribute('data-kc-tab');
       await tab.click();
-      assert.ok(await page.locator('#getting-started .kc-viewer-body[data-kc-tab="'+id+'"]').isVisible(),'installation tab');
+      assert.ok(await page.locator('#manual-installation .kc-viewer-body[data-kc-tab="'+id+'"]').isVisible(),'installation tab');
     }
     const indexRows=page.locator('[data-kc-index-row]');
     assert.equal(await indexRows.count(),manifest.components.length);
@@ -222,6 +224,22 @@ try{
     assert.equal(await page.locator('[data-kc-index-row]:visible').count(),0);
     assert.ok(await page.locator('[data-kc-index-empty]').isVisible());
     await page.locator('[data-kc-index-filter]').fill('');
+    await page.locator('[data-package-search]').fill('orm');
+    assert.ok(await page.locator('[data-extra][href="/libraries/#orm"]').isVisible());
+    await page.locator('[data-extra][href="/libraries/#orm"]').click();
+    await page.waitForSelector('#orm[open]');
+    assert.equal(await page.locator('details[data-row]').count(),62);
+    await page.locator('[data-scope]').selectOption('recipe');
+    assert.equal(await page.locator('[data-row]:visible').count(),6);
+    await page.locator('[data-find]').fill('queue');
+    assert.equal(await page.locator('[data-row]:visible').count(),1);
+    await page.goto(origin+'/pt-br/commands/');
+    await page.locator('[data-find]').fill('migrate');
+    assert.equal(await page.locator('[data-row]:visible').count(),4);
+    await page.locator('[data-scope]').selectOption('kcode');
+    assert.equal(await page.locator('[data-row]:visible').count(),1);
+    await page.goto(origin+'/');
+    report.checks.push('Public library directory and command filters');
     report.checks.push('Stitch home: navigation, catalog, API, installation and index interactions');
     const search=page.getByRole('button',{name:/search/i}).first();
     await search.click();

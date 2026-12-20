@@ -1,8 +1,8 @@
 {
   "schemaVersion": "1.0",
   "organization": "KaririCode-PHP",
-  "observedOn": "2026-12-08",
-  "source": "GitHub repository metadata (connector)",
+  "observedOn": "2026-12-20",
+  "source": "GitHub public repositories API",
   "repositories": [
     {
       "repository": "KaririCode-PHP/.github",
@@ -42,6 +42,12 @@
     },
     {
       "repository": "KaririCode-PHP/cache",
+      "defaultBranch": "main",
+      "archived": false,
+      "visibility": "public"
+    },
+    {
+      "repository": "KaririCode-PHP/calendar",
       "defaultBranch": "main",
       "archived": false,
       "visibility": "public"
@@ -131,6 +137,18 @@
       "visibility": "public"
     },
     {
+      "repository": "KaririCode-PHP/email",
+      "defaultBranch": "main",
+      "archived": false,
+      "visibility": "public"
+    },
+    {
+      "repository": "KaririCode-PHP/error-handling",
+      "defaultBranch": "main",
+      "archived": false,
+      "visibility": "public"
+    },
+    {
       "repository": "KaririCode-PHP/event-dispatcher",
       "defaultBranch": "main",
       "archived": false,
@@ -173,6 +191,12 @@
       "visibility": "public"
     },
     {
+      "repository": "KaririCode-PHP/hateoas",
+      "defaultBranch": "main",
+      "archived": false,
+      "visibility": "public"
+    },
+    {
       "repository": "KaririCode-PHP/http",
       "defaultBranch": "main",
       "archived": false,
@@ -180,6 +204,12 @@
     },
     {
       "repository": "KaririCode-PHP/i18n",
+      "defaultBranch": "main",
+      "archived": false,
+      "visibility": "public"
+    },
+    {
+      "repository": "KaririCode-PHP/idempotency",
       "defaultBranch": "main",
       "archived": false,
       "visibility": "public"
@@ -209,7 +239,19 @@
       "visibility": "public"
     },
     {
+      "repository": "KaririCode-PHP/notification",
+      "defaultBranch": "main",
+      "archived": false,
+      "visibility": "public"
+    },
+    {
       "repository": "KaririCode-PHP/observability",
+      "defaultBranch": "main",
+      "archived": false,
+      "visibility": "public"
+    },
+    {
+      "repository": "KaririCode-PHP/openapi",
       "defaultBranch": "main",
       "archived": false,
       "visibility": "public"
@@ -245,13 +287,31 @@
       "visibility": "public"
     },
     {
+      "repository": "KaririCode-PHP/query-filter",
+      "defaultBranch": "main",
+      "archived": false,
+      "visibility": "public"
+    },
+    {
       "repository": "KaririCode-PHP/queue",
       "defaultBranch": "main",
       "archived": false,
       "visibility": "public"
     },
     {
-      "repository": "KaririCode-PHP/ratelimiter",
+      "repository": "KaririCode-PHP/rate-limiter",
+      "defaultBranch": "main",
+      "archived": false,
+      "visibility": "public"
+    },
+    {
+      "repository": "KaririCode-PHP/redis",
+      "defaultBranch": "main",
+      "archived": false,
+      "visibility": "public"
+    },
+    {
+      "repository": "KaririCode-PHP/rest-api",
       "defaultBranch": "main",
       "archived": false,
       "visibility": "public"
@@ -264,6 +324,12 @@
     },
     {
       "repository": "KaririCode-PHP/runtime",
+      "defaultBranch": "main",
+      "archived": false,
+      "visibility": "public"
+    },
+    {
+      "repository": "KaririCode-PHP/saml",
       "defaultBranch": "main",
       "archived": false,
       "visibility": "public"
@@ -282,6 +348,12 @@
     },
     {
       "repository": "KaririCode-PHP/service-client",
+      "defaultBranch": "main",
+      "archived": false,
+      "visibility": "public"
+    },
+    {
+      "repository": "KaririCode-PHP/specification",
       "defaultBranch": "main",
       "archived": false,
       "visibility": "public"
@@ -318,6 +390,12 @@
     },
     {
       "repository": "KaririCode-PHP/validator",
+      "defaultBranch": "main",
+      "archived": false,
+      "visibility": "public"
+    },
+    {
+      "repository": "KaririCode-PHP/webhook",
       "defaultBranch": "main",
       "archived": false,
       "visibility": "public"

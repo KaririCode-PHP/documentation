@@ -1,11 +1,10 @@
 ---
+import { packages, groups } from '../../directory.mjs';
 import StartPaths from './StartPaths.astro';
 import PriceLab from './PriceLab.astro';
 import catalog from '../../generated-journal.json';
 import { journalHighlights } from '../../journal-discovery.mjs';
-/* Home sections of the Stitch design, fed only by the admitted knowledge
-   model: components, declarations and their phpDoc examples, README commands,
-   guides and dated architecture decisions. Missing data hides its section. */
+/* Public discovery and the versioned reference use separate source snapshots. */
 import model from '../../generated-portal-model.json';
 import { resolveBrandAssets } from '../../brand-assets.mjs';
 import { frameworkEntryPoints } from '../../portal-model.mjs';
@@ -71,6 +70,7 @@ const formatDate = (iso: string) => dateFormat.format(new Date(iso + 'T00:00:00Z
 const itemLabel: Record<string, string> = { Context: t('Context', 'Contexto'), Decision: t('Decision', 'Decisão'), Consequences: t('Consequences', 'Consequências') };
 const itemTone: Record<string, string> = { Context: '', Decision: 'kc-tone-secondary', Consequences: 'kc-tone-tertiary' };
 const editions = journalHighlights(catalog.filter(a => a.locale === locale));
+const libraries = pt ? '/pt-br/libraries/' : '/libraries/';
 const shelf = pt ? '/pt-br/journal/' : '/journal/';
 const statusLabel = model.mode === 'preview' ? 'Snapshot' : 'Release';
 ---
@@ -79,13 +79,22 @@ const statusLabel = model.mode === 'preview' ? 'Snapshot' : 'Release';
   <section class="kc-container product-catalog" id="catalog">
     <div class="catalog-top">
       <div class="section-heading">
-        <h2>{t('Find a library by task', 'Encontre uma biblioteca por tarefa')}</h2>
-        <p>{t('Search the catalog by package name, keyword or task.', 'Busque por nome de pacote, palavra-chave ou tarefa.')}</p>
+        <h2>{t('Choose a PHP library', 'Escolha uma biblioteca PHP')}</h2>
+        <p>{t('Use one package in an existing project or combine several in a new application.', 'Use um pacote no projeto atual ou combine vários em uma aplicação nova.')}</p>
       </div>
       <label class="kc-filter-field"><StitchIcon name="search" size={18}/><span class="sr-only">{t('Search libraries','Buscar bibliotecas')}</span>
         <input data-package-search type="search" placeholder={t('Try “parser” or “middleware”','Tente “parser” ou “middleware”')}/>
       </label>
     </div>
+    <div class="directory-links">
+      <a class="kc-button kc-button-primary" href={libraries}>{t('All libraries','Todas as bibliotecas')} ({packages.length}) <StitchIcon name="arrow_forward" size={16}/></a>
+      {Object.entries(groups).map(([key,names])=><a class="product-link" href={libraries+'?group='+key}>{names[pt?1:0]}</a>)}
+    </div>
+    <div class="directory-links" data-more-results hidden>
+      {packages.filter(p=>!components.some(c=>c.package===p.package)).map(p=>
+        <a class="product-link" href={libraries+'#'+p.repo} data-extra={p.package+' '+(pt?p.pt:p.en)}>{p.package}</a>)}
+    </div>
+    <h3>{t('Versioned API references','Referências de API por versão')}</h3>
     <div class="product-list">
         <div class="kc-tabs" role="group" aria-label={t('Component categories', 'Categorias de componentes')} data-kc-catalog-filters>
           <button type="button" class="kc-tab" data-filter="all" aria-pressed="true">{t('All', 'Todos')} ({components.length})</button>
@@ -211,9 +220,9 @@ const statusLabel = model.mode === 'preview' ? 'Snapshot' : 'Release';
     </section>
   )}
 
-  {!install && <a class="product-link" id="getting-started" href={entry.guide}>{t('Framework documentation','Documentação do framework')}</a>}
+  {!install && <a class="product-link" id="manual-installation" href={entry.guide}>{t('Framework documentation','Documentação do framework')}</a>}
   {install && (
-    <section id="getting-started" class="kc-container">
+    <section id="manual-installation" class="kc-container">
       <div class="kc-panel" data-kc-viewer-group="install">
         <div class="kc-panel-head">
           <div class="kc-panel-title kc-install-title"><StitchIcon name="rocket_launch" size={22} /><div><h2>{t('Getting Started & Installation', 'Primeiros passos e instalação')}</h2><p>{t('Install the framework and the DevKit CLI with the commands from their READMEs.', 'Instale o framework e o CLI do DevKit com os comandos dos READMEs deles.')}</p></div></div>
@@ -365,6 +374,13 @@ const statusLabel = model.mode === 'preview' ? 'Snapshot' : 'Release';
       card.hidden=(category!=='all' && card.dataset.category!==category) || !terms.every(t=>haystack.includes(t));
       if(!card.hidden)count++;
     });
+    let extra = 0;
+    document.querySelectorAll<HTMLElement>('[data-extra]').forEach(link=>{
+      link.hidden = !terms[0] || category!=='all' || !terms.every(t=>normalize(link.dataset.extra??'').includes(t));
+      if(!link.hidden)extra++;
+    });
+    document.querySelector<HTMLElement>('[data-more-results]')!.hidden=extra===0;
+    count+=extra;
     document.querySelector<HTMLElement>('[data-package-empty]')!.hidden=count>0;
   };
   if(groups) pressGroup(groups,'aria-pressed',value=>{category=value;applyFilters()});
@@ -411,3 +427,10 @@ const statusLabel = model.mode === 'preview' ? 'Snapshot' : 'Release';
     if (empty) empty.hidden = shown !== 0;
   });
 </script>
+
+<style>
+  .directory-links {display:flex;flex-wrap:wrap;gap:.35rem 1.25rem;align-items:center;margin-block:1rem 1.5rem}
+  .directory-links[hidden],.directory-links [hidden] {display:none!important}
+  .directory-links .kc-button {background:var(--kc-gold);color:#332000;padding:.7rem 1rem;border-radius:8px;font-weight:700}
+  .directory-links a {overflow-wrap:anywhere}
+</style>

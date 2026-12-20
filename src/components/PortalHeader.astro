@@ -24,23 +24,17 @@ const clean = (items: Array<Item | false | null | undefined>) => items.filter(Bo
 const alternate = translationOf(path) ?? (pt ? { path: '/', lang: 'en' } : { path: '/pt-br/', lang: 'pt-BR' });
 const menus: Menu[] = [
   { id: 'home', icon: 'home', label: 'Framework', href: home },
-  { id: 'libraries', icon: 'inventory_2', label: t('Libraries', 'Bibliotecas'), href: anchor('catalog') },
-  { id: 'documentation', icon: 'layers', label: t('Documentation', 'Documentação'), items: clean([
+  { id: 'libraries', icon: 'inventory_2', label: t('Libraries', 'Bibliotecas'), href: home + 'libraries/' },
+  { id: 'documentation', icon: 'layers', label: 'Docs', items: clean([
     { label: t('Framework documentation', 'Documentação do framework'), href: entry.guide },
     !!entry.api && { label: t('API reference', 'Referência de API'), href: entry.api as string },
-    { label: t('Getting started', 'Primeiros passos'), href: anchor('getting-started') },
-    !!model.highlights?.guides?.length && { label: t('Guides', 'Guias'), href: anchor('guides') },
-    { label: t('Component index', 'Índice de componentes'), href: anchor('component-index') },
+    { label: t('Commands', 'Comandos'), href: home + 'commands/' },
     entry.architecture !== '/architecture-explorer/' && { label: t('Framework architecture', 'Arquitetura do framework'), href: entry.architecture },
-    { label: t('Architecture Center', 'Centro de arquitetura'), href: '/centers/architecture/' },
-    { label: t('Dependency explorer', 'Explorador de dependências'), href: '/architecture-explorer/' },
-    { label: t('Engineering Center', 'Centro de engenharia'), href: '/centers/engineering/' },
-    { label: t('Observatory', 'Observatório'), href: '/centers/observatory/' },
   ]) },
   { id: 'journal', icon:'menu_book', label:'Journal', href: home + 'journal/' },
 ];
 const current = onHome ? 'home' : path.includes('/journal/') ? 'journal'
-  : path.startsWith('/centers/ecosystem') ? 'libraries' : 'documentation';
+  : (path.endsWith('/libraries/') || path.startsWith('/centers/ecosystem')) ? 'libraries' : 'documentation';
 ---
 <div class="kc-header">
   <a class="kc-brand" href={home} title="KaririCode Engineering Portal">

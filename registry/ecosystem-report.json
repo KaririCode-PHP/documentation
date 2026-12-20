@@ -1,14 +1,13 @@
 {
   "schemaVersion": "1.0",
   "organization": "KaririCode-PHP",
-  "observedOn": "2026-12-08",
+  "observedOn": "2026-12-20",
   "totals": {
     "admitted": 6,
     "archived": 1,
-    "candidate": 4,
+    "candidate": 54,
     "namespace-review": 1,
-    "non-component": 3,
-    "requires-inspection": 39
+    "non-component": 5
   },
   "repositories": [
     {
@@ -17,62 +16,106 @@
     },
     {
       "repository": "KaririCode-PHP/async",
-      "status": "requires-inspection"
+      "status": "candidate",
+      "package": "kariricode/async",
+      "revision": "0e1e518dacc2c97a92a87549d2ce6b2b1887c8ff",
+      "composerBlob": "282d6c80686445a3f7641299b0ed861245fce884",
+      "php": "^8.4"
     },
     {
       "repository": "KaririCode-PHP/async-primitives",
-      "status": "requires-inspection"
+      "status": "candidate",
+      "package": "kariricode/async-primitives",
+      "revision": "f346a6ff23a857511587eb69784b2dcfb1808d10",
+      "composerBlob": "01f6047007884db93679d79ae0a9ef21358919ad",
+      "php": "^8.4"
     },
     {
       "repository": "KaririCode-PHP/authenticator",
-      "status": "requires-inspection"
+      "status": "candidate",
+      "package": "kariricode/authenticator",
+      "revision": "bbf864e689016d67e57a6315b7527d949fcd73d1",
+      "composerBlob": "a4d7385af880840ac6dbb18b604bc7bbc47ab584",
+      "php": "^8.4"
     },
     {
       "repository": "KaririCode-PHP/authorization",
-      "status": "requires-inspection"
+      "status": "candidate",
+      "package": "kariricode/authorization",
+      "revision": "be0d650df9612741ec7c4a4a29f60f4f3304577b",
+      "composerBlob": "2bc0c07b11e67a9a0a44515d256d3141278a787a",
+      "php": "^8.4"
     },
     {
       "repository": "KaririCode-PHP/autoload",
       "status": "namespace-review",
       "package": "kariri/autoload",
-      "revision": "e2b11f3d6b00e20f6fa461eacda788ed9cdef7bd",
+      "revision": "ce549bf1c38a3095e13f19b178407233a3399f18",
       "composerBlob": "d644a9f468e8cce6df2c0eb23556e2765353a449",
       "php": "^8.3"
     },
     {
       "repository": "KaririCode-PHP/cache",
-      "status": "requires-inspection"
+      "status": "candidate",
+      "package": "kariricode/cache",
+      "revision": "4231e103dbd2f71110af294b9902f8d5274657f8",
+      "composerBlob": "038bbdf1b8853e440bdce3952ebca74e814b7b73",
+      "php": "^8.4"
+    },
+    {
+      "repository": "KaririCode-PHP/calendar",
+      "status": "candidate",
+      "package": "kariricode/calendar",
+      "revision": "0db2916112a389a983550ad87c1ddc24f3802a61",
+      "composerBlob": "9d3ae36602770812fd79e53879e1e01fcec99036",
+      "php": "^8.4"
     },
     {
       "repository": "KaririCode-PHP/circuit-breaker",
-      "status": "requires-inspection"
+      "status": "candidate",
+      "package": "kariricode/circuit-breaker",
+      "revision": "5933d56fa6338153369862c64d23d4a185e1a29e",
+      "composerBlob": "45b521fe34a00ff8b58016bfed865ce500139e10",
+      "php": "^8.4"
     },
     {
       "repository": "KaririCode-PHP/class-discovery",
-      "status": "requires-inspection"
+      "status": "candidate",
+      "package": "kariricode/class-discovery",
+      "revision": "7e3c85e7d13f4c13a191487ca953806a6caa0d59",
+      "composerBlob": "ffc683c71f071b9301bb4d549848bf40ebd7386e",
+      "php": "^8.4"
     },
     {
       "repository": "KaririCode-PHP/cli",
-      "status": "requires-inspection"
+      "status": "candidate",
+      "package": "kariricode/cli",
+      "revision": "d4393ba1e2cc5d7a518a14bbe3ac2126b84a13c9",
+      "composerBlob": "9ad9d85b449f0893cac7da2d90faeadfbce76726",
+      "php": ">=8.4"
     },
     {
       "repository": "KaririCode-PHP/configurator",
       "status": "candidate",
       "package": "kariricode/configurator",
-      "revision": "3ce2a2b11ebabfe2bfd05e5c3d0bfde3b12ad679",
-      "composerBlob": "765d18d4286b212545888888f24c6346559248ae",
+      "revision": "d2faf3275c6a1c7b2213aa1fb21c45cda8914f1d",
+      "composerBlob": "93808b243ad37230f2a6248e0de2e99e19aeadd5",
       "php": "^8.4"
     },
     {
       "repository": "KaririCode-PHP/console",
-      "status": "requires-inspection"
+      "status": "candidate",
+      "package": "kariricode/console",
+      "revision": "9826bffbfbe5c2ac2ddb447b2e0ae67a3c39b9c0",
+      "composerBlob": "9dee647f9bfc9b09ef707e620a222d1e22a8188c",
+      "php": "^8.4"
     },
     {
       "repository": "KaririCode-PHP/container",
       "status": "candidate",
       "package": "kariricode/modular-container",
-      "revision": "17aad4c685794f834d51c7b2c3cc51a104293281",
-      "composerBlob": "91f3c9048b0faffd52f3e57a28a8b20555ef865a",
+      "revision": "bce1babc7e7e6f29aa05133c1050a626bd41a59d",
+      "composerBlob": "f8c21b137f51c5f01318ebd6d82098155e33bd7e",
       "php": "^8.3"
     },
     {
@@ -84,22 +127,34 @@
     },
     {
       "repository": "KaririCode-PHP/data-structure",
-      "status": "requires-inspection"
+      "status": "candidate",
+      "package": "kariricode/data-structure",
+      "revision": "b96a67f8ce2ed7dcd06bf16ac35c1330b36859f5",
+      "composerBlob": "f12fc8736f5a3f82d37f72da8b031039f2c8f03d",
+      "php": "^8.4"
     },
     {
       "repository": "KaririCode-PHP/database",
-      "status": "requires-inspection"
+      "status": "candidate",
+      "package": "kariricode/database",
+      "revision": "9268d8c9df94ae38905057d5285f7a17c61f1339",
+      "composerBlob": "b143abbfdf1a31ed93a5b7a30d566bf3d77a4b4f",
+      "php": "^8.4"
     },
     {
       "repository": "KaririCode-PHP/dataflow",
-      "status": "requires-inspection"
+      "status": "candidate",
+      "package": "kariricode/dataflow",
+      "revision": "f0460194ea38763606154b1999d5d4afad6ef7b8",
+      "composerBlob": "8a3097c741d29a0d281bbbb21919d7703e53bfca",
+      "php": ">=8.4"
     },
     {
       "repository": "KaririCode-PHP/dependency-injection",
       "status": "candidate",
       "package": "kariricode/dependency-injection",
-      "revision": "509f986ecb7439e76e0d81d4a45c3537883e4adc",
-      "composerBlob": "362a22325b6583bca96232bc9b0e133120ba8ff8",
+      "revision": "bc070449b8d22789a3297949f2e4e3035d757c09",
+      "composerBlob": "6622b628213f96bdc45c2f5dec71545a98609559",
       "php": "^8.4"
     },
     {
@@ -117,17 +172,41 @@
       "repository": "KaririCode-PHP/dotenv",
       "status": "candidate",
       "package": "kariricode/dotenv",
-      "revision": "d9eca2851db5de75e4cd4be7e176e99ded94dfee",
-      "composerBlob": "7916a3fae0381a376a7400cb475b03a7feebe39f",
+      "revision": "7ae2f01a949c7446a9cbfd89bc93b87a1efda58d",
+      "composerBlob": "4a03a1373d983f04fa54760abf7aad4bbddfd6d2",
+      "php": "^8.4"
+    },
+    {
+      "repository": "KaririCode-PHP/email",
+      "status": "candidate",
+      "package": "kariricode/email",
+      "revision": "83f699dce75bc5d61ef0691396e38ad42c016588",
+      "composerBlob": "4a5c2511d221b2ad6439528e228958216fcbecba",
+      "php": "^8.4"
+    },
+    {
+      "repository": "KaririCode-PHP/error-handling",
+      "status": "candidate",
+      "package": "kariricode/error-handling",
+      "revision": "dae92b376d823971b8f413d02254166b6602d78d",
+      "composerBlob": "0849dc92383ae0732e886627c44b0648876442b3",
       "php": "^8.4"
     },
     {
       "repository": "KaririCode-PHP/event-dispatcher",
-      "status": "requires-inspection"
+      "status": "candidate",
+      "package": "kariricode/event-dispatcher",
+      "revision": "b149949dc752e22ab62bea4ed4398bca4adff912",
+      "composerBlob": "62bcb07cb4f1f3be668e3afb2e3d1c531e44ed6c",
+      "php": "^8.4"
     },
     {
       "repository": "KaririCode-PHP/eventloop",
-      "status": "requires-inspection"
+      "status": "candidate",
+      "package": "kariricode/eventloop",
+      "revision": "d8b419f0e68004843639198dbaaed69181d74911",
+      "composerBlob": "1795f45642c59a790736ebb61f8962fe3b7fc30d",
+      "php": "^8.4"
     },
     {
       "repository": "KaririCode-PHP/examples",
@@ -149,43 +228,115 @@
     },
     {
       "repository": "KaririCode-PHP/graphql",
-      "status": "requires-inspection"
+      "status": "candidate",
+      "package": "kariricode/graphql",
+      "revision": "a18eff8bf3dda91007ff03ab6f86501a8bce7f8d",
+      "composerBlob": "7d66703d0a52db2493a244b5474dae0c5a2eadfe",
+      "php": "^8.4"
     },
     {
       "repository": "KaririCode-PHP/grpc",
-      "status": "requires-inspection"
+      "status": "candidate",
+      "package": "kariricode/grpc",
+      "revision": "022fe3bc1d1bdd4331270cc39e10725fb66f37e0",
+      "composerBlob": "a83bd3f54d9cbe7364bc5d3c72f42ef521efb04c",
+      "php": "^8.4"
+    },
+    {
+      "repository": "KaririCode-PHP/hateoas",
+      "status": "candidate",
+      "package": "kariricode/hateoas",
+      "revision": "6bfb5eb5c1a44b4da403ca838d1341d926584797",
+      "composerBlob": "1bed32134b82fb48a627010e82ef0df1af2fc95d",
+      "php": "^8.4"
     },
     {
       "repository": "KaririCode-PHP/http",
-      "status": "requires-inspection"
+      "status": "candidate",
+      "package": "kariricode/http",
+      "revision": "3cda4c0d3c38793e003fe2f57dfecdccbc0a38ad",
+      "composerBlob": "c3c681082874f7f6657f98300f722fd86dc0ffd6",
+      "php": "^8.4"
     },
     {
       "repository": "KaririCode-PHP/i18n",
-      "status": "requires-inspection"
+      "status": "candidate",
+      "package": "kariricode/i18n",
+      "revision": "8b63b72ff5297179475fabf3ee812bf8bf908087",
+      "composerBlob": "66f97723f340a0981fbf9ccd16e818fe6fdf4464",
+      "php": "^8.4"
+    },
+    {
+      "repository": "KaririCode-PHP/idempotency",
+      "status": "candidate",
+      "package": "kariricode/idempotency",
+      "revision": "3ac7a8a969f7e3a1e4ad255c9adbac5a5c9d195a",
+      "composerBlob": "4aac0b8a0a85bb2ecccc44ff6da7532aa9547907",
+      "php": "^8.4"
     },
     {
       "repository": "KaririCode-PHP/logging",
-      "status": "requires-inspection"
+      "status": "candidate",
+      "package": "kariricode/logging",
+      "revision": "25a1cf81d53d7e5440610d7e0fc8ea648143b918",
+      "composerBlob": "a6d6e93889be7e0c2a3be166837e118e7164da94",
+      "php": "^8.4"
     },
     {
       "repository": "KaririCode-PHP/mapper",
-      "status": "requires-inspection"
+      "status": "candidate",
+      "package": "kariricode/mapper",
+      "revision": "1fe3b2db9540421453d50ddc031ebe0e6ed41654",
+      "composerBlob": "8bd7cb3f573237244941c5b1e9ddda36ced17874",
+      "php": "^8.4"
     },
     {
       "repository": "KaririCode-PHP/normalizer",
-      "status": "requires-inspection"
+      "status": "candidate",
+      "package": "kariricode/normalizer",
+      "revision": "cc2efc6f5b156d2a4edb7d2757cf7d859acc701f",
+      "composerBlob": "4737a0bfda21449873ba988b8f3e96b13b968791",
+      "php": "^8.4"
     },
     {
       "repository": "KaririCode-PHP/nosql",
-      "status": "requires-inspection"
+      "status": "candidate",
+      "package": "kariricode/nosql",
+      "revision": "6059430d0ea8012fdf8c66fde073292495a7d479",
+      "composerBlob": "2f4809345627f2d3aca4951a437d0175de00bd91",
+      "php": "^8.4"
+    },
+    {
+      "repository": "KaririCode-PHP/notification",
+      "status": "candidate",
+      "package": "kariricode/notification",
+      "revision": "feced17c418200cfb9c74af10efb9033589790a0",
+      "composerBlob": "600603c2083ab58f61967d2eeab54ddbca2e2e8b",
+      "php": "^8.4"
     },
     {
       "repository": "KaririCode-PHP/observability",
-      "status": "requires-inspection"
+      "status": "candidate",
+      "package": "kariricode/observability",
+      "revision": "be12279f7d2cbe2c1ed1b6dc339c69382b8ee56f",
+      "composerBlob": "75aed61ad4abe6914379b76047df4a04f4779c0e",
+      "php": ">=8.4"
+    },
+    {
+      "repository": "KaririCode-PHP/openapi",
+      "status": "candidate",
+      "package": "kariricode/openapi",
+      "revision": "9506134eeba3ffe5e46562cb23c02bbb83352c6e",
+      "composerBlob": "67dcdc1acecfeff927a47794708d860e95b3c0e5",
+      "php": "^8.4"
     },
     {
       "repository": "KaririCode-PHP/orm",
-      "status": "requires-inspection"
+      "status": "candidate",
+      "package": "kariricode/orm",
+      "revision": "d6938c54f256f1bfb0b81bd997c077b053063f2b",
+      "composerBlob": "435fa3eafdba3c7c7f2f6bca7252a6323263cac6",
+      "php": "^8.4"
     },
     {
       "repository": "KaririCode-PHP/parser",
@@ -203,67 +354,171 @@
     },
     {
       "repository": "KaririCode-PHP/property-inspector",
-      "status": "requires-inspection"
+      "status": "candidate",
+      "package": "kariricode/property-inspector",
+      "revision": "2d677175fc09661d63a008de44070ac068fa6432",
+      "composerBlob": "294cf3f0ce1fc565ebd6d1d65eb8ee4a08468f85",
+      "php": "^8.4"
     },
     {
       "repository": "KaririCode-PHP/query",
-      "status": "archived"
+      "status": "archived",
+      "package": "kariricode/query",
+      "revision": "76ec8cdf820b40dea76d974b57175161cc10b830",
+      "composerBlob": "23fa830277668e528cc14a3c4c9a3218c04ba01d",
+      "php": "^8.3"
+    },
+    {
+      "repository": "KaririCode-PHP/query-filter",
+      "status": "candidate",
+      "package": "kariricode/query-filter",
+      "revision": "1a8566ba6423aead5fc281a8d611ebd8e273550c",
+      "composerBlob": "83e062fa3950ad5d44d31035e6de947e50544ba9",
+      "php": "^8.4"
     },
     {
       "repository": "KaririCode-PHP/queue",
-      "status": "requires-inspection"
+      "status": "candidate",
+      "package": "kariricode/queue",
+      "revision": "7be41c8c918f1c0b7deb1ddaa834ae28297273b8",
+      "composerBlob": "e177e0a0d4e2f8821382f3a4d41db80a70b7bd6c",
+      "php": "^8.4"
     },
     {
-      "repository": "KaririCode-PHP/ratelimiter",
-      "status": "requires-inspection"
+      "repository": "KaririCode-PHP/rate-limiter",
+      "status": "candidate",
+      "package": "kariricode/rate-limiter",
+      "revision": "f7271bda443492f1d7b6e2cc7db73a4e79015c1a",
+      "composerBlob": "db93f63fefbb1b365866d742b819f828eb140d2b",
+      "php": "^8.4"
+    },
+    {
+      "repository": "KaririCode-PHP/redis",
+      "status": "candidate",
+      "package": "kariricode/redis",
+      "revision": "5a04ea7f48a943d4cc1cf83888123cdb131a5f68",
+      "composerBlob": "df1ca985c72403d3545179b5495f842537850f7f",
+      "php": "^8.4"
+    },
+    {
+      "repository": "KaririCode-PHP/rest-api",
+      "status": "candidate",
+      "package": "kariricode/rest-api",
+      "revision": "f3b56a78307e4af5f4c2cb315c4ed33fdb8c0a37",
+      "composerBlob": "e819a9b3877cfeaac54e74dfb3d68c075693a8de",
+      "php": "^8.4"
     },
     {
       "repository": "KaririCode-PHP/router",
-      "status": "requires-inspection"
+      "status": "candidate",
+      "package": "kariricode/router",
+      "revision": "911b6fcda26ed8efa74e8a380480bef474abeece",
+      "composerBlob": "f0b0106278ff6ee2744095c9ed98986b3c3ed5f3",
+      "php": "^8.4"
     },
     {
       "repository": "KaririCode-PHP/runtime",
-      "status": "requires-inspection"
+      "status": "candidate",
+      "package": "kariricode/runtime",
+      "revision": "6b33eeb19a6fcd66a500db470ccb8549e2150fd2",
+      "composerBlob": "8ff1cdc7deeb5cd658b8dda9984404b1670a6b4f",
+      "php": "^8.4"
+    },
+    {
+      "repository": "KaririCode-PHP/saml",
+      "status": "candidate",
+      "package": "kariricode/saml",
+      "revision": "f3d53ee26d228fc9c374ef633c1a8c51b2868026",
+      "composerBlob": "5604901775cb274ea816420128db14b06dff3c03",
+      "php": "^8.4"
     },
     {
       "repository": "KaririCode-PHP/sanitizer",
-      "status": "requires-inspection"
+      "status": "candidate",
+      "package": "kariricode/sanitizer",
+      "revision": "76411cfe76d1df9fe9dfd9a7f3dd2cf596142a4f",
+      "composerBlob": "c5df1039006d761d684e6b62b50f3c2048f4ded0",
+      "php": "^8.4"
     },
     {
       "repository": "KaririCode-PHP/serializer",
-      "status": "requires-inspection"
+      "status": "candidate",
+      "package": "kariricode/serializer",
+      "revision": "de678984f1eb66044d88988fd961604d26a9bb6a",
+      "composerBlob": "193416290c2f543f122678f7eed37f7b88275738",
+      "php": "^8.4"
     },
     {
       "repository": "KaririCode-PHP/service-client",
-      "status": "requires-inspection"
+      "status": "candidate",
+      "package": "kariricode/service-client",
+      "revision": "e08fdf7fb9e5ee293a27ed136a0e0a5e50654de9",
+      "composerBlob": "3ba13126961380885b0d6d6dabfbc889179f32c2",
+      "php": "^8.4"
+    },
+    {
+      "repository": "KaririCode-PHP/specification",
+      "status": "non-component"
     },
     {
       "repository": "KaririCode-PHP/sse",
-      "status": "requires-inspection"
+      "status": "candidate",
+      "package": "kariricode/sse",
+      "revision": "ebe3683bba35a563592cdc1179b9d127a49adb1b",
+      "composerBlob": "14cbc906089af9d9512eabb8a46684fec755062b",
+      "php": "^8.4"
     },
     {
       "repository": "KaririCode-PHP/template",
-      "status": "requires-inspection"
+      "status": "candidate",
+      "package": "kariricode/template",
+      "revision": "35d91e6b61e3cdef97dcda58979c9819284bdde0",
+      "composerBlob": "2b7f15b996ed45429c35c488df78f14611263ade",
+      "php": "^8.4"
     },
     {
       "repository": "KaririCode-PHP/tenancy",
-      "status": "requires-inspection"
+      "status": "candidate",
+      "package": "kariricode/tenancy",
+      "revision": "198193c28642cdf608a0fc07c066bc10c7a2d016",
+      "composerBlob": "acec81b68abb57adfbbd671594acf3938aff57ff",
+      "php": "^8.4"
     },
     {
       "repository": "KaririCode-PHP/transformer",
-      "status": "requires-inspection"
+      "status": "candidate",
+      "package": "kariricode/transformer",
+      "revision": "f1793b62f6fdf65ba65f90954d8cc58755ad3058",
+      "composerBlob": "ace94b1d4f6df13c2f7324f996aaba097b8b7f4a",
+      "php": "^8.4"
     },
     {
       "repository": "KaririCode-PHP/validation",
-      "status": "requires-inspection"
+      "status": "non-component"
     },
     {
       "repository": "KaririCode-PHP/validator",
-      "status": "requires-inspection"
+      "status": "candidate",
+      "package": "kariricode/validator",
+      "revision": "6dd5379d9fa537bcbd51a87be7c2c164fbdc7502",
+      "composerBlob": "86bab19186daa8c243b0c974d5555d38f5fbb89f",
+      "php": "^8.4"
+    },
+    {
+      "repository": "KaririCode-PHP/webhook",
+      "status": "candidate",
+      "package": "kariricode/webhook",
+      "revision": "2df80580cc820508c29fb959e6c35cdddabbb385",
+      "composerBlob": "5e129fb36800ff0de5e15a3a2a3c93a897cc84e6",
+      "php": "^8.4"
     },
     {
       "repository": "KaririCode-PHP/websocket",
-      "status": "requires-inspection"
+      "status": "candidate",
+      "package": "kariricode/websocket",
+      "revision": "597f505c10ce8ce84be794e8204ac06c48578377",
+      "composerBlob": "4908fe26e067bb948904f341b138d3c097eb6468",
+      "php": "^8.4"
     }
   ]
 }

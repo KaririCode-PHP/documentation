@@ -1,24 +1,34 @@
-# Public ecosystem discovery
+# Public ecosystem review · 2026-12-20
 
-## Purpose
+The [repository inventory](../registry/ecosystem-inventory.json) covers all 67 public repositories returned by GitHub for KaririCode-PHP. The [classification](../registry/ecosystem-report.json) separates six components with accepted API exports, 54 additional library candidates, one legacy vendor, one archive and five other repositories. The last five are the organization profile, documentation, examples, specification and the reserved validation repository. Use validator for validation rules.
 
-Separate discovery from admission. The observed public inventory has 54 repositories, six admitted components (three of them by signed release tags), four reviewed Composer candidates, one legacy namespace requiring review, one archived repository, three non-component repositories and 39 repositories requiring source inspection. Repository visibility was taken from GitHub metadata; no non-public repository names are recorded in the inventory or the report. This is a point-in-time observation, not a claim that every public repository is a working PHP library.
+The [62 individual reviews](../registry/library-guide.json) identify each task, representative declaration, direct KaririCode requirements, recipe targets and test locations. Join on the repository basename to the [Composer identities](../registry/reviewed-candidates.json) for the full revision and manifest blob. This snapshot includes the current source of the six admitted repositories. Their older reference revisions remain pinned independently in [components.json](../registry/components.json).
 
-## Workflow
+## Findings for adopters
+
+- The runtime dependency graph contains 118 direct KaririCode requirements and no cycles. No other package in this snapshot requires the framework at runtime. This makes selective adoption possible. Check PHP, extensions and third-party dependencies in each manifest before choosing a version.
+- The kernel requires contract and exception plus PSR interfaces for clock and HTTP. Application registers every provider before booting them. Flow prepares the input before constructing state. A preparation error skips the business stages. Adapters own decoding and encoding. Keep the flow returned in FlowResult within the request unless the application explicitly manages cross-request adaptation.
+- The framework's optional console, GraphQL, gRPC, observability, queue and WebSocket adapters reference separate packages. They are development requirements with version conflicts outside the 6.x family. Installing the kernel alone does not install those transports. The CLI generator covers HTTP and console. Other integrations require application wiring.
+- The starter uses dependency-injection. The repository called container declares kariricode/modular-container. Autoload declares kariri/autoload. Query is archived. Its presence in the catalog does not make it a recommended database layer.
+- Only cache, i18n, openapi, orm, queue and rest-api declare recipes in the reviewed manifests. Check the recipe targets before changing existing configuration. CLI add and remove manage recipes. The application console owns four migration commands and openapi:export.
+- CLI 5.3.1 creates static factories for the stock example. The development revision d4393ba also generates a provider and uses class registrations. Do not mix the instructions. The home walkthrough pins the released CLI.
+- The CLI descriptions for check:arfa and check:ecosystem still reference Specification 4.3.3. The default ARFA engine is regex-based. Neither command establishes conformance with the portal's signed Specification 4.8.1. Preserve the [publication gates](PUBLICATION.md).
+- The [command inventory](../registry/command-guide.json) covers 26 listed CLI commands including help, completion and list, five delegated commands, 56 registered DevKit commands and security:doctor intercepted before autoload. Help and version flags are options. DevKit migrate removes older development configuration. CLI migrate applies database changes.
+
+## Evidence and limits
+
+PHP 8.4.28 parsed all 4,483 files under src with PhpToken and TOKEN_PARSE. The review counted 2,184 files named *Test.php under tests. These counts describe the source tree. They do not measure coverage. The dependency graph uses the require section only. The review did not execute every library suite or each operational command.
+
+The walkthrough was exercised with Composer, CLI 5.3.1 and Framework 6.3.1. The subscription command and endpoint returned the same email and name, an invalid address returned HTTP 422, and both stock adapters returned the same SKU and quantity after registration. The generated suite passed 10 tests with 22 assertions. The generated stock handler echoes input. For persistence, retries and recovery, consult the [engineering studies](studies/README.md) and their stated evidence boundaries.
+
+## Refresh and acceptance
 
 ```sh
 npm run ecosystem:discover -- /tmp/ecosystem-inventory.json
 npm run ecosystem:report -- /tmp/ecosystem-inventory.json registry/components.json registry/reviewed-candidates.json /tmp/ecosystem-report.json
+node --test directory.test.mjs scripts/ecosystem-discovery.test.mjs
 ```
 
-The public API discovery is paginated, bounded and read-only; an optional GITHUB_TOKEN is used only for the fixed GitHub API endpoint. No code or package scripts are executed. HTTP failures and visibility inconsistencies fail closed. Output files must not already exist. Refreshes do not update the checked-in inventory, reviewed identities or active registry automatically.
+Use new output paths. Public discovery never promotes a package. For each public checkout, verify the repository, HEAD, HEAD:composer.json, name, type and PHP constraint. Review src, tests, require and extra.kariricode.recipe.files. Verify every recipe source exists. Check kcli list and kcode --help --json against ProjectConsole, CliServiceProvider, bin/kcode and StartupTrust. Update the two language fields, source links and tests together.
 
-The first review wave reads composer.json at exact source commits, and records the Git blob identity, declared package and PHP requirement. Container is actually kariricode/modular-container; autoload is kariri/autoload and remains excluded by the existing namespace policy. Candidate means metadata reviewed, not exported, admitted or released. An archive is never automatically admitted, and a package collision requires review.
-
-Before adding a candidate, review its public source, verify the Composer identity at the immutable revision, perform the full acquisition, DevKit export and artifact acceptance in an isolated candidate registry, and verify federation, routes, links and browser evidence. Promote only an explicitly reviewed registry change; do not silently replace or add dependencies based on GitHub discovery. Release mode still requires exact approved tags and the approved released DevKit.
-
-The initial snapshot and report are versioned separately from the active registry. The API refresh does not automatically inspect Composer manifests; that remains a separate controlled review step.
-
-## DevKit release gate
-
-DevKit PR #29 was merged and released: the toolchain lock now pins DevKit v1.6.0. Contract 2.12.3 and exception 2.0.5, the first components that conform to Specification 4.5.0, are pinned by their signed tags, and the DevKit component by v1.6.0, now signed too. Framework, parser and processor-pipeline stay pinned by revision until each has a signed release tag.
+For API admission, use an isolated candidate registry and run acquisition, DevKit export, acceptance, federation, route, link and browser checks. Release mode still requires approved tags and an approved DevKit. The public directory changes neither those pins nor the release decision.
