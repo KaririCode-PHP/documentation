@@ -55,6 +55,7 @@ const tokenize = (s:string) => s.split(/('[^']*'|\/\/[^\n]*|\$\w+|\b(?:public|fu
       <p>{featured.deck}</p>
       <div class="reader-layout" data-excerpts>
         <div>
+          <p>{t('These are excerpts from the full lab, not standalone scripts.','Estes trechos são do laboratório completo e não rodam sozinhos.')}</p>
           <div class="kc-tabs" role="group" aria-label={t('Code excerpts','Trechos do código')}>
             {excerpts.map((item,i)=><button type="button" class="kc-tab" data-snippet={i} aria-controls={'excerpt-'+i} aria-pressed={i===0?'true':'false'}>{item.title}</button>)}
           </div>
@@ -75,7 +76,8 @@ const tokenize = (s:string) => s.split(/('[^']*'|\/\/[^\n]*|\$\w+|\b(?:public|fu
             t('The receipt survives a lost HTTP response.','O recibo continua disponível após a perda da resposta HTTP.'),
             t('A retry with the same data returns the original receipt.','Uma nova tentativa com os mesmos dados devolve o recibo original.'),
           ].map(line=><li><StitchIcon name="check_circle" size={20}/>{line}</li>)}</ul>
-          <a href={featured.url} class="kc-button kc-button-primary">{featured.journey
+          <p><a href={featured.url+'#reservation-lab'}>{t('Run a small PHP exercise without cloning','Rode um exercício em PHP sem clonar')}</a></p>
+          <a href={featured.url+'#checkout-experiment'} class="kc-button kc-button-primary">{featured.journey
             ? t('Compare recovery strategies', 'Comparar formas de recuperação')
             : t('Open the tutorial','Abrir tutorial')}<StitchIcon name="arrow_forward" size={18}/></a>
         </div>
@@ -103,7 +105,7 @@ const tokenize = (s:string) => s.split(/('[^']*'|\/\/[^\n]*|\$\w+|\b(?:public|fu
         </select>
       </div>
       <div class="product-grid">
-        {articles.map(a=><a href={a.url} class="tutorial kc-hoverable" data-topic={a.category} data-difficulty={a.difficulty} data-symptoms={a.journey?.symptoms?.join(" ")}>
+        {articles.map(a=><a href={a.url} class="tutorial kc-hoverable" data-topic={a.category} data-difficulty={a.difficulty} data-symptoms={(a.journey?.symptoms?.join(" ") ?? "") + (a.key==='checkout-recovery' ? t(' duplicate reservation stock retry', ' reserva duplicada estoque retentativa') : '')}>
           <div class="path-top"><span class="kc-chip">{a.category}</span>
             <small>{a.difficulty==='introductory'?t('Introductory','Iniciante'):t('Intermediate','Intermediário')}</small>
           </div>
@@ -120,6 +122,7 @@ const tokenize = (s:string) => s.split(/('[^']*'|\/\/[^\n]*|\$\w+|\b(?:public|fu
   </section>
 </div>
 <script>
+  import { matchesDirectoryQuery } from '../../directory-search.mjs';
   const choices=[...document.querySelectorAll<HTMLButtonElement>('[data-snippet]')];
   for(const choice of choices) choice.addEventListener('click',()=>{
     for(const button of choices) {
@@ -146,13 +149,12 @@ const tokenize = (s:string) => s.split(/('[^']*'|\/\/[^\n]*|\$\w+|\b(?:public|fu
   const search=catalog.querySelector<HTMLInputElement>('[data-journal-search]')!;
   const level=catalog.querySelector<HTMLSelectElement>('[data-level]')!;
   const domains=[...catalog.querySelectorAll<HTMLButtonElement>('[data-domain]')];
-  const plain=(s:string)=>s.normalize('NFD').replace(/\p{M}/gu,'').toLowerCase().trim();
   let domain='';
   function filter(){
     let count=0;
     for(const button of domains) button.setAttribute('aria-pressed',String(button.dataset.domain===domain));
     for(const card of catalog.querySelectorAll<HTMLElement>('[data-topic]')){
-      card.hidden=Boolean((domain&&card.dataset.topic!==domain)||(level.value&&card.dataset.difficulty!==level.value)||!plain((card.textContent ?? '') + ' ' + (card.dataset.symptoms ?? '')).includes(plain(search.value)));
+      card.hidden=Boolean((domain&&card.dataset.topic!==domain)||(level.value&&card.dataset.difficulty!==level.value)||!matchesDirectoryQuery(search.value, (card.textContent ?? '') + ' ' + (card.dataset.symptoms ?? '')));
       if(!card.hidden)count++;
     }
     catalog.querySelector<HTMLElement>('[data-no-results]')!.hidden=count>0;

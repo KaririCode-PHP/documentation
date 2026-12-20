@@ -1,6 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { packages, groups, commandRows, directories, librarySections, libraryName, commandTree } from './directory.mjs';
+import { librarySearchTerms, matchesDirectoryQuery, rankCommand } from './directory-search.mjs';
 import inventory from './registry/ecosystem-inventory.json' with { type: 'json' };
 import registry from './registry/components.json' with { type: 'json' };
 import reviewed from './registry/reviewed-candidates.json' with { type: 'json' };
@@ -85,4 +86,13 @@ test('every command explains its result and separates examples from help-only en
   assert.match(commandTree(flow.paths), /PlaceOrderInput\.php/);
   assert.match(commandTree(flow.paths), /PlaceOrderFlowTest\.php/);
   assert.equal(commandTree(['.kcode/']), '.\n└── .kcode/');
+});
+
+test('symptom search finds the retry policy in both locales, not unrelated packages', () => {
+  for (const [query, pt] of [['resérva duplicada', true], ['duplicate reservation', false]]) {
+    const matches = packages.filter(p => matchesDirectoryQuery(query, librarySearchTerms(p.repo, pt)));
+    assert.deepEqual(matches.map(p => p.repo), ['idempotency']);
+  }
+  assert.equal(rankCommand(' kcli make:flow ', 'kcli', 'make:flow'), 0);
+  assert.equal(rankCommand('make:flow', 'kcli', 'make:operation'), 1);
 });

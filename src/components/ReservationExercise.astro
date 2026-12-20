@@ -1,0 +1,67 @@
+---
+import php from '../../docs/journal/exercises/reserve.php?raw';
+import expected from '../../docs/journal/exercises/reserve.expected.txt?raw';
+const {pt} = Astro.props;
+const t = (en: string, br: string) => pt ? br : en;
+const home = pt ? '/pt-br/' : '/';
+const install = 'mkdir reservation-lab\ncd reservation-lab\ncomposer require kariricode/idempotency:1.0.0';
+const snippets = [[t('Prepare an empty directory','Prepare uma pasta vazia'), install],
+                  [t('Save this file as reserve.php','Salve este código em reserve.php'), php.trimEnd()],
+                  [t('Run the exercise','Execute o exercício'), 'php reserve.php']];
+---
+<section id="reservation-lab">
+  <h2>{t('Reserve the last item without duplicating it','Reserve a última unidade sem duplicar a reserva')}</h2>
+  <p>{t('One item is left. The client retries the same reservation, then reuses its key with a different quantity. Then a new reservation arrives with a different key. Before running the code, predict which calls can change stock and what a retry should return.',
+    'Só resta uma unidade. O cliente repete a reserva e depois reutiliza a chave com outra quantidade. Depois chega uma nova reserva com outra chave. Antes de rodar, tente prever quais chamadas podem alterar o estoque e o que a repetição deve devolver.')}</p>
+  <p>{t('Run this starter exercise with PHP 8.4 or 8.5 and Composer. It needs no repository clone, database, or server. Use the same process for all four attempts.',
+    'Rode este exercício inicial com PHP 8.4 ou 8.5 e Composer. Não precisa clonar um repositório, configurar banco nem subir servidor. As quatro tentativas acontecem no mesmo processo.')}</p>
+  {snippets.map(([title, snippet], index) => <div class="exercise-step">
+    <h3>{index + 1}. {title}</h3>
+    <button type="button" data-exercise-copy aria-label={t('Copy: ','Copiar: ') + title}>{t('Copy','Copiar')}</button>
+    <pre><code>{snippet}</code></pre>
+  </div>)}
+  <p data-exercise-copy-status role="status" class="sr-only"></p>
+  <details>
+    <summary>{t('Compare with the expected output','Compare com a saída esperada')}</summary>
+    <pre><code>{expected.trimEnd()}</code></pre>
+    <p>{t('Only a newly acquired claim reaches the stock rule. A replay gets the first receipt, a changed request cannot reuse the key, and a different key still cannot buy stock that no longer exists.',
+      'Só uma chave recém-adquirida chega à regra de estoque. A repetição recebe o primeiro recibo, um pedido diferente não pode reutilizar a chave e uma chave nova não permite comprar o que já acabou.')}</p>
+  </details>
+  <h3>{t('Choose the guarantee your system needs','Escolha a garantia de que seu sistema precisa')}</h3>
+  <ul>
+    <li><strong>InMemoryStore:</strong> {t('Useful for learning the retry contract in one process. Restarting discards the claims and stock in this exercise. It proves neither concurrency nor durability.',
+      'Serve para aprender o contrato de retentativa em um processo. Reiniciar descarta as chaves e o estoque do exercício. Não comprova concorrência nem durabilidade.')}</li>
+    <li><strong>RedisStore:</strong> {t('Share claims across workers. This alone does not make a separate database write atomic with completion of the claim.',
+      'Compartilha chaves entre workers. Sozinho, não torna atômicas uma escrita em outro banco e a conclusão da chave.')}</li>
+    <li><strong>{t('Database transaction','Transação no banco')}:</strong> {t('If the response can disappear after commit, store the business effect and receipt together; use a uniqueness constraint to prevent duplicate reservations. The full lab below compares how callers can recover that receipt.',
+      'Se a resposta pode se perder depois do commit, grave o efeito de negócio e o recibo juntos; use uma restrição de unicidade para impedir reservas duplicadas. O laboratório completo abaixo compara como o cliente pode recuperar o recibo.')}</li>
+  </ul>
+  <p>{t('Next:','A seguir:')} <a href={home+'commands/#kcli-make:flow'}>{t('Generate and register a flow with kcli','Gere e registre um fluxo com kcli')}</a>
+    · <a href={home+'libraries/idempotency/'}>Idempotency</a> · <a href={home+'libraries/orm/'}>ORM</a>.</p>
+  <p><a href="#checkout-experiment">{t('Open the full checkout lab and evidence ↓','Abra o laboratório completo e as evidências ↓')}</a></p>
+</section>
+<script>
+  for (const button of document.querySelectorAll<HTMLButtonElement>('[data-exercise-copy]')) {
+    button.addEventListener('click', async () => {
+      const code = button.parentElement?.querySelector('code');
+      const status = document.querySelector('[data-exercise-copy-status]');
+      if (!code || !status) return;
+      const pt = document.documentElement.lang === 'pt-BR';
+      try {
+        await navigator.clipboard.writeText(code.textContent ?? '');
+        status.textContent = button.textContent = pt ? 'Copiado' : 'Copied';
+      } catch {
+        window.getSelection()?.selectAllChildren(code);
+        status.textContent = button.textContent = pt ? 'Selecionado' : 'Selected';
+      }
+    });
+  }
+</script>
+<style>
+  section {padding:clamp(.75rem,3vw,2rem);border:1px solid var(--sl-color-gray-5);border-radius:12px;scroll-margin-top:6rem}
+  section h2 {margin-top:0}
+  .exercise-step {margin-block:1rem}
+  .exercise-step button {min-height:44px;padding:.35rem .75rem;border:1px solid var(--sl-color-gray-4);border-radius:.4rem;color:var(--sl-color-white);background:var(--sl-color-gray-6);cursor:pointer}
+  pre {max-width:100%;overflow:auto;padding:.75rem}
+  summary {cursor:pointer}
+</style>

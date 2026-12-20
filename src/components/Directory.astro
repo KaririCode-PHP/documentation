@@ -1,5 +1,6 @@
 ---
 import { packages, commandRows, groups, librarySections, libraryName, commandTree, tools, date, source } from '../../directory.mjs';
+import { librarySearchTerms } from '../../directory-search.mjs';
 import model from '../../generated-portal-model.json';
 import SiteFooter from './SiteFooter.astro';
 import StitchIcon from './StitchIcon.astro';
@@ -16,7 +17,7 @@ const count = libraries ? packages.length : commandRows.length;
     <h2>{reference ? t('Find an API reference by task','Encontre uma referência de API por tarefa') : libraries ? t('Browse by task','Explore por tarefa') : t('Search by command or purpose','Busque por comando ou finalidade')}</h2>
     <div class="directory-tools">
       <label>{t('Find','Buscar')}
-        <input type="search" data-find placeholder={libraries ? 'ORM, Redis, HTTP…' : 'make:flow, docs, migrate…'} />
+        <input type="search" data-find placeholder={libraries ? t('duplicate reservation, ORM…','reserva duplicada, ORM…') : 'make:flow, docs, migrate…'} />
       </label>
       <label>{libraries ? t('Task','Tarefa') : t('Tool','Ferramenta')}
         <select data-scope>
@@ -27,6 +28,7 @@ const count = libraries ? packages.length : commandRows.length;
       </label>
       <output role="status" data-total-rows>{count} / {count}</output>
     </div>
+    {libraries && <p class="note"><a href={home+'journal/checkout-recovery/#reservation-lab'}>{t('Try a duplicate reservation in PHP','Teste uma reserva duplicada em PHP')}</a></p>}
     {libraries && <nav class="category-links" aria-label={t('Library categories','Categorias de bibliotecas')}>
       {librarySections.map(({id, copy})=><a href={'#category-'+id} data-category-link={id}>{copy[pt ? 1 : 0]}</a>)}
     </nav>}
@@ -50,7 +52,7 @@ const count = libraries ? packages.length : commandRows.length;
       {items.map(p=>{
       const base = p.base + '/tree/' + p.revision;
       const recipe = Object.values(p.recipe);
-      return <details data-row data-scope-key={p.group} data-package={p.package} data-recipe={recipe.length ? 'yes' : undefined} id={p.repo}>
+      return <details data-row data-scope-key={p.group} data-package={p.package} data-search-terms={librarySearchTerms(p.repo, pt)} data-recipe={recipe.length ? 'yes' : undefined} id={p.repo}>
         <summary>
           <strong>{libraryName(p.repo)}</strong>
           <span>{pt ? p.pt : p.en}</span>
@@ -74,7 +76,7 @@ const count = libraries ? packages.length : commandRows.length;
         </div>
       </details>
       })}
-    </section>) : commandRows.map(c=><div class="command" data-row data-scope-key={c.tool} id={c.tool+'-'+c.name}>
+    </section>) : <div data-command-list>{commandRows.map(c=><div class="command" data-row data-scope-key={c.tool} data-command-name={c.name} id={c.tool+'-'+c.name}>
       <div class="command-snippet">
         <code>{c.tool + ' ' + c.name}</code>
         <button type="button" data-directory-copy data-copy-ok={t('Copied','Copiado')} data-copy-fallback={t('Command selected','Comando selecionado')} aria-label={t('Copy command','Copiar comando') + ': ' + c.tool + ' ' + c.name}>
@@ -94,6 +96,19 @@ const count = libraries ? packages.length : commandRows.length;
             <StitchIcon name="content_copy" size={18} />
           </button>
         </div>
+        {c.name === 'make:flow' && c.tool === 'kcli' && <div class="command-next">
+          <p><strong>{t('Register and verify the generated flow (kcli 5.3.1)','Registre e verifique o fluxo gerado (kcli 5.3.1)')}</strong></p>
+          <p>{t('If you installed kcli with Composer in the parent directory, use ../vendor/bin/kcli instead of kcli. Run the generator from the project root.','Se instalou o kcli com Composer na pasta anterior, use ../vendor/bin/kcli em vez de kcli. Execute o gerador na raiz do projeto.')}</p>
+          <ol>
+            <li>{t('Append this route to the chain in config/routes.php, before the final semicolon:', 'Acrescente esta rota à sequência em config/routes.php, antes do ponto e vírgula final:')}
+              <pre><code>{String.raw`->post('/orders', \App\Flow\PlaceOrder\PlaceOrderHttp::class)`}</code></pre></li>
+            <li>{t('Add this entry to the array in config/commands.php:', 'Adicione esta entrada ao array em config/commands.php:')}
+              <pre><code>{String.raw`\App\Flow\PlaceOrder\PlaceOrderConsole::create(),`}</code></pre></li>
+            <li>{t('Run the generated test, then call the console command from the same project:', 'Rode o teste gerado e depois chame o comando de console no mesmo projeto:')}
+              <pre><code>{'vendor/bin/phpunit tests/Flow/PlaceOrderFlowTest.php\nphp bin/console orders:place ITEM-01 1'}</code></pre></li>
+          </ol>
+          <p>{t('Expect the supplied SKU and quantity, not a persisted order. Compare that scaffold with a working retry exercise:', 'Espere o SKU e a quantidade informados, não um pedido persistido. Compare a estrutura gerada com um exercício funcional de retentativa:')} <a href={home+'journal/checkout-recovery/#reservation-lab'}>{t('Run the reservation exercise','Rodar o exercício de reserva')}</a></p>
+        </div>}
         {c.guide.paths && <figure>
           <figcaption>{t('Generated paths shown','Caminhos gerados neste exemplo')}</figcaption>
           <pre><code>{commandTree(c.guide.paths)}</code></pre>
@@ -102,7 +117,7 @@ const count = libraries ? packages.length : commandRows.length;
           </dl>}
         </figure>}
       </details>
-    </div>)}
+    </div>)}</div>}
     {!libraries && <p class="sr-only" role="status" data-directory-copy-status></p>}
     <div class="foot">
       {libraries ? <><a href={home+'commands/'}>{t('Command reference','Referência de comandos')}</a>
@@ -118,22 +133,27 @@ const count = libraries ? packages.length : commandRows.length;
 </div>
 <SiteFooter locale={pt?'pt-BR':'en'} />
 <script>
+  import { matchesDirectoryQuery, rankCommand } from '../../directory-search.mjs';
   const input = document.querySelector<HTMLInputElement>('[data-find]')!;
   const scope = document.querySelector<HTMLSelectElement>('[data-scope]')!;
-  const fold = (s:string)=>s.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
   const rows = Array.from(document.querySelectorAll<HTMLElement>('[data-row]'),row=>({
-    row, text:fold(row.matches('.command')
+    row, text:row.matches('.command')
       ? (row.querySelector('code')?.textContent ?? '') + ' ' + (row.querySelector('[data-command-description]')?.textContent ?? '')
-      : (row.querySelector('summary')?.textContent ?? '') + ' ' + (row.dataset.package ?? '')),
+      : (row.querySelector('summary')?.textContent ?? '') + ' ' + (row.dataset.package ?? '') + ' ' + (row.dataset.searchTerms ?? ''),
   }));
   const sections = Array.from(document.querySelectorAll<HTMLElement>('[data-library-section]'));
+  const list = document.querySelector('[data-command-list]');
   function filter(){
-    const terms=fold(input.value).trim().split(/\s+/);
     let shown=0;
     for(const {row,text} of rows){
       const match=scope.value==='recipe'?row.dataset.recipe==='yes':!scope.value||row.dataset.scopeKey===scope.value;
-      row.hidden=!match || !terms.every(term=>text.includes(term));
+      row.hidden=!match || !matchesDirectoryQuery(input.value,text);
       if(!row.hidden) shown++;
+    }
+    if (list) {
+      const rank = ({row}: {row: HTMLElement}) => rankCommand(input.value, row.dataset.scopeKey ?? '', row.dataset.commandName ?? '');
+      const ordered = [...rows].sort((a,b)=>rank(a)-rank(b));
+      ordered.forEach(({row},i)=>{ if(list.children[i]!==row) list.insertBefore(row,list.children[i] ?? null); });
     }
     for (const section of sections) {
       section.hidden = !section.querySelector('[data-row]:not([hidden])');
@@ -149,6 +169,8 @@ const count = libraries ? packages.length : commandRows.length;
     if(!target?.hasAttribute('data-row'))return;
     if(target.hidden){ input.value=''; scope.value=''; filter(); }
     if(target instanceof HTMLDetailsElement)target.open=true;
+    const example=target.querySelector<HTMLDetailsElement>('.command-example');
+    if(example)example.open=true;
     target.scrollIntoView();
   }
   input.addEventListener('input',filter);
@@ -202,6 +224,8 @@ const count = libraries ? packages.length : commandRows.length;
   .command-example summary {display:block;padding:.5rem 0;text-decoration:underline;text-underline-offset:3px}
   .command-example figure,.command-example p {margin:.6rem 0}
   .command-example pre {margin:.4rem 0;overflow:auto;padding:.75rem;background:var(--kc-surface-low);border-radius:.5rem}
+  .command-next {margin-block:1rem;padding-inline-start:1rem;border-inline-start:2px solid var(--kc-outline)}
+  .command-next ol {padding-inline-start:1.25rem}
   .file-roles div {margin-block:.45rem}
   .file-roles dt {font-weight:650}
   .file-roles dd {margin:0}

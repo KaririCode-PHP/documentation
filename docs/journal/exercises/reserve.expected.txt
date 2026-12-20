@@ -1,0 +1,5 @@
+reservation R-1
+replayed reservation R-1
+same key, different request
+out of stock
+stock: 0

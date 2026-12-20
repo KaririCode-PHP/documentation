@@ -138,14 +138,14 @@ const statusLabel = model.mode === 'preview' ? 'Snapshot' : 'Release';
         {editions.map((a:any)=><a href={a.url} class="edition-link"><span><small>{a.category} / {a.tag}</small>{a.title}</span><StitchIcon name="arrow_forward" size={18}/></a>)}
       </div>
       {install && <article class="path-card compatibility">
-        <h3>{t('Versions and requirements','Versões e requisitos')}</h3>
+        <h3>{t('Requirements and API snapshots','Requisitos e versões da referência')}</h3>
         <dl>
           {install.php && <div><dt>PHP</dt><dd>{install.php}+</dd></div>}
           {install.composer && <div><dt>Composer</dt><dd>{install.composer}</dd></div>}
           {['kariricode/framework','kariricode/devkit'].filter(pkg=>components.some(c=>c.package===pkg)).map(pkg=>
             <div><dt>{pkg==='kariricode/framework'?'Framework':'DevKit'}</dt><dd>{versionOf(pkg)}</dd></div>)}
         </dl>
-        <p>{t('Short hashes identify the source commits used for this documentation.', 'Os hashes curtos identificam os commits usados nesta documentação.')}</p>
+        <p>{t('Framework and DevKit here are the revisions documented in the API reference, not install instructions. The quickstart uses kcli 5.3.1.', 'Framework e DevKit indicam as revisões documentadas na referência de API, não versões a instalar. O guia rápido usa kcli 5.3.1.')}</p>
         <a class="product-link" href="#component-index">{t('Check component versions','Conferir versões')}<StitchIcon name="arrow_forward" size={17}/></a>
       </article>}
     </div>
