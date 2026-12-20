@@ -21,9 +21,9 @@
       "en": "Reads composer.lock and reports installed-version diagnostics as JSON."
     },
     "completion": {
-      "usage": "kcli help completion",
-      "pt": "Gera sugestões de comandos para o shell.",
-      "en": "Generate shell tab-completion scripts"
+      "example": "kcli completion bash",
+      "pt": "Imprime o script de completamento para Bash; não modifica o perfil do shell.",
+      "en": "Prints the Bash completion script without modifying the shell profile."
     },
     "doctor": {
       "example": "kcli doctor --format=json",
@@ -94,6 +94,33 @@
         "src/Flow/PlaceOrder/PlaceOrderHttp.php",
         "src/Flow/PlaceOrder/PlaceOrderConsole.php",
         "tests/Flow/PlaceOrderFlowTest.php"
+      ],
+      "roles": [
+        [
+          "PlaceOrderInput.php",
+          "Defines the input and validation.",
+          "Declara os campos e as regras de validação."
+        ],
+        [
+          "PlaceOrderFlow.php",
+          "Runs the preparation and the business stage.",
+          "Prepara a entrada e executa a etapa de negócio."
+        ],
+        [
+          "PlaceOrderHttp.php",
+          "Adapts HTTP JSON into the same flow.",
+          "Converte o JSON HTTP em entrada para o mesmo fluxo."
+        ],
+        [
+          "PlaceOrderConsole.php",
+          "Maps terminal arguments to that flow.",
+          "Encaminha os argumentos do terminal ao mesmo fluxo."
+        ],
+        [
+          "PlaceOrderFlowTest.php",
+          "Exercises the flow and its entry points.",
+          "Verifica o fluxo e seus pontos de entrada."
+        ]
       ]
     },
     "make:grammar": {
@@ -128,6 +155,33 @@
         "src/Resource/Book/BookStore.php",
         "src/Resource/Book/BookNotFoundException.php",
         "src/Resource/Book/BookResource.php"
+      ],
+      "roles": [
+        [
+          "BookInput.php",
+          "Defines the resource input.",
+          "Declara a entrada do recurso."
+        ],
+        [
+          "BookFlow.php",
+          "Separates decisions from HTTP transport.",
+          "Separa as decisões do transporte HTTP."
+        ],
+        [
+          "BookStore.php",
+          "Keeps the demonstration records.",
+          "Mantém os registros da demonstração."
+        ],
+        [
+          "BookNotFoundException.php",
+          "Represents the absent-record case.",
+          "Representa o caso de registro inexistente."
+        ],
+        [
+          "BookResource.php",
+          "Connects the resource to HTTP responses.",
+          "Conecta o recurso às respostas HTTP."
+        ]
       ]
     },
     "make:service": {
@@ -192,9 +246,13 @@
       "en": "Lists known migrations and their state in the configured database."
     },
     "migrate:rollback": {
-      "usage": "kcli help migrate:rollback",
-      "pt": "Reverte migrações no banco configurado.",
-      "en": "Revert migrations in the configured database."
+      "example": "kcli migrate:rollback",
+      "pt": "Reverte a última migração registrada e altera o banco configurado. Prefira testar em uma cópia.",
+      "en": "Reverts the last recorded migration and changes the configured database. Test on a copy first.",
+      "requires": [
+        "Requires the ORM recipe, a database with an applied migration, and a reviewed down operation.",
+        "Requer a receita ORM, um banco com migração aplicada e a operação down revisada."
+      ]
     },
     "openapi:export": {
       "example": "kcli openapi:export",
@@ -212,9 +270,13 @@
       ]
     },
     "migrate": {
-      "usage": "kcode migrate --help",
-      "pt": "Remove configurações e ferramentas antigas do projeto. Revise as mudanças antes de confirmar.",
-      "en": "Remove Docker scaffolding, QA tools in require-dev and root configs (--keep-configs)"
+      "example": "kcode migrate --dry-run",
+      "pt": "Lista a configuração legada que seria removida, sem apagar arquivos.",
+      "en": "Lists legacy configuration that would be removed, without deleting files.",
+      "requires": [
+        "Use a trusted checkout and review the DevKit configuration before running.",
+        "Use um checkout confiável e revise a configuração do DevKit antes de executar."
+      ]
     },
     "test": {
       "example": "kcode test",
@@ -242,34 +304,64 @@
       "en": "Audits project dependencies through Composer and reports advisories."
     },
     "security:sca": {
-      "usage": "kcode security:sca --help",
-      "pt": "Audita o lock do projeto ou das ferramentas com Composer fixado.",
-      "en": "Audit the project or toolchain lock with a pinned Composer executable (trusted Linux host)"
+      "example": "kcode --no-docker security:sca --composer=\"$COMPOSER_BIN\" --composer-version=\"$COMPOSER_VERSION\" --composer-sha256=\"$COMPOSER_SHA256\" --composer-home=\"$COMPOSER_HOME\" --revision=\"$(git rev-parse HEAD)\" --source-sha256=\"$(sha256sum composer.lock | cut -d ' ' -f1)\" --state=clean",
+      "pt": "Audita o lock do Composer e imprime evidência JSON. O hash do lock não substitui o pin independente do Composer.",
+      "en": "Audits the Composer lock and prints JSON evidence. The lock digest is not a substitute for independently pinning Composer.",
+      "requires": [
+        "Set the variables to the actual files, versions and SHA-256 digests approved by the owner. Use the exact assessed revision.",
+        "Preencha as variáveis com arquivos, versões e hashes SHA-256 aprovados pelo responsável. Use a revisão exata avaliada."
+      ]
     },
     "security:scan": {
-      "usage": "kcode security:scan --help",
-      "pt": "Executa verificadores configurados e reúne relatórios JSON e SARIF.",
-      "en": "Run the configured security providers and report a summary, evidence JSON and SARIF (trusted Linux host)"
+      "example": "kcode --no-docker security:scan --config=\"$SECURITY_CONFIG\" --config-sha256=\"$SECURITY_CONFIG_SHA256\" --policy=\"$SECURITY_POLICY\" --policy-sha256=\"$SECURITY_POLICY_SHA256\" --revision=\"$(git rev-parse HEAD)\" --source-sha256=\"$SOURCE_SHA256\" --state=clean --json=security.json --sarif=security.sarif",
+      "pt": "Executa os provedores configurados e grava os relatórios solicitados. Não equivale à conformidade ASVS.",
+      "en": "Runs configured providers and writes the requested reports. This is not an ASVS compliance claim.",
+      "requires": [
+        "Set the variables to the actual files, versions and SHA-256 digests approved by the owner. Use the exact assessed revision.",
+        "Preencha as variáveis com arquivos, versões e hashes SHA-256 aprovados pelo responsável. Use a revisão exata avaliada."
+      ],
+      "paths": [
+        "security.json",
+        "security.sarif"
+      ]
     },
     "security:image": {
-      "usage": "kcode security:image --help",
-      "pt": "Verifica vulnerabilidades de uma imagem de contêiner.",
-      "en": "Scan one selected container image for known vulnerabilities with a pinned Trivy executable (trusted Linux host)"
+      "example": "kcode --no-docker security:image --image=\"$IMAGE_WITH_DIGEST\" --trivy=\"$TRIVY_BIN\" --trivy-version=\"$TRIVY_VERSION\" --trivy-sha256=\"$TRIVY_SHA256\" --trivy-cache=\"$TRIVY_CACHE\" --policy=\"$SECURITY_POLICY\" --policy-sha256=\"$SECURITY_POLICY_SHA256\" --revision=\"$(git rev-parse HEAD)\" --state=clean --json=image.json",
+      "pt": "Emite o relatório da imagem selecionada por digest; não inicia a imagem.",
+      "en": "Reports findings for the image selected by digest without starting it.",
+      "requires": [
+        "Set the variables to the actual files, versions and SHA-256 digests approved by the owner. Use the exact assessed revision.",
+        "Preencha as variáveis com arquivos, versões e hashes SHA-256 aprovados pelo responsável. Use a revisão exata avaliada."
+      ],
+      "paths": [
+        "image.json"
+      ]
     },
     "security:dast": {
       "usage": "kcode security:dast --help",
-      "pt": "Avalia uma aplicação local autorizada com OWASP ZAP.",
-      "en": "Assess an authorized local application using the configured OWASP ZAP release."
+      "pt": "Leia o contrato da verificação e os requisitos de autorização. Esta entrada não inicia uma varredura.",
+      "en": "Read the assessment contract and authorization requirements. This entry does not start a scan."
     },
     "security:dependencies": {
-      "usage": "kcode security:dependencies --help",
-      "pt": "Revisa licenças e auditorias das dependências bloqueadas por escopo.",
-      "en": "Review locked dependencies by scope: declared licenses and audit findings, from an SBOM and scan evidence"
+      "example": "kcode security:dependencies --sbom=sbom.cdx.json --evidence=evidence.json --json=review.json",
+      "pt": "Relaciona dependências, licenças declaradas e achados por escopo.",
+      "en": "Correlates dependencies, their declared licenses and reported findings by scope.",
+      "requires": [
+        "Use evidence or fixtures you trust. Replace the sample file names with your own.",
+        "Use evidências ou fixtures confiáveis e substitua os nomes de arquivos do exemplo pelos seus."
+      ],
+      "paths": [
+        "review.json"
+      ]
     },
     "security:release": {
-      "usage": "kcode security:release --help",
-      "pt": "Confere integridade e origem do artefato para publicação.",
-      "en": "Release admission of a built artifact: checksum, build provenance, scan evidence and dependency inventory (Linux host)"
+      "example": "kcode security:release --artifact=kcode.phar --checksum=kcode.phar.sha256 --provenance=kcode.phar.sigstore.json --gh=\"$GH_BIN\" --gh-sha256=\"$GH_SHA256\" --repository=\"$GITHUB_REPOSITORY\" --revision=\"$(git rev-parse HEAD)\" --ref=refs/heads/main --workflow=.github/workflows/release.yml --sbom=sbom.cdx.json --evidence=evidence.json --evidence-sha256=\"$EVIDENCE_SHA256\" --config=\"$SECURITY_CONFIG\" --config-sha256=\"$SECURITY_CONFIG_SHA256\" --policy=\"$SECURITY_POLICY\" --policy-sha256=\"$SECURITY_POLICY_SHA256\"",
+      "pt": "Emite a decisão de admissão de um artefato já construído; não cria release nem publica arquivos.",
+      "en": "Decides admission of an existing build artifact; does not create or publish a release.",
+      "requires": [
+        "Set the variables to the actual files, versions and SHA-256 digests approved by the owner. Use the exact assessed revision.",
+        "Preencha as variáveis com arquivos, versões e hashes SHA-256 aprovados pelo responsável. Use a revisão exata avaliada."
+      ]
     },
     "quality": {
       "example": "kcode quality",
@@ -282,9 +374,13 @@
       "en": "Lists selected controls without executing the full assurance run."
     },
     "format": {
-      "usage": "kcode format --help",
-      "pt": "Aplica formatação e refatoração com CS Fixer e Rector.",
-      "en": "Apply all formatting (cs:fix + rector --fix)"
+      "example": "kcode format",
+      "pt": "Aplica correções de estilo e refatorações. Confira o diff antes de manter as mudanças.",
+      "en": "Applies style fixes and refactoring. Review the diff before keeping changes.",
+      "requires": [
+        "Use a trusted checkout and review the DevKit configuration before running.",
+        "Use um checkout confiável e revise a configuração do DevKit antes de executar."
+      ]
     },
     "run": {
       "example": "kcode run infection --threads=max",
@@ -307,9 +403,16 @@
       "en": "Produces a CycloneDX inventory from Composer lockfiles."
     },
     "coverage:evidence": {
-      "usage": "kcode coverage:evidence --help",
-      "pt": "Exporta evidência de cobertura de linhas do PHPUnit.",
-      "en": "Export trusted PHPUnit line-coverage evidence"
+      "example": "kcode --no-docker coverage:evidence build/evidence/coverage.php \"$PWD\" \"$(git rev-parse HEAD)\" \"$RUN_ID\" build/evidence/lines.json",
+      "pt": "Converte cobertura de uma execução já coletada em evidência por linha.",
+      "en": "Converts coverage from an existing run into line-level evidence.",
+      "requires": [
+        "Provide the trusted PHPUnit coverage file and its original run ID.",
+        "Tenha o arquivo confiável de cobertura PHPUnit e informe o identificador da execução original."
+      ],
+      "paths": [
+        "build/evidence/lines.json"
+      ]
     },
     "spec:check": {
       "example": "kcode spec:check",
@@ -322,39 +425,67 @@
       "en": "Flags code patterns. Does not measure latency or capacity."
     },
     "perf:cachegrind": {
-      "usage": "kcode perf:cachegrind --help",
-      "pt": "Mede instruções de benchmarks com Valgrind.",
-      "en": "Count the instructions of the declared benchmarks with Valgrind and compare them with the baseline"
+      "example": "kcode perf:cachegrind --json",
+      "pt": "Emite as contagens de instruções dos benchmarks declarados e compara com a linha de base.",
+      "en": "Reports instruction counts for declared benchmarks and compares them with the baseline.",
+      "requires": [
+        "Requires Valgrind and declared benchmark lanes with their baseline.",
+        "Requer Valgrind e os cenários de benchmark declarados com a linha de base."
+      ]
     },
     "perf:profile": {
-      "usage": "kcode perf:profile --help",
-      "pt": "Coleta amostras da pilha de execução PHP com Excimer.",
-      "en": "Collect real PHP stack samples from a local workload using Excimer"
+      "example": "kcode --no-docker perf:profile workload.php --period-ms=10 --json",
+      "pt": "Amostra as pilhas do script local. Não mede capacidade do servidor nem atribui amostras por requisição.",
+      "en": "Samples stacks of the local script. Does not measure server capacity or attribute samples per request.",
+      "requires": [
+        "Use a trusted PHP workload with the Excimer extension installed.",
+        "Use um script PHP confiável e a extensão Excimer instalada."
+      ]
     },
     "evidence": {
-      "usage": "kcode evidence --help",
-      "pt": "Analisa evidências de mutação e cobertura.",
-      "en": "Analyze mutation and coverage evidence (optional Python 3, host mode)"
+      "example": "kcode --no-docker evidence self-test",
+      "pt": "Executa os testes das ferramentas de evidência, não os testes da aplicação.",
+      "en": "Runs the evidence tooling self-tests, not the app suite.",
+      "requires": [
+        "Requires host Python 3.",
+        "Requer Python 3 no ambiente local."
+      ]
     },
     "up": {
-      "usage": "kcode up --help",
-      "pt": "Inicia o contêiner PHP.",
-      "en": "Start the PHP container (--build to rebuild the image)"
+      "example": "kcode up",
+      "pt": "Inicia o ambiente PHP do projeto e seus serviços configurados.",
+      "en": "Starts the project's PHP environment and configured services.",
+      "requires": [
+        "From a project with its DevKit Docker runtime configured.",
+        "Em um projeto com o runtime Docker do DevKit configurado."
+      ]
     },
     "down": {
-      "usage": "kcode down --help",
-      "pt": "Para e remove o contêiner PHP. A opção --volumes exclui volumes.",
-      "en": "Stop and remove the PHP container (--volumes to drop volumes)"
+      "example": "kcode down",
+      "pt": "Para e remove os contêineres do projeto sem pedir a remoção dos volumes.",
+      "en": "Stops and removes project containers without requesting removal of volumes.",
+      "requires": [
+        "From a project with its DevKit Docker runtime configured.",
+        "Em um projeto com o runtime Docker do DevKit configurado."
+      ]
     },
     "shell": {
-      "usage": "kcode shell --help",
-      "pt": "Abre um shell no contêiner PHP.",
-      "en": "Open a shell in the PHP container (default: sh)"
+      "example": "kcode shell",
+      "pt": "Abre uma sessão de shell dentro do ambiente PHP.",
+      "en": "Opens a shell session inside the PHP runtime.",
+      "requires": [
+        "From a project with its DevKit Docker runtime configured.",
+        "Em um projeto com o runtime Docker do DevKit configurado."
+      ]
     },
     "exec": {
-      "usage": "kcode exec --help",
-      "pt": "Executa um comando no contêiner PHP.",
-      "en": "Run a command in the PHP container (e.g. kcode exec composer update)"
+      "example": "kcode exec php -v",
+      "pt": "Imprime a versão do PHP de dentro do contêiner, não a do host.",
+      "en": "Prints the PHP version inside the container, not on the host.",
+      "requires": [
+        "From a project with its DevKit Docker runtime configured.",
+        "Em um projeto com o runtime Docker do DevKit configurado."
+      ]
     },
     "ps": {
       "example": "kcode ps",
@@ -367,9 +498,9 @@
       "en": "Shows the project container logs."
     },
     "clean": {
-      "usage": "kcode clean --help",
-      "pt": "Remove .kcode/build. A opção --all remove toda a pasta .kcode.",
-      "en": "Remove .kcode/build/ (--all removes the whole .kcode/)"
+      "example": "kcode clean",
+      "pt": "Remove relatórios e artefatos gerados em .kcode/build/, preservando o toolchain padrão.",
+      "en": "Removes reports and generated artifacts under .kcode/build/, retaining the default toolchain."
     },
     "agent:skill": {
       "example": "kcode agent:skill",
@@ -377,114 +508,141 @@
       "en": "Prints DevKit usage instructions for a coding agent."
     },
     "adoption:review": {
-      "usage": "kcode adoption:review --help",
-      "pt": "Apresenta um exercício de adoção ou verifica suas evidências.",
-      "en": "Print a blind adoption exercise or check its recorded evidence (experimental)"
+      "example": "kcode adoption:review plan scenario.json junior",
+      "pt": "Lê um cenário e imprime o enunciado de revisão. Não executa comandos nem emite certificação.",
+      "en": "Reads a scenario and prints the review task. It does not execute commands or certify a reviewer.",
+      "requires": [
+        "Use an existing scenario manifest that matches the DevKit schema.",
+        "Use um manifesto de cenário existente que siga o schema do DevKit."
+      ]
     },
     "mcp": {
-      "usage": "kcode mcp --help",
-      "pt": "Disponibiliza um subconjunto de comandos para agentes via MCP.",
-      "en": "Serve the safe kcode commands to AI agents over the Model Context Protocol (stdio)"
+      "example": "kcode mcp",
+      "pt": "Inicia um processo MCP que espera um cliente no stdin/stdout, não uma interface interativa.",
+      "en": "Starts an MCP process expecting a client on stdin/stdout, not an interactive interface.",
+      "requires": [
+        "Configure it as a stdio server in your MCP client.",
+        "Configure como servidor stdio no cliente MCP."
+      ]
     },
     "docs:discover": {
-      "usage": "kcode docs:discover --help",
-      "pt": "Cataloga fontes de documentação com hashes SHA-256.",
-      "en": "Inventory documentation sources with SHA-256 hashes"
+      "example": "kcode docs:discover > documentation-inventory.json",
+      "pt": "Gera o inventário das fontes da documentação com digests.",
+      "en": "Writes a documentation source inventory with digests.",
+      "paths": [
+        "documentation-inventory.json"
+      ]
     },
     "docs:verify": {
-      "usage": "kcode docs:verify --help",
-      "pt": "Confere a estrutura mínima das fontes.",
-      "en": "Check minimum documentation source structure"
+      "example": "kcode docs:verify > documentation-verification.json",
+      "pt": "Registra a validação estrutural das fontes da documentação.",
+      "en": "Writes the documentation source-structure verification result.",
+      "paths": [
+        "documentation-verification.json"
+      ]
     },
     "docs:lint": {
-      "usage": "kcode docs:lint --help",
-      "pt": "Verifica a estrutura Markdown e os links locais.",
-      "en": "Check supported Markdown structure and local links"
+      "example": "kcode docs:lint",
+      "pt": "Aponta problemas de Markdown e links locais suportados.",
+      "en": "Reports supported Markdown and local-link problems."
     },
     "docs:provenance": {
-      "usage": "kcode docs:provenance --help",
-      "pt": "Compara as fontes com o HEAD do Git.",
-      "en": "Verify documentation source bytes against Git HEAD"
+      "example": "kcode docs:provenance",
+      "pt": "Compara as fontes com os arquivos do Git HEAD.",
+      "en": "Compares documentation sources with the files in Git HEAD."
     },
     "docs:extract": {
-      "usage": "kcode docs:extract --help",
-      "pt": "Indexa tipos PHP e métodos sem carregar o código.",
-      "en": "Index named PHP types and declared methods without loading code"
+      "example": "kcode docs:extract",
+      "pt": "Emite o índice de tipos e métodos PHP sem carregar o código.",
+      "en": "Emits the PHP type and method index without loading code."
     },
     "docs:examples": {
-      "usage": "kcode docs:examples --help",
-      "pt": "Localiza exemplos PHP e verifica sua sintaxe sem executá-los.",
-      "en": "Index PHP examples and parse status without execution"
+      "example": "kcode docs:examples",
+      "pt": "Lista exemplos PHP e seu estado de análise, sem executá-los.",
+      "en": "Indexes PHP examples and parse status without running them."
     },
     "docs:coverage": {
-      "usage": "kcode docs:coverage --help",
-      "pt": "Mede a presença de PHPDoc nas declarações candidatas a API.",
-      "en": "Measure direct API candidate PHPDoc presence"
+      "example": "kcode docs:coverage --min=80",
+      "pt": "Mede presença de PHPDoc na superfície de API analisada; não mede cobertura de testes.",
+      "en": "Measures PHPDoc presence on the analyzed API surface; not test coverage."
     },
     "docs:examples:verify": {
-      "usage": "kcode docs:examples:verify --help",
-      "pt": "Confere os exemplos documentados segundo a política do projeto.",
-      "en": "Gate PHP example tokenizer syntax without execution"
+      "example": "kcode docs:examples:verify --require-complete",
+      "pt": "Verifica a sintaxe dos exemplos completos e bloqueia fragmentos não verificáveis para este modo.",
+      "en": "Checks complete examples and rejects fragments unverifiable in this mode."
     },
     "docs:examples:run": {
-      "usage": "kcode docs:examples:run --help",
-      "pt": "Executa exemplos PHP selecionados.",
-      "en": "Run the PHP examples of the README, docs/ and docblocks, each in a fresh process (runs the project code)"
+      "example": "kcode docs:examples:run --timeout=60 --json",
+      "pt": "Executa os exemplos autorizados em processos separados e retorna os resultados.",
+      "en": "Runs the opted-in examples in separate processes and reports the outcomes.",
+      "requires": [
+        "Use a trusted checkout and review the DevKit configuration before running.",
+        "Use um checkout confiável e revise a configuração do DevKit antes de executar."
+      ]
     },
     "docs:references": {
-      "usage": "kcode docs:references --help",
-      "pt": "Confere referências a âncoras Markdown.",
-      "en": "Check bounded Markdown anchors"
+      "example": "kcode docs:references",
+      "pt": "Verifica âncoras Markdown no conjunto suportado.",
+      "en": "Checks Markdown anchors within the supported scope."
     },
     "docs:quality": {
-      "usage": "kcode docs:quality --help",
-      "pt": "Reúne as verificações de documentação habilitadas.",
-      "en": "Aggregate opt-in documentation quality gates"
+      "example": "kcode docs:quality --min=80 --require-complete",
+      "pt": "Agrega os controles de documentação selecionados para CI.",
+      "en": "Aggregates the selected documentation checks for CI."
     },
     "docs:architecture": {
-      "usage": "kcode docs:architecture --help",
-      "pt": "Mapeia dependências, acoplamento e ciclos entre declarações.",
-      "en": "Index declaration dependencies, coupling and cycles"
+      "example": "kcode docs:architecture",
+      "pt": "Emite o índice de dependências, acoplamentos e ciclos entre declarações.",
+      "en": "Emits an index of dependencies, coupling and cycles between declarations."
     },
     "docs:traceability": {
-      "usage": "kcode docs:traceability --help",
-      "pt": "Confere vínculos explícitos e identidades das fontes.",
-      "en": "Verify explicit documentation links and source identities"
+      "example": "kcode docs:traceability --require-manifest",
+      "pt": "Verifica os vínculos da documentação e exige o manifesto de rastreabilidade.",
+      "en": "Verifies documentation links and requires the traceability manifest."
     },
     "docs:export": {
-      "usage": "kcode docs:export --help",
-      "pt": "Exporta documentação versionada com hashes das seções.",
-      "en": "Export versioned documentation knowledge and section hashes"
+      "example": "kcode docs:export > knowledge.json",
+      "pt": "Gera o artefato de conhecimento e os digests das seções.",
+      "en": "Writes the knowledge artifact and its section digests.",
+      "paths": [
+        "knowledge.json"
+      ]
     },
     "docs:export:verify": {
-      "usage": "kcode docs:export:verify --help",
-      "pt": "Inspeciona o artefato exportado sem executar o código.",
-      "en": "Inspect an exported knowledge artifact without executing source code"
+      "example": "kcode docs:export:verify knowledge.json",
+      "pt": "Verifica o artefato existente sem executar o código-fonte.",
+      "en": "Checks an existing artifact without running source code."
     },
     "docs:federate": {
-      "usage": "kcode docs:federate --help",
-      "pt": "Combina os artefatos admitidos em um índice entre componentes.",
-      "en": "Build a cross-component index from admitted knowledge artifacts"
+      "example": "kcode docs:federate --publication first.json second.json",
+      "pt": "Monta o índice agregado a partir de dois artefatos que atendam aos requisitos de publicação.",
+      "en": "Builds the combined index from two artifacts meeting publication requirements."
     },
     "docs:traceability:coverage": {
-      "usage": "kcode docs:traceability:coverage --help",
-      "pt": "Mede vínculos explícitos com implementação e verificação.",
-      "en": "Measure explicit implementation and verification links"
+      "example": "kcode docs:traceability:coverage --strict",
+      "pt": "Mede os vínculos explícitos de implementação e teste, com verificação estrita.",
+      "en": "Measures explicit implementation and test links with strict verification."
     },
     "docs:evidence:verify": {
-      "usage": "kcode docs:evidence:verify --help",
-      "pt": "Confere os hashes das evidências fixadas.",
-      "en": "Verify pinned evidence digests"
+      "example": "kcode docs:evidence:verify --strict",
+      "pt": "Verifica os digests de evidências fixados no manifesto.",
+      "en": "Verifies evidence digests pinned by the manifest."
     },
     "docs:portal": {
-      "usage": "kcode docs:portal --help",
-      "pt": "Monta o catálogo versionado do portal a partir das exportações admitidas.",
-      "en": "Project admitted exports into a versioned portal catalog"
+      "example": "kcode docs:portal --preview knowledge.json > catalog.json",
+      "pt": "Gera um catálogo de prévia, não um catálogo autenticado para publicação.",
+      "en": "Writes a preview catalog, not an authenticated publication catalog.",
+      "paths": [
+        "catalog.json"
+      ]
     },
     "docs:portal:content": {
-      "usage": "kcode docs:portal:content --help",
-      "pt": "Gera as páginas usando o artefato admitido e os hashes locais.",
-      "en": "Hydrate portal pages from an admitted artifact and local source hashes"
+      "example": "kcode docs:portal:content --preview knowledge.json > pages.json",
+      "pt": "Gera dados das páginas de prévia; não faz deploy.",
+      "en": "Writes preview page data without deploying.",
+      "paths": [
+        "pages.json"
+      ]
     },
     "security:doctor": {
       "example": "kcode security:doctor",

@@ -73,7 +73,11 @@ test('every command explains its result and separates examples from help-only en
   for (const {tool, name, guide} of commandRows) {
     assert.ok(guide.pt.trim() && guide.en.trim());
     assert.notEqual(Boolean(guide.example), Boolean(guide.usage));
-    if (guide.example) assert.ok(guide.example.startsWith(tool + ' ' + name));
+    if (guide.example) {
+      const invocation = guide.example.replace(/^kcode --no-docker /, 'kcode ');
+      assert.ok(invocation === tool + ' ' + name || invocation.startsWith(tool + ' ' + name + ' '));
+    }
+    if (guide.requires) assert.ok(guide.requires.length === 2 && guide.requires.every(value => value.trim()));
     if (guide.paths) assert.ok(guide.example && guide.paths.every(path => !path.startsWith('/') && !path.split('/').includes('..')));
   }
   const flow = commandRows.find(c => c.name === 'make:flow').guide;
