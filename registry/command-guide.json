@@ -1,0 +1,620 @@
+{
+  "kcli": [
+    {
+      "name": "add",
+      "en": "Install a package with Composer and apply its recipe",
+      "pt": "Instala um pacote pelo Composer e aplica a receita disponível."
+    },
+    {
+      "name": "cache:build",
+      "en": "Compile application routes, services and settings",
+      "pt": "Compila rotas, serviços e configurações da aplicação."
+    },
+    {
+      "name": "check:arfa",
+      "en": "Scan for architectural violations. The default engine uses regular expressions.",
+      "pt": "Procura violações de arquitetura no código. A análise padrão usa expressões regulares."
+    },
+    {
+      "name": "check:ecosystem",
+      "en": "Compare installed packages with the version line known to the CLI.",
+      "pt": "Compara os pacotes instalados com a linha de versões conhecida pelo CLI."
+    },
+    {
+      "name": "completion",
+      "en": "Generate shell tab-completion scripts",
+      "pt": "Gera sugestões de comandos para o shell."
+    },
+    {
+      "name": "doctor",
+      "en": "Check the local environment before creating a project",
+      "pt": "Confere o ambiente antes de criar o projeto."
+    },
+    {
+      "name": "help",
+      "en": "Display usage information for a command",
+      "pt": "Exibe o uso de um comando."
+    },
+    {
+      "name": "inspect:ast",
+      "en": "Dump the syntax tree of a PHP file through a SyntaxTreeDumper adapter",
+      "pt": "Mostra a árvore sintática de um arquivo PHP com o adaptador de análise."
+    },
+    {
+      "name": "inspect:container",
+      "en": "Inspect DI container bindings",
+      "pt": "Consulta os serviços registrados pelo adaptador do projeto."
+    },
+    {
+      "name": "inspect:diagnostics",
+      "en": "Run source diagnostics through a DiagnosticsSource adapter",
+      "pt": "Executa o diagnóstico fornecido pelo adaptador do projeto."
+    },
+    {
+      "name": "inspect:router",
+      "en": "List all registered routes",
+      "pt": "Exibe rotas informadas pelo adaptador da aplicação."
+    },
+    {
+      "name": "list",
+      "en": "List all available commands",
+      "pt": "Lista os comandos registrados no executável."
+    },
+    {
+      "name": "make:command",
+      "en": "Generate an application console command.",
+      "pt": "Gera um comando para o Console."
+    },
+    {
+      "name": "make:dpo",
+      "en": "Generate a Data Preparation Object (DPO) with inferred validators and sanitizers",
+      "pt": "Gera o objeto de preparação de dados com regras inferidas."
+    },
+    {
+      "name": "make:entity",
+      "en": "Generate a domain Entity class",
+      "pt": "Gera uma entidade de domínio."
+    },
+    {
+      "name": "make:flow",
+      "en": "Generate a flow with its input, HTTP and console edges, and test",
+      "pt": "Gera entrada, provedor, regra, teste e adaptadores opcionais."
+    },
+    {
+      "name": "make:grammar",
+      "en": "Scaffold a Parser Grammar extension",
+      "pt": "Cria uma extensão de gramática para o Parser."
+    },
+    {
+      "name": "make:operation",
+      "en": "Deprecated since 5.1.0. Use make:flow.",
+      "pt": "Obsoleto desde 5.1.0. Prefira make:flow."
+    },
+    {
+      "name": "make:repository",
+      "en": "Generate a Repository interface + DB implementation skeleton",
+      "pt": "Gera a interface e a base da implementação de um repositório."
+    },
+    {
+      "name": "make:resource",
+      "en": "Generate a REST resource with its flow, store and tests",
+      "pt": "Gera um recurso REST com fluxo, armazenamento e testes."
+    },
+    {
+      "name": "make:service",
+      "en": "Generate an application service class",
+      "pt": "Cria um serviço de aplicação."
+    },
+    {
+      "name": "make:value-object",
+      "en": "Generate a final readonly Value Object with self-validation factory",
+      "pt": "Cria um objeto de valor imutável com fábrica de validação."
+    },
+    {
+      "name": "make:visitor",
+      "en": "Scaffold a Parser NodeVisitor implementation",
+      "pt": "Cria um visitante de nós para o Parser."
+    },
+    {
+      "name": "new",
+      "en": "Create a minimal application or choose the API preset.",
+      "pt": "Cria uma aplicação mínima ou uma API com o preset api."
+    },
+    {
+      "name": "remove",
+      "en": "Revert the recipe of a package and remove it with Composer",
+      "pt": "Desfaz a receita e remove o pacote pelo Composer."
+    },
+    {
+      "name": "serve",
+      "en": "Start the local PHP development server",
+      "pt": "Inicia o servidor PHP para desenvolvimento local."
+    },
+    {
+      "name": "make:migration",
+      "en": "Create an ORM migration.",
+      "pt": "Cria uma migração do ORM.",
+      "project": true
+    },
+    {
+      "name": "migrate",
+      "en": "Apply pending migrations. Preview with --dry-run.",
+      "pt": "Aplica migrações pendentes. Confira antes com --dry-run.",
+      "project": true
+    },
+    {
+      "name": "migrate:status",
+      "en": "List migration status.",
+      "pt": "Lista o estado das migrações.",
+      "project": true
+    },
+    {
+      "name": "migrate:rollback",
+      "en": "Revert migrations in the configured database.",
+      "pt": "Reverte migrações no banco configurado.",
+      "project": true
+    },
+    {
+      "name": "openapi:export",
+      "en": "Export the application API contract.",
+      "pt": "Exporta o contrato da API da aplicação.",
+      "project": true
+    }
+  ],
+  "kcode": [
+    {
+      "name": "init",
+      "en": "Generate .kcode/ and install the toolchain (--config, --lock, --skip-install)",
+      "pt": "Gera a pasta .kcode e prepara as ferramentas.",
+      "json": false,
+      "container": false,
+      "toolchain": false
+    },
+    {
+      "name": "migrate",
+      "en": "Remove Docker scaffolding, QA tools in require-dev and root configs (--keep-configs)",
+      "pt": "Remove configurações e ferramentas antigas do projeto. Revise as mudanças antes de confirmar.",
+      "json": false,
+      "container": false,
+      "toolchain": false
+    },
+    {
+      "name": "test",
+      "en": "Run PHPUnit tests",
+      "pt": "Executa os testes PHPUnit.",
+      "json": true,
+      "container": true,
+      "toolchain": true
+    },
+    {
+      "name": "analyse",
+      "en": "Run static analysis (PHPStan + Psalm)",
+      "pt": "Analisa o código com PHPStan e Psalm.",
+      "json": true,
+      "container": true,
+      "toolchain": true
+    },
+    {
+      "name": "cs:fix",
+      "en": "Fix code style (--check for dry-run)",
+      "pt": "Ajusta o estilo do código. Use --check para conferir sem alterar.",
+      "json": true,
+      "container": true,
+      "toolchain": true
+    },
+    {
+      "name": "rector",
+      "en": "Run Rector (--fix to apply changes)",
+      "pt": "Simula a refatoração. Use --fix para aplicar.",
+      "json": true,
+      "container": true,
+      "toolchain": true
+    },
+    {
+      "name": "security",
+      "en": "Run composer audit for security vulnerabilities",
+      "pt": "Executa a auditoria de dependências do Composer.",
+      "json": false,
+      "container": true,
+      "toolchain": false
+    },
+    {
+      "name": "security:sca",
+      "en": "Audit the project or toolchain lock with a pinned Composer executable (trusted Linux host)",
+      "pt": "Audita o lock do projeto ou das ferramentas com Composer fixado.",
+      "json": false,
+      "container": false,
+      "toolchain": false
+    },
+    {
+      "name": "security:scan",
+      "en": "Run the configured security providers and report a summary, evidence JSON and SARIF (trusted Linux host)",
+      "pt": "Executa verificadores configurados e reúne relatórios JSON e SARIF.",
+      "json": false,
+      "container": false,
+      "toolchain": false
+    },
+    {
+      "name": "security:image",
+      "en": "Scan one selected container image for known vulnerabilities with a pinned Trivy executable (trusted Linux host)",
+      "pt": "Verifica vulnerabilidades de uma imagem de contêiner.",
+      "json": false,
+      "container": false,
+      "toolchain": false
+    },
+    {
+      "name": "security:dast",
+      "en": "Assess an authorized local application using the configured OWASP ZAP release.",
+      "pt": "Avalia uma aplicação local autorizada com OWASP ZAP.",
+      "json": false,
+      "container": false,
+      "toolchain": false
+    },
+    {
+      "name": "security:dependencies",
+      "en": "Review locked dependencies by scope: declared licenses and audit findings, from an SBOM and scan evidence",
+      "pt": "Revisa licenças e auditorias das dependências bloqueadas por escopo.",
+      "json": false,
+      "container": false,
+      "toolchain": false
+    },
+    {
+      "name": "security:release",
+      "en": "Release admission of a built artifact: checksum, build provenance, scan evidence and dependency inventory (Linux host)",
+      "pt": "Confere integridade e origem do artefato para publicação.",
+      "json": false,
+      "container": false,
+      "toolchain": false
+    },
+    {
+      "name": "quality",
+      "en": "Full pipeline: cs:check → analyse → test",
+      "pt": "Verifica estilo, análise estática e testes.",
+      "json": true,
+      "container": true,
+      "toolchain": true
+    },
+    {
+      "name": "assure",
+      "en": "Run the selected engineering controls as one decision; --plan shows them, --verify checks an exported summary",
+      "pt": "Consolida os controles de engenharia selecionados. Use --plan para ver o plano.",
+      "json": false,
+      "container": false,
+      "toolchain": false
+    },
+    {
+      "name": "format",
+      "en": "Apply all formatting (cs:fix + rector --fix)",
+      "pt": "Aplica formatação e refatoração com CS Fixer e Rector.",
+      "json": false,
+      "container": true,
+      "toolchain": true
+    },
+    {
+      "name": "run",
+      "en": "Run a toolchain binary (e.g. kcode run infection --threads=max)",
+      "pt": "Executa um binário das ferramentas instaladas.",
+      "json": false,
+      "container": true,
+      "toolchain": true
+    },
+    {
+      "name": "complexity",
+      "en": "Check architectural complexity budgets [source-dir [baseline.json]]",
+      "pt": "Verifica limites de complexidade arquitetural.",
+      "json": false,
+      "container": true,
+      "toolchain": true
+    },
+    {
+      "name": "secret:scan",
+      "en": "Scan project files for credential patterns [--self-test]",
+      "pt": "Busca padrões de credenciais nos arquivos do projeto.",
+      "json": false,
+      "container": true,
+      "toolchain": false
+    },
+    {
+      "name": "sbom",
+      "en": "Generate CycloneDX 1.5 from Composer locks [output]",
+      "pt": "Gera um inventário CycloneDX a partir dos locks do Composer.",
+      "json": false,
+      "container": true,
+      "toolchain": false
+    },
+    {
+      "name": "coverage:evidence",
+      "en": "Export trusted PHPUnit line-coverage evidence",
+      "pt": "Exporta evidência de cobertura de linhas do PHPUnit.",
+      "json": false,
+      "container": true,
+      "toolchain": true
+    },
+    {
+      "name": "spec:check",
+      "en": "Check the declarations and the committed quality gate against the KaririCode Specification",
+      "pt": "Verifica declarações e controles de qualidade versionados.",
+      "json": true,
+      "container": false,
+      "toolchain": false
+    },
+    {
+      "name": "perf:audit",
+      "en": "Report the loops whose cost grows with the square of their array (KC-PERF rules, each proved by measurement)",
+      "pt": "Localiza laços com indícios de custo quadrático.",
+      "json": true,
+      "container": true,
+      "toolchain": true
+    },
+    {
+      "name": "perf:cachegrind",
+      "en": "Count the instructions of the declared benchmarks with Valgrind and compare them with the baseline",
+      "pt": "Mede instruções de benchmarks com Valgrind.",
+      "json": true,
+      "container": true,
+      "toolchain": false
+    },
+    {
+      "name": "perf:profile",
+      "en": "Collect real PHP stack samples from a local workload using Excimer",
+      "pt": "Coleta amostras da pilha de execução PHP com Excimer.",
+      "json": true,
+      "container": false,
+      "toolchain": false
+    },
+    {
+      "name": "evidence",
+      "en": "Analyze mutation and coverage evidence (optional Python 3, host mode)",
+      "pt": "Analisa evidências de mutação e cobertura.",
+      "json": false,
+      "container": false,
+      "toolchain": false
+    },
+    {
+      "name": "up",
+      "en": "Start the PHP container (--build to rebuild the image)",
+      "pt": "Inicia o contêiner PHP.",
+      "json": false,
+      "container": false,
+      "toolchain": false
+    },
+    {
+      "name": "down",
+      "en": "Stop and remove the PHP container (--volumes to drop volumes)",
+      "pt": "Para e remove o contêiner PHP. A opção --volumes exclui volumes.",
+      "json": false,
+      "container": false,
+      "toolchain": false
+    },
+    {
+      "name": "shell",
+      "en": "Open a shell in the PHP container (default: sh)",
+      "pt": "Abre um shell no contêiner PHP.",
+      "json": false,
+      "container": false,
+      "toolchain": false
+    },
+    {
+      "name": "exec",
+      "en": "Run a command in the PHP container (e.g. kcode exec composer update)",
+      "pt": "Executa um comando no contêiner PHP.",
+      "json": false,
+      "container": false,
+      "toolchain": false
+    },
+    {
+      "name": "ps",
+      "en": "Show the state of the project containers",
+      "pt": "Exibe o estado dos contêineres.",
+      "json": false,
+      "container": false,
+      "toolchain": false
+    },
+    {
+      "name": "logs",
+      "en": "Show container logs (--follow, or a service name)",
+      "pt": "Exibe logs dos contêineres.",
+      "json": false,
+      "container": false,
+      "toolchain": false
+    },
+    {
+      "name": "clean",
+      "en": "Remove .kcode/build/ (--all removes the whole .kcode/)",
+      "pt": "Remove .kcode/build. A opção --all remove toda a pasta .kcode.",
+      "json": false,
+      "container": false,
+      "toolchain": false
+    },
+    {
+      "name": "agent:skill",
+      "en": "Print the Agent Skill (SKILL.md) that teaches an AI agent to use kcode",
+      "pt": "Exibe instruções de uso do DevKit para agentes.",
+      "json": false,
+      "container": false,
+      "toolchain": false
+    },
+    {
+      "name": "adoption:review",
+      "en": "Print a blind adoption exercise or check its recorded evidence (experimental)",
+      "pt": "Apresenta um exercício de adoção ou verifica suas evidências.",
+      "json": false,
+      "container": false,
+      "toolchain": false
+    },
+    {
+      "name": "mcp",
+      "en": "Serve the safe kcode commands to AI agents over the Model Context Protocol (stdio)",
+      "pt": "Disponibiliza um subconjunto de comandos para agentes via MCP.",
+      "json": false,
+      "container": false,
+      "toolchain": false
+    },
+    {
+      "name": "docs:discover",
+      "en": "Inventory documentation sources with SHA-256 hashes",
+      "pt": "Cataloga fontes de documentação com hashes SHA-256.",
+      "json": false,
+      "container": false,
+      "toolchain": false
+    },
+    {
+      "name": "docs:verify",
+      "en": "Check minimum documentation source structure",
+      "pt": "Confere a estrutura mínima das fontes.",
+      "json": false,
+      "container": false,
+      "toolchain": false
+    },
+    {
+      "name": "docs:lint",
+      "en": "Check supported Markdown structure and local links",
+      "pt": "Verifica a estrutura Markdown e os links locais.",
+      "json": false,
+      "container": false,
+      "toolchain": false
+    },
+    {
+      "name": "docs:provenance",
+      "en": "Verify documentation source bytes against Git HEAD",
+      "pt": "Compara as fontes com o HEAD do Git.",
+      "json": false,
+      "container": false,
+      "toolchain": false
+    },
+    {
+      "name": "docs:extract",
+      "en": "Index named PHP types and declared methods without loading code",
+      "pt": "Indexa tipos PHP e métodos sem carregar o código.",
+      "json": false,
+      "container": false,
+      "toolchain": false
+    },
+    {
+      "name": "docs:examples",
+      "en": "Index PHP examples and parse status without execution",
+      "pt": "Localiza exemplos PHP e verifica sua sintaxe sem executá-los.",
+      "json": false,
+      "container": false,
+      "toolchain": false
+    },
+    {
+      "name": "docs:coverage",
+      "en": "Measure direct API candidate PHPDoc presence",
+      "pt": "Mede a presença de PHPDoc nas declarações candidatas a API.",
+      "json": false,
+      "container": false,
+      "toolchain": false
+    },
+    {
+      "name": "docs:examples:verify",
+      "en": "Gate PHP example tokenizer syntax without execution",
+      "pt": "Confere os exemplos documentados segundo a política do projeto.",
+      "json": false,
+      "container": false,
+      "toolchain": false
+    },
+    {
+      "name": "docs:examples:run",
+      "en": "Run the PHP examples of the README, docs/ and docblocks, each in a fresh process (runs the project code)",
+      "pt": "Executa exemplos PHP selecionados.",
+      "json": true,
+      "container": true,
+      "toolchain": false
+    },
+    {
+      "name": "docs:references",
+      "en": "Check bounded Markdown anchors",
+      "pt": "Confere referências a âncoras Markdown.",
+      "json": false,
+      "container": false,
+      "toolchain": false
+    },
+    {
+      "name": "docs:quality",
+      "en": "Aggregate opt-in documentation quality gates",
+      "pt": "Reúne as verificações de documentação habilitadas.",
+      "json": false,
+      "container": false,
+      "toolchain": false
+    },
+    {
+      "name": "docs:architecture",
+      "en": "Index declaration dependencies, coupling and cycles",
+      "pt": "Mapeia dependências, acoplamento e ciclos entre declarações.",
+      "json": false,
+      "container": false,
+      "toolchain": false
+    },
+    {
+      "name": "docs:traceability",
+      "en": "Verify explicit documentation links and source identities",
+      "pt": "Confere vínculos explícitos e identidades das fontes.",
+      "json": false,
+      "container": false,
+      "toolchain": false
+    },
+    {
+      "name": "docs:export",
+      "en": "Export versioned documentation knowledge and section hashes",
+      "pt": "Exporta documentação versionada com hashes das seções.",
+      "json": false,
+      "container": false,
+      "toolchain": false
+    },
+    {
+      "name": "docs:export:verify",
+      "en": "Inspect an exported knowledge artifact without executing source code",
+      "pt": "Inspeciona o artefato exportado sem executar o código.",
+      "json": false,
+      "container": false,
+      "toolchain": false
+    },
+    {
+      "name": "docs:federate",
+      "en": "Build a cross-component index from admitted knowledge artifacts",
+      "pt": "Combina os artefatos admitidos em um índice entre componentes.",
+      "json": false,
+      "container": false,
+      "toolchain": false
+    },
+    {
+      "name": "docs:traceability:coverage",
+      "en": "Measure explicit implementation and verification links",
+      "pt": "Mede vínculos explícitos com implementação e verificação.",
+      "json": false,
+      "container": false,
+      "toolchain": false
+    },
+    {
+      "name": "docs:evidence:verify",
+      "en": "Verify pinned evidence digests",
+      "pt": "Confere os hashes das evidências fixadas.",
+      "json": false,
+      "container": false,
+      "toolchain": false
+    },
+    {
+      "name": "docs:portal",
+      "en": "Project admitted exports into a versioned portal catalog",
+      "pt": "Monta o catálogo versionado do portal a partir das exportações admitidas.",
+      "json": false,
+      "container": false,
+      "toolchain": false
+    },
+    {
+      "name": "docs:portal:content",
+      "en": "Hydrate portal pages from an admitted artifact and local source hashes",
+      "pt": "Gera as páginas usando o artefato admitido e os hashes locais.",
+      "json": false,
+      "container": false,
+      "toolchain": false
+    },
+    {
+      "name": "security:doctor",
+      "en": "Show the startup trust mode without loading the project or running checks.",
+      "pt": "Exibe o modo de confiança sem carregar o projeto nem executar verificações.",
+      "startup": true
+    }
+  ]
+}

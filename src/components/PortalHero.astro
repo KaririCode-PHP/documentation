@@ -15,7 +15,7 @@ const workspace = workspaces.findIndex((id) => path.startsWith('/centers/' + id)
 const page = portalPage(path.endsWith('/') ? path : path + '/');
 const title = String(hero?.title || page?.heading || Astro.locals.starlightRoute.entry.data.title || '');
 const isJournal = path === '/journal/' || path === '/pt-br/journal/';
-const workspaceLead = workspace >= 0 ? centerLead(workspaces[workspace]) : '';
+const workspaceLead = workspace >= 0 ? centerLead(workspaces[workspace]) : page?.lead ?? (/\/(libraries|commands)\/$/.test(path) ? page?.description : '');
 ---
 {isHome ? <ProductHero pt={pt} /> : isJournal ? <JournalHero pt={pt} title={title} /> : (
   <section class="kc-hero kc-hero-workspace">
@@ -26,9 +26,15 @@ const workspaceLead = workspace >= 0 ? centerLead(workspaces[workspace]) : '';
           <span>{workspace >= 0 ? 'Workspace ' + String(workspace + 1).padStart(2, '0') + ' / 04' : t('Engineering Portal', 'Portal de engenharia')}</span>
           <span class="kc-hero-rule" aria-hidden="true"></span>
         </div>
-        <div class="kc-hero-titles"><h1 id="_top">{title}</h1></div>
+        <div class="kc-hero-titles"><h1 id="_top" class:list={{'package-title':page?.lead}}>{title}</h1></div>
         {workspaceLead && <p class="kc-hero-lede">{workspaceLead}</p>}
       </div>
     </div>
   </section>
 )}
+
+<style>
+  @media(max-width:40rem){
+    .kc-hero .kc-hero-titles h1.package-title {font-size:clamp(1.45rem,6.5vw,2.2rem);overflow-wrap:anywhere}
+  }
+</style>

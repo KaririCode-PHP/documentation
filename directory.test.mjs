@@ -1,0 +1,58 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { packages, groups, commandRows, directories } from './directory.mjs';
+import inventory from './registry/ecosystem-inventory.json' with { type: 'json' };
+import registry from './registry/components.json' with { type: 'json' };
+import reviewed from './registry/reviewed-candidates.json' with { type: 'json' };
+import report from './registry/ecosystem-report.json' with { type: 'json' };
+import { classifyInventory } from './scripts/ecosystem-discovery.mjs';
+import { translationOf } from './site-identity.mjs';
+
+test('each public Composer identity has a localized guide and dependency targets',()=>{
+  assert.deepEqual(classifyInventory(inventory,registry,reviewed),report);
+  assert.equal(new Set(packages.map(p=>p.package)).size,62);
+  assert.deepEqual(packages.map(p=>p.repository).sort(),reviewed.components.map(c=>c.repository).sort());
+  for(const p of packages){
+    assert.ok(groups[p.group] && p.en && p.pt && p.sourceFiles > 0);
+    assert.match(p.source,/^src\/[\w/]+\.php$/);
+    if(p.test) assert.match(p.test,/^tests\/[\w/]+Test\.php$/);
+    for(const dep of Object.keys(p.dependencies)) assert.ok(packages.some(c=>c.package==='kariricode/'+dep));
+    assert.ok(['admitted','candidate','namespace-review','archived'].includes(p.status));
+  }
+  assert.deepEqual(packages.filter(p=>Object.keys(p.recipe).length).map(p=>p.repo).sort(),['cache','i18n','openapi','orm','queue','rest-api']);
+  assert.equal(packages.find(p=>p.repo==='query').status,'archived');
+  assert.equal(packages.find(p=>p.repo==='container').package,'kariricode/modular-container');
+});
+test('both command surfaces include dispatch outside the regular lists',()=>{
+  assert.equal(new Set(commandRows.map(c=>c.tool+' '+c.name)).size,88);
+  assert.equal(commandRows.filter(c=>c.tool==='kcli'&&!c.project).length,26);
+  assert.deepEqual(commandRows.filter(c=>c.project).map(c=>c.name),['make:migration','migrate','migrate:status','migrate:rollback','openapi:export']);
+  assert.deepEqual(commandRows.filter(c=>c.startup).map(c=>c.name),['security:doctor']);
+  for(const c of commandRows)assert.ok(c.en && c.pt && /^[a-z][a-z:-]+$/.test(c.name));
+  for(const slug of Object.keys(directories)) assert.equal(translationOf('/'+slug+'/').path,'/pt-br/'+slug+'/');
+});
+
+test('every library has two guides with a stable page identity and source references',async()=>{
+  const {portalPage}=await import('./portal-pages.mjs');
+  const titles=new Set(),descriptions=new Set();
+  for(const pkg of packages){
+    const en='/libraries/'+pkg.repo+'/';
+    assert.equal(translationOf(en).path,'/pt-br'+en);
+    assert.equal(translationOf('/pt-br'+en).path,en);
+    for(const path of [en,'/pt-br'+en]){
+      const page=portalPage(path);
+      assert.equal(page.heading,pkg.package);
+      assert.equal(page.crumbs.at(-1).path,path);
+      assert.ok(page.description.length>=120 && page.description.length<=155);
+      titles.add(page.title); descriptions.add(page.description);
+    }
+    for(const ref of [...pkg.methods,...pkg.cases]){
+      assert.match(ref.name,/^[a-zA-Z_]\w*$/);
+      assert.ok(Number.isInteger(ref.line) && ref.line>0);
+    }
+    if(pkg.cases.length) assert.ok(pkg.test);
+    for(const name of pkg.suggestions) assert.ok(packages.some(p=>p.package==='kariricode/'+name));
+  }
+  assert.equal(titles.size,packages.length*2);
+  assert.equal(descriptions.size,packages.length*2);
+});

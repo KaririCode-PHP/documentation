@@ -9,7 +9,7 @@ const home=pt?'/pt-br/':'/';
 const journal=home+'journal/';
 const path=Astro.url.pathname;
 const destinations=[
-  [t('Product','Produto'), [['Framework',home],[t('Libraries','Bibliotecas'),home+'#catalog'],[t('Installation','Instalação'),home+'#getting-started']]],
+  [t('Product','Produto'), [['Framework',home],[t('Libraries','Bibliotecas'),home+'libraries/'],[t('Commands','Comandos'),home+'commands/'],[t('Installation','Instalação'),home+'#getting-started']]],
   [t('Learn','Aprender'), [['Journal',journal],[t('Tutorials','Tutoriais'),journal+'#tutorials'],[t('API and CLI example','Exemplo de API e CLI'),home+'#pricing']]],
   [t('Engineering','Engenharia'), [[t('Architecture','Arquitetura'),'/centers/architecture/'],[t('Dependencies','Dependências'),'/architecture-explorer/'],[t('Observatory','Observatório'),'/centers/observatory/']]],
   [t('Open source','Projeto aberto'), [[t('Component index','Índice de componentes'),home+'#component-index'],[t('Portal source','Código do portal'),'https://github.com/KaririCode-PHP/documentation'],[t('Examples','Exemplos'),'https://github.com/KaririCode-PHP/examples']]],

@@ -1,0 +1,89 @@
+---
+import { packages, groups } from '../../directory.mjs';
+import model from '../../generated-portal-model.json';
+import SiteFooter from './SiteFooter.astro';
+
+const { pkg:p, pt } = Astro.props;
+const t = (en:string, br:string) => pt ? br : en;
+const home = pt ? '/pt-br/' : '/';
+const catalog = home + 'libraries/';
+const group = groups[p.group][pt?1:0];
+const target = (name:string) => catalog + packages.find(c=>c.package==='kariricode/'+name)?.repo + '/';
+const consumers = packages.filter(c=>Object.hasOwn(c.dependencies,p.package.split('/')[1]) && p.package.startsWith('kariricode/'));
+const files = Object.entries(p.recipe);
+const code = p.base+'/blob/'+p.revision+'/';
+const reference = model.components.find(c=>c.package===p.package);
+const commands = p.repo==='cli' || p.repo==='devkit';
+const normal = p.status==='admitted' || p.status==='candidate';
+const check = files.length ? 'kcli add '+p.repo : 'composer show --all '+p.package;
+---
+<div class="kc-page not-content">
+  <article class="kc-container guide">
+    <div class="bar">
+      <a href={catalog+'?group='+p.group}>{group}</a>
+      <span>PHP {p.php}</span>
+      <a href={p.base+'/tree/'+p.revision}>{t('Source','Código')} · {p.revision.slice(0,7)}</a>
+      <a href={code+'README.md'}>README</a>
+    </div>
+    <div class="columns">
+      <section>
+        <h2>{t('Using this package','Como usar o pacote')}</h2>
+        {normal ? <>
+          <p>{files.length ? t('Run inside a trusted KaririCode project. Review the recipe files below before installing.','Execute em um projeto KaririCode confiável. Confira os arquivos da receita antes de instalar.') :
+            t('Check the versions and requirements available through your Composer repositories.','Consulte as versões e os requisitos disponíveis nos repositórios do Composer.')}</p>
+          <pre><code>{check}</code></pre>
+          {files.length>0 && <ul>{files.map(([file,path])=><li><a href={code+file}>{path}</a></li>)}</ul>}
+          {commands && <a href={home+'commands/?group='+(p.repo==='cli'?'kcli':'kcode')}>{t('Browse commands','Ver comandos')}</a>}
+          {p.repo==='framework' && <a href={home+'#getting-started'}>{t('Build a working flow','Criar um fluxo funcional')}</a>}
+        </> : <p>{p.status==='archived'?t('This repository is archived. For new SQL projects, review the current database and ORM packages.','Este repositório foi arquivado. Para novos projetos SQL, consulte os pacotes database e ORM.') :
+          t('This legacy package uses the kariri vendor prefix. Check your existing autoload configuration before making changes.','Este pacote legado usa o prefixo kariri. Verifique a configuração de autoload atual antes de fazer alterações.')}</p>}
+        {p.status==='archived' && <div class="links"><a href={target('database')}>database</a><a href={target('orm')}>orm</a></div>}
+        <h3>{t('Direct requirements','Requisitos diretos')}</h3>
+        <div class="links">
+          <span>PHP {p.php}</span>
+          {Object.entries(p.dependencies).map(([name,version])=><a href={target(name)}>{name} {version}</a>)}
+          {Object.entries(p.requirements).map(([name,version])=><span>{name} {version}</span>)}
+        </div>
+        <a href={code+'composer.json'}>composer.json</a>
+      </section>
+      <section>
+        <h2>{t('Inside the source','Por dentro do código')}</h2>
+        <a class="symbol" href={code+p.source}>{p.symbol}</a>
+        <div class="links">{p.methods.map(m=><a href={code+p.source+'#L'+m.line}>{m.name}()</a>)}</div>
+        {p.cases.length>0 && <>
+          <h3>{t('Test cases to read','Casos para conferir nos testes')}</h3>
+          <ul>{p.cases.map(c=><li><a href={code+p.test+'#L'+c.line}>{c.name}</a></li>)}</ul>
+        </>}
+        {p.spec && <p>{t('Declared specification','Especificação declarada')} · {p.spec}</p>}
+        {reference && <a href={reference.overview}>{t('API reference for','Referência de API de')} {reference.version.slice(0,12)}</a>}
+      </section>
+    </div>
+    {p.suggestions.length>0 && <section>
+      <h2>{t('Optional packages suggested by the author','Pacotes opcionais sugeridos pelo autor')}</h2>
+      <div class="links">{p.suggestions.map(name=><a href={target(name)}>{name}</a>)}</div>
+    </section>}
+    {consumers.length>0 && <section>
+      <h2>{t('Packages that require this library','Pacotes que exigem esta biblioteca')}</h2>
+      <div class="links">{consumers.map(c=><a href={catalog+c.repo+'/'}>{c.package.split('/')[1]}</a>)}</div>
+    </section>}
+    <a href={catalog+'#'+p.repo}>{t('Back to the library catalog','Voltar ao catálogo de bibliotecas')}</a>
+  </article>
+</div>
+<SiteFooter locale={pt?'pt-BR':'en'}/>
+<style>
+  .guide {padding-block:2rem 4rem;overflow-wrap:anywhere}
+  .columns {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1rem}
+  .guide section {background:var(--kc-surface-low);border:1px solid var(--kc-outline-variant);border-radius:14px;padding:clamp(1rem,3vw,2rem);margin-bottom:1rem;min-width:0}
+  .bar,.links {display:flex;align-items:center;gap:.6rem 1.2rem;flex-wrap:wrap;margin:0 0 1.2rem}
+  .guide h2 {font:700 1.5rem/1.25 var(--kc-font-display);margin-bottom:1rem}
+  .guide h3 {font:650 1.05rem/1.35 var(--kc-font-body);margin:1.5rem 0 .6rem}
+  .guide a {color:var(--kc-primary);text-decoration:underline;text-underline-offset:4px}
+  .guide a:hover {text-decoration-thickness:2px}
+  .guide pre,.symbol,.links {font:500 .9rem/1.65 var(--kc-font-mono)}
+  .guide pre {white-space:pre-wrap;padding:1rem;border-radius:8px;background:var(--kc-surface);margin:1rem 0}
+  .symbol {display:block;margin-bottom:1rem}
+  .links>* {padding:.35rem .6rem;background:var(--kc-surface);border-radius:.4rem;max-width:100%}
+  .guide li {margin-block:.5rem}
+  .guide ul {margin-bottom:1rem}
+  @media(max-width:52rem){.columns{display:block}}
+</style>

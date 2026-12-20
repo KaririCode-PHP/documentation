@@ -88,10 +88,10 @@ function llmsTxt(pages, docs) {
     '',
     `> ${BRAND} is a Brazilian PHP framework ecosystem. This site documents ${components.length} of its components (${components.join(', ')}) from their source: API reference, architecture, decision records, specifications and guides.`,
     '',
-    'Every page is generated from a pinned source revision and names its source file and SHA-256. API candidates are not a support guarantee, and declared traceability links are not proof of compliance. English is the canonical language; the home page and the accessibility statement also exist in Brazilian Portuguese.',
+    'The API reference uses pinned component revisions. The library and command directories describe separate public source snapshots. API candidates are not a support guarantee, and declared traceability links are not proof of compliance. English is the canonical language; the home page, directories, Journal and accessibility statement are also available in Brazilian Portuguese.',
     '',
   ];
-  const start = ['## Start here', '', ...['/', '/pt-br/', '/centers/ecosystem/', '/centers/architecture/', '/centers/engineering/', '/centers/observatory/'].filter(p => pages.has(p)).map(line), ''];
+  const start = ['## Start here', '', ...['/', '/pt-br/', '/libraries/', '/commands/', '/journal/', '/centers/ecosystem/', '/centers/architecture/', '/centers/engineering/', '/centers/observatory/'].filter(p => pages.has(p)).map(line), ''];
   const sections = [];
   for (const pkg of components) {
     const own = docs.filter(d => d.kc.package === pkg);

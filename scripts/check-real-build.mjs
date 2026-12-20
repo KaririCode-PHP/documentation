@@ -49,3 +49,16 @@ const assets=(await readdir(join(dist,'_astro'),{withFileTypes:true})).filter(e=
 for(const name of assets)assert.equal(cacheControl(name),CACHE.immutable,'a year of cache for _astro/'+name);
 assert.ok(assets.some(name=>/^ec\./.test(name)),'Expressive Code assets in _astro/');
 console.log('Verified '+routes+' real component routes and portal entry points; '+declared.length+' declared ARFA levels match the sources and the ARFA page.');
+
+const {packages}=await import('../directory.mjs');
+for(const prefix of ['', 'pt-br/']){
+  const directory=await readFile(join(dist,prefix,'libraries/index.html'),'utf8');
+  for(const pkg of packages){
+    const path=prefix+'libraries/'+pkg.repo+'/';
+    assert.ok(directory.includes('href="/'+path+'"'),'Catalog link for '+path);
+    const html=await readFile(join(dist,path,'index.html'),'utf8');
+    assert.ok(html.includes(pkg.base+'/blob/'+pkg.revision+'/'+pkg.source),'Source for '+path);
+    for(const ref of pkg.cases) assert.ok(html.includes(pkg.test+'#L'+ref.line),'Test case in '+path);
+  }
+}
+console.log('Verified '+packages.length*2+' bilingual package guides.');

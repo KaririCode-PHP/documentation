@@ -3,6 +3,7 @@
 // (seo-pages.mjs); these pages are written here, in one place, with every
 // number read from the admitted knowledge model.
 
+import { directories, packages } from './directory.mjs';
 import { legalMetadata } from './legal-pages.mjs';
 import { readFileSync } from 'node:fs';
 import { fitDescription, fitTitle, repoFile } from './site-identity.mjs';
@@ -86,6 +87,35 @@ function centers() {
  * title (<title>), description, lang, type (Open Graph), crumbs, noindex.
  */
 export function portalPage(path) {
+  const lib = /^\/(pt-br\/)?libraries\/([a-z0-9-]+)\/$/.exec(path);
+  if (lib) {
+    const pkg = packages.find(p => p.repo === lib[2]);
+    if (!pkg) return null;
+    const pt = Boolean(lib[1]);
+    const home = pt ? '/pt-br/' : '/';
+    const heading = pkg.package;
+    const description = fitDescription([pt ? pkg.pt : pkg.en, pt ? [
+      'Veja os requisitos de instalação, o código e os testes do pacote '+heading,
+      'Conheça o código e as dependências de '+heading,
+      'Confira o código e os testes do pacote', 'Consulte as dependências'
+    ] : [
+      'Check the requirements, source code and test files for the PHP package '+heading,
+      'Review the code and dependencies for '+heading,
+      'See the source code and requirements', 'Review the source'
+    ]]);
+    const lead = (pt ? pkg.pt : pkg.en) + (pt
+      ? ' Confira os requisitos do Composer e abra a declaração de '+pkg.source.split('/').pop()+' na revisão analisada para entender como o pacote funciona.'
+      : ' Check the Composer requirements and open the declaration in '+pkg.source.split('/').pop()+' at the reviewed revision to see how the package works.');
+    return { heading, description, lead, title: fitTitle([heading + (pt ? ' para PHP' : ' for PHP')]), lang:pt?'pt-BR':'en', type:'article',
+      crumbs:[{name:pt?'Início':'Home',path:home},{name:pt?'Bibliotecas':'Libraries',path:home+'libraries/'},{name:heading,path}] };
+  }
+  const directory = /^\/(pt-br\/)?(libraries|commands)\/$/.exec(path);
+  if (directory) {
+    const pt = Boolean(directory[1]);
+    const [heading, description] = directories[directory[2]][pt ? 1 : 0];
+    return { heading, description, title: fitTitle([heading]), lang: pt ? 'pt-BR' : 'en', type: 'article',
+      crumbs: [{name: pt ? 'Início' : 'Home', path: pt ? '/pt-br/' : '/'}, {name: heading, path}] };
+  }
   const legal = Object.hasOwn(legalMetadata, path) ? legalMetadata[path] : null;
   if (legal) {
     const pt = legal.lang === 'pt-BR';
@@ -97,8 +127,8 @@ export function portalPage(path) {
   if (path === '/') {
     return {
       heading: 'KaririCode Framework',
-      title: 'KaririCode Framework: PHP component documentation',
-      description: 'Documentation of the KaririCode Framework PHP components: API reference, architecture maps, decision records and guides, built from each source.',
+      title: 'KaririCode Framework for PHP applications and APIs',
+      description: 'Build an API and a console command around the same PHP business rule. Explore KaririCode libraries, try kcli and check your project with DevKit.',
       lang: 'en',
       type: 'website',
       crumbs: null,
@@ -107,8 +137,8 @@ export function portalPage(path) {
   if (path === '/pt-br/') {
     return {
       heading: 'KaririCode Framework',
-      title: 'KaririCode Framework: documentação dos componentes PHP',
-      description: 'Documentação dos componentes PHP do KaririCode Framework: referência de API, mapas de arquitetura, registros de decisão e guias gerados do código-fonte.',
+      title: 'KaririCode Framework para aplicações e APIs em PHP',
+      description: 'Use a mesma regra de negócio em uma API e no terminal com PHP. Explore as bibliotecas KaririCode, crie fluxos com kcli e valide o projeto com o DevKit.',
       lang: 'pt-BR',
       type: 'website',
       crumbs: null,

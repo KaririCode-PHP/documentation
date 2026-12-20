@@ -67,7 +67,7 @@ for(const src of logos){
 const { INDEXNOW_KEY, ogImage, ORGANIZATION } = await import('../site-identity.mjs');
 const jsonld = JSON.parse(home.match(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/)?.[1] ?? 'null');
 assert.ok(jsonld?.['@graph']?.some(n=>n['@type']==='Organization')&&jsonld['@graph'].some(n=>n['@type']==='WebSite'),'home JSON-LD with Organization and WebSite');
-assert.ok(home.includes('<title>KaririCode Framework: PHP component documentation</title>'),'home title by the title rule');
+assert.ok(home.includes('<title>KaririCode Framework for PHP applications and APIs</title>'),'home title by the title rule');
 assert.ok(home.includes('property="og:image" content="'+ogImage('en').url+'"')&&home.includes('name="twitter:card" content="summary_large_image"'),'share card');
 assert.ok((await readFile(root+ogImage('en').path)).subarray(0,2).toString('hex')==='ffd8'&&(await readFile(root+ogImage('pt-BR').path)).length>0,'share card files');
 assert.ok((await readFile(root+ORGANIZATION.logo.path)).subarray(1,4).toString('latin1')==='PNG','organization logo PNG');

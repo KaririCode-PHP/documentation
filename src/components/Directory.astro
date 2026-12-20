@@ -1,0 +1,136 @@
+---
+import { packages, commandRows, groups, tools, date, source } from '../../directory.mjs';
+import model from '../../generated-portal-model.json';
+import SiteFooter from './SiteFooter.astro';
+const {pt, libraries} = Astro.props;
+const t = (en:string, br:string) => pt ? br : en;
+const home = pt ? '/pt-br/' : '/';
+const filters = libraries ? Object.entries(groups).map(([key, labels]) => [key, labels[pt ? 1 : 0]]) : tools.map(tool=>[tool,tool]);
+const api = new Map(model.components.map(c=>[c.package,c.overview]));
+const repoLink = (name:string) => packages.find(p=>p.package === 'kariricode/'+name)?.repo;
+const count = libraries ? packages.length : commandRows.length;
+---
+<div class="kc-page not-content">
+  <section class="kc-container directory">
+    <h2>{libraries ? t('Browse by task','Explore por tarefa') : t('Search by command or purpose','Busque por comando ou finalidade')}</h2>
+    <div class="directory-tools">
+      <label>{t('Find','Buscar')}
+        <input type="search" data-find placeholder={libraries ? 'ORM, Redis, HTTP…' : 'make:flow, docs, migrate…'} />
+      </label>
+      <label>{libraries ? t('Task','Tarefa') : t('Tool','Ferramenta')}
+        <select data-scope>
+          <option value="">{t('All','Todos')}</option>
+          {filters.map(([id,label])=><option value={id}>{label}</option>)}
+          {libraries && <option value="recipe">{t('With a kcli recipe','Com receita kcli')}</option>}
+        </select>
+      </label>
+      <output role="status" data-total-rows>{count} / {count}</output>
+    </div>
+    <p class="note">{t('Public source snapshot','Código público de')} · {date} ·
+      {libraries ? t(' Open a package for dependencies and source. API pages use separately pinned revisions.', ' Abra o pacote para ver dependências e código. As páginas de API usam revisões próprias.')
+        : t(' Compare the main branch snapshot with kcli list or kcode --help --json.', ' Compare a revisão da main com kcli list ou kcode --help --json.')}
+    </p>
+    {!libraries && <aside>
+      <strong>{t('Two different migrations','Duas migrações diferentes')}</strong>
+      <p><code>kcli migrate</code> {t('changes the application database through the ORM.','altera o banco da aplicação pelo ORM.')}
+        <code> kcode migrate</code> {t('removes legacy development configuration and tools.','remove ferramentas e configurações antigas de desenvolvimento.')}</p>
+      <p>{t('Run project commands only in a trusted application with bin/console and the corresponding recipe.','Execute comandos do projeto apenas em uma aplicação confiável com bin/console e a receita correspondente.')}</p>
+    </aside>}
+    <p data-none hidden>{t('No matches. Try another term or clear the filter.','Nenhum resultado. Tente outro termo ou remova o filtro.')}</p>
+    {libraries ? packages.map(p=>{
+      const base = p.base + '/tree/' + p.revision;
+      const recipe = Object.values(p.recipe);
+      return <details data-row data-scope-key={p.group} data-recipe={recipe.length ? 'yes' : undefined} id={p.repo}>
+        <summary>
+          <strong>{p.package}</strong>
+          <span>{pt ? p.pt : p.en}</span>
+          <small>{p.status==='archived'?t('Archived','Arquivado'):p.status==='namespace-review'?t('Legacy','Legado'):recipe.length?'kcli add '+p.repo:groups[p.group][pt ? 1 : 0]}</small>
+        </summary>
+        <div class="facts">
+          <p>PHP {p.php} · {p.sourceFiles} {t('PHP files in src','arquivos PHP em src')} · {p.testFiles} {t('test files','arquivos de teste')} (*Test.php)</p>
+          <p>{t('KaririCode dependencies','Dependências KaririCode')} · {Object.entries(p.dependencies).length ?
+            Object.entries(p.dependencies).map(([name,v])=><a href={'#'+repoLink(name)}>{name} {v}</a>) : t('No direct requirements','Sem dependências diretas')}</p>
+          {recipe.length>0 && <p>{t('Recipe targets','Arquivos da receita')} · {recipe.join(' · ')}</p>}
+          <nav aria-label={p.package}>
+            <a href={home+'libraries/'+p.repo+'/'}>{t('Open package guide →','Abrir guia do pacote →')}</a>
+            <a href={base}>{p.revision.slice(0,7)}</a>
+            <a href={base+'/composer.json'}>composer.json</a>
+            <a href={base+'/'+p.source}>{p.source.split('/').pop()}</a>
+            {p.testFiles>0 && <a href={base+'/'+(p.test??'tests')}>{t('Tests','Testes')}</a>}
+            {api.has(p.package) && <a href={api.get(p.package)}>{t('Versioned reference','Referência versionada')}</a>}
+          </nav>
+        </div>
+      </details>
+    }) : commandRows.map(c=><div class="command" data-row data-scope-key={c.tool} id={c.tool+'-'+c.name}>
+      <code>{c.tool} {c.name}</code>
+      <span>{pt ? c.pt : c.en}</span>
+      <small>{c.project ? t('Project','Projeto') : c.startup ? t('Startup','Inicialização') : c.tool==='kcli' ? 'CLI' : ['DevKit',c.json && 'JSON',c.container && 'Docker',c.toolchain && t('Toolchain','Ferramentas')].filter(Boolean).join(' · ')}</small>
+    </div>)}
+    <div class="foot">
+      {libraries ? <><a href={home+'commands/'}>{t('Command reference','Referência de comandos')}</a>
+        <a href={home+'#component-index'}>{t('API versions','Versões da API')}</a>
+        <a href="https://github.com/KaririCode-PHP/validation">{t('Reserved repository for validation','Nome reservado para validation')}</a></> :
+        <><a href={source('cli')+'/src/Integration/CliServiceProvider.php'}>kcli</a>
+        <a href={source('cli')+'/src/Integration/ProjectConsole.php'}>bin/console</a>
+        <a href={source('devkit')+'/bin/kcode'}>kcode</a>
+        <a href={source('devkit')+'/src/Core/StartupTrust.php'}>security:doctor</a>
+        <a href={home+'libraries/'}>{t('Libraries','Bibliotecas')}</a></>}
+    </div>
+  </section>
+</div>
+<SiteFooter locale={pt?'pt-BR':'en'} />
+<script>
+  const input = document.querySelector<HTMLInputElement>('[data-find]')!;
+  const scope = document.querySelector<HTMLSelectElement>('[data-scope]')!;
+  const fold = (s:string)=>s.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
+  const rows = Array.from(document.querySelectorAll<HTMLElement>('[data-row]'),row=>({
+    row, text:fold(row.querySelector('summary')?.textContent ?? row.textContent ?? ''),
+  }));
+  function filter(){
+    const terms=fold(input.value).trim().split(/\s+/);
+    let shown=0;
+    for(const {row,text} of rows){
+      const match=scope.value==='recipe'?row.dataset.recipe==='yes':!scope.value||row.dataset.scopeKey===scope.value;
+      row.hidden=!match || !terms.every(term=>text.includes(term));
+      if(!row.hidden) shown++;
+    }
+    document.querySelector('output[data-total-rows]')!.textContent=shown+' / '+rows.length;
+    document.querySelector<HTMLElement>('[data-none]')!.hidden=shown>0;
+  }
+  function jump(){
+    const target=document.getElementById(location.hash.slice(1));
+    if(!target?.hasAttribute('data-row'))return;
+    if(target.hidden){ input.value=''; scope.value=''; filter(); }
+    if(target instanceof HTMLDetailsElement)target.open=true;
+    target.scrollIntoView();
+  }
+  input.addEventListener('input',filter);
+  scope.addEventListener('change',filter);
+  addEventListener('hashchange',jump);
+  const group = new URLSearchParams(location.search).get('group');
+  if(group && Array.from(scope.options).some(o=>o.value===group)) scope.value=group;
+  filter(); jump();
+</script>
+<style>
+  .directory {padding-block:2rem 5rem;overflow-wrap:anywhere;color:var(--kc-on-surface)}
+  .directory-tools,.foot,nav {display:flex;gap:1rem;flex-wrap:wrap;align-items:center}
+  h2 {margin-bottom:1rem;font:700 1.5rem var(--kc-font-display)}
+  label {display:grid;gap:.35rem;flex:1 1 14rem;min-width:0;font-weight:650}
+  input,select {font:inherit;font-weight:400;background:var(--kc-surface-low);color:inherit;border:1px solid var(--kc-outline);border-radius:8px;padding:.75rem;min-width:0;width:100%}
+  output,small,.note {color:var(--kc-on-surface-variant)}
+  .note,.foot,aside {margin-block:1.5rem}
+  .command,summary {display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,2fr) minmax(0,.7fr);align-items:center;gap:1rem;padding:1rem}
+  summary {cursor:pointer;list-style:none}
+  summary strong:before {content:'＋';margin-right:.5rem}
+  [open] summary strong:before {content:'−'}
+  details,.command {border-bottom:1px solid var(--kc-outline-variant);scroll-margin-top:6rem}
+  details[open],summary:hover,aside,.command:target {background:var(--kc-surface-low)}
+  .facts,aside {padding:1rem;border-left:3px solid var(--kc-primary)}
+  .facts p,aside p {margin-block:.4rem}
+  nav {margin-top:.75rem}
+  .directory a,.command code,summary strong {color:var(--kc-primary)}
+  .directory a {margin-right:.75rem;text-decoration:underline;text-underline-offset:3px}
+  .directory code {font-family:var(--kc-font-mono);white-space:normal}
+  [hidden] {display:none!important}
+  @media(max-width:48rem){.command,summary {grid-template-columns:minmax(0,1fr);gap:.375rem;padding:1rem .25rem}}
+</style>

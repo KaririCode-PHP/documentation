@@ -1,40 +1,81 @@
 ---
 import StitchIcon from './StitchIcon.astro';
-const {pt} = Astro.props;
+import { source } from '../../directory.mjs';
+const { pt } = Astro.props;
 const t = (en:string, br:string) => pt ? br : en;
-const paths = [
-  ['deployed_code', t('New project', 'Projeto novo'), t('Build an application','Criar uma aplicação'),
-   t('Install the PHP kernel, connect a container and register the providers your application needs.', 'Instale o núcleo PHP, conecte um contêiner e registre os provedores de que a aplicação precisa.'),
-   'composer require kariricode/framework', '#getting-started',t('See installation steps','Ver instalação')],
-  ['terminal','CLI → HTTP',t('Share a business rule','Reutilizar uma regra'),
-   t('Run the quote starter and use the same calculation through the terminal and an HTTP endpoint.', 'Rode o Starter de cotação e use o mesmo cálculo no terminal e em um endpoint HTTP.'),
-   `composer kariri -- run CotarPedido '{"quantity":2}'`, '#pricing',t('Try the two channels','Testar os dois canais')],
-  ['layers',t('Standalone library','Uso isolado'),t('Extend an existing project','Ampliar um projeto existente'),
-   t('Start with a shared interface or add a parser to your tooling. Keep the framework you already use.', 'Comece com uma interface compartilhada ou adicione um parser às suas ferramentas. Mantenha o framework que já usa.'),
-   'composer require kariricode/contract', '#catalog',t('Find a library','Buscar uma biblioteca')],
+const home = pt ? '/pt-br/' : '/';
+const steps = [
+  [t('Create a project','Crie um projeto'),
+   t('Use PHP 8.4 and Composer in an empty directory. Keep this terminal running.','Use PHP 8.4 e Composer em uma pasta vazia. Mantenha este terminal aberto.'),
+   'composer require --dev kariricode/cli:5.3.1\nvendor/bin/kcli new demo --install\ncd demo\n../vendor/bin/kcli serve'],
+  [t('Send the same input twice','Envie os mesmos dados duas vezes'),
+   t('Open a second terminal in the original directory. Compare the two responses.','Abra outro terminal na pasta inicial. Compare as duas respostas.'),
+   `cd demo
+php bin/console subscribe maria@example.com Maria
+curl -sS http://127.0.0.1:8000/subscriptions -H 'Content-Type: application/json' -d '{"email":"maria@example.com","name":"Maria"}'`],
 ];
 ---
 <section class="kc-container start-paths" id="paths">
-  <div class="section-heading">
-    <span class="section-marker">{t('01 / Choose a starting point','01 / Escolha por onde começar')}</span>
-    <h2>{t('What do you want to build?', 'O que você quer fazer?')}</h2>
-    <p>{t('Pick a starting point for the project you have today.', 'Escolha o caminho que resolve o seu problema hoje.')}</p>
+  <div class="section-heading" id="getting-started">
+    <span class="section-marker">{t('01 / Get started','01 / Primeiros passos')}</span>
+    <h2>{t('Run your first flow','Execute o primeiro fluxo')}</h2>
+    <p>{t('The starter sends a subscription through one PHP flow. The command reads arguments. The HTTP endpoint reads JSON. Both use the same validation rules.',
+      'O projeto inicial processa uma inscrição em um único fluxo PHP. O comando lê argumentos e a API recebe JSON. Ambos usam as mesmas regras de validação.')}</p>
   </div>
-  <div class="product-grid">
-    {paths.map(([icon,tag,title,body,command,link,action])=>(
+  <div class="terminals">
+    {steps.map(([title,body,command],i)=>(
       <article class="path-card">
-        <div class="path-top"><span class="path-icon"><StitchIcon name={icon} size={23}/></span><span class="kc-chip">{tag}</span></div>
+        <span class="section-marker">Terminal {i+1}</span>
         <h3>{title}</h3><p>{body}</p>
         <div class="path-command"><code>{command}</code>
-          <button type="button" data-copy-command aria-label={t('Copy command','Copiar comando')+' '+command}>
+          <button type="button" data-copy-command aria-label={t('Copy terminal ','Copiar terminal ')+(i+1)}>
             <StitchIcon name="content_copy" size={17}/><span role="status" class="sr-only"></span>
           </button>
         </div>
-        <a class="product-link" href={link}>{action}<StitchIcon name="arrow_forward" size={17}/></a>
       </article>
     ))}
   </div>
+  <div class="outcome">
+    <strong>{t('Expected from both','Resultado nos dois canais')}</strong>
+    <code>{'{"email":"maria@example.com","name":"Maria"}'}</code>
+    <p>{t('Now change the email to invalid. HTTP returns 422. The flow rejects the input before the business stage runs.',
+      'Agora troque o e-mail por invalid. A API retorna 422. O fluxo rejeita a entrada antes de executar a regra de negócio.')}</p>
+  </div>
+  <details class="next">
+    <summary>{t('How to add a stock reservation flow','Como adicionar um fluxo de reserva de estoque')}</summary>
+    <p>{t('From demo, generate the input, adapters and test. The generated handler echoes the input. Implement stock checks and persistence before accepting reservations.',
+      'Dentro de demo, gere a entrada, os adaptadores e o teste. O método gerado devolve os dados recebidos. Implemente a verificação do saldo e a persistência antes de aceitar reservas.')}</p>
+    <div class="path-command"><code>../vendor/bin/kcli make:flow ReserveStock --fields=sku:string,quantity:int --http=POST:/reservations --console=stock:reserve</code>
+      <button type="button" data-copy-command aria-label={t('Copy generator command','Copiar comando de geração')}><StitchIcon name="content_copy" size={17}/><span role="status" class="sr-only"></span></button>
+    </div>
+    <p>{t('With kcli 5.3.1, chain this route before the final semicolon in config/routes.php.','Com o kcli 5.3.1, encadeie esta rota antes do ponto e vírgula final de config/routes.php.')}</p>
+    <div class="path-command"><code>{String.raw`->post('/reservations', \App\Flow\ReserveStock\ReserveStockHttp::class)`}</code></div>
+    <p>{t('Add this item to the array in config/commands.php.','Adicione este item ao array de config/commands.php.')}</p>
+    <div class="path-command"><code>{String.raw`\App\Flow\ReserveStock\ReserveStockConsole::create(),`}</code></div>
+    <p>{t('Run the generated tests with','Execute os testes gerados com')} <code>vendor/bin/phpunit</code>. {t('Then try','Depois execute')} <code>php bin/console stock:reserve ABC 2</code>.</p>
+    <p>{t('The kernel registers all providers before booting any of them. Preparation validates the input, then the pipeline calls ReserveStockFlow::handle. HTTP and console adapters encode the result.',
+      'O núcleo registra todos os provedores antes de inicializá-los. A preparação valida a entrada e o pipeline chama ReserveStockFlow::handle. Cada adaptador formata a resposta.')}</p>
+    <a class="product-link" href={source('framework')+'/src/Integration'}>{t('See the console, queue, GraphQL, gRPC, WebSocket and telemetry adapters','Ver adaptadores de console, fila, GraphQL, gRPC, WebSocket e telemetria')}</a>
+  </details>
+  <div class="next-links">
+    <a class="product-link" href={home+'commands/'}>kcli &amp; DevKit <StitchIcon name="arrow_forward" size={16}/></a>
+    <a class="product-link" href="#manual-installation">{t('Manual installation and API','Instalação manual e API')}</a>
+    <a class="product-link" href={home+'libraries/#orm'}>{t('Add persistence with ORM','Adicionar persistência com ORM')}</a>
+  </div>
 </section>
+<style>
+  .terminals {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1rem;margin-block:1.25rem}
+  .path-command {align-items:flex-start;white-space:normal}
+  .path-command code,.outcome code {white-space:pre-wrap;overflow-wrap:anywhere;font-size:.84rem}
+  .path-command button {min-width:44px;min-height:44px}
+  .outcome {padding:1rem 1.25rem;border-left:3px solid var(--kc-secondary);background:var(--kc-surface-low)}
+  .outcome code {display:block;color:var(--kc-secondary);margin-block:.35rem}
+  .next {margin-block:1rem;overflow-wrap:anywhere}
+  .next summary {cursor:pointer;font-weight:700;padding-block:.65rem}
+  .next p,.next ul {margin-block:.8rem}
+  .next-links {display:flex;flex-wrap:wrap;gap:.25rem 1.5rem}
+  @media(max-width:54rem){.terminals{grid-template-columns:minmax(0,1fr)}}
+</style>
 <script>
   for(const button of document.querySelectorAll<HTMLButtonElement>('[data-copy-command]')) {
     button.addEventListener('click',async()=>{

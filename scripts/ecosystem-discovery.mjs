@@ -5,7 +5,7 @@ const organization='KaririCode-PHP';
 const repoPattern=/^KaririCode-PHP\/[a-z0-9_.-]+$/;
 const packagePattern=/^kariricode\/[a-z0-9][a-z0-9_.-]*$/;
 const shaPattern=/^[a-f0-9]{40}$/;
-const nonComponent=new Set(['.github','documentation','examples']);
+const nonComponent=new Set(['.github','documentation','examples','specification','validation']);
 const sort=(a,b)=>a.repository<b.repository?-1:a.repository>b.repository?1:0;
 
 export function classifyInventory(inventory, registry, reviewed){
