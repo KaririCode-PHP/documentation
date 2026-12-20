@@ -34,3 +34,10 @@ node --test directory.test.mjs scripts/ecosystem-discovery.test.mjs
 Use new output paths. Public discovery never promotes a package. For each public checkout, verify the repository, HEAD, HEAD:composer.json, name, type and PHP constraint. Review src, tests, require and extra.kariricode.recipe.files. Verify every recipe source exists. Check kcli list and kcode --help --json against ProjectConsole, CliServiceProvider, bin/kcode and StartupTrust. Update the two language fields, source links and tests together.
 
 For API admission, use an isolated candidate registry and run acquisition, DevKit export, acceptance, federation, route, link and browser checks. Release mode still requires approved tags and an approved DevKit. The public directory changes neither those pins nor the release decision.
+
+## Navigation and command reference
+
+- [Diátaxis: Reference](https://diataxis.fr/reference/): use a consistent structure. The catalog keeps command identity, prerequisites, the copyable invocation and expected effects distinct. An output tree is evidence about an example, not a default to show for read-only commands.
+- [Command Line Interface Guidelines](https://clig.dev/): give examples that show what to run and how to discover options. Copy only the command, never its output or a shell prompt. Examples that require local inputs name the inputs instead of inventing a result or a digest.
+- [W3C APG: Disclosure Navigation](https://www.w3.org/WAI/ARIA/apg/patterns/disclosure/examples/disclosure-navigation/): use ordinary navigation links and indicate current context. The component sidebar shows the active documentation area, not all package and version combinations. The snapshot and version remain part of the page identity and source links.
+- [Symfony component index](https://symfony.com/doc/current/components/index.html): browse by human-readable component name. Composer identifiers and namespace details belong in package guides and references, not in repeated navigation labels.

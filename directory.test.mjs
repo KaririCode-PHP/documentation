@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { packages, groups, commandRows, directories } from './directory.mjs';
+import { packages, groups, commandRows, directories, librarySections, libraryName, commandTree } from './directory.mjs';
 import inventory from './registry/ecosystem-inventory.json' with { type: 'json' };
 import registry from './registry/components.json' with { type: 'json' };
 import reviewed from './registry/reviewed-candidates.json' with { type: 'json' };
@@ -55,4 +55,34 @@ test('every library has two guides with a stable page identity and source refere
   }
   assert.equal(titles.size,packages.length*2);
   assert.equal(descriptions.size,packages.length*2);
+});
+
+test('the task sections keep every library visible exactly once in both languages', () => {
+  assert.equal(librarySections.length, 8);
+  assert.deepEqual(librarySections.flatMap(section => section.items.map(p => p.repo)).sort(), packages.map(p => p.repo).sort());
+  for (const { id, copy, items } of librarySections) {
+    assert.ok(items.length > 0 && copy.length === 4 && copy.every(value => value.trim()));
+    for (const item of items) assert.equal(item.group, id);
+  }
+  assert.equal(libraryName('rest-api'), 'REST API');
+  assert.equal(libraryName('dependency-injection'), 'Dependency Injection');
+  assert.equal(libraryName('cli'), 'kcli');
+});
+
+test('every command explains its result and separates examples from help-only entries', () => {
+  for (const {tool, name, guide} of commandRows) {
+    assert.ok(guide.pt.trim() && guide.en.trim());
+    assert.notEqual(Boolean(guide.example), Boolean(guide.usage));
+    if (guide.example) {
+      const invocation = guide.example.replace(/^kcode --no-docker /, 'kcode ');
+      assert.ok(invocation === tool + ' ' + name || invocation.startsWith(tool + ' ' + name + ' '));
+    }
+    if (guide.requires) assert.ok(guide.requires.length === 2 && guide.requires.every(value => value.trim()));
+    if (guide.paths) assert.ok(guide.example && guide.paths.every(path => !path.startsWith('/') && !path.split('/').includes('..')));
+  }
+  const flow = commandRows.find(c => c.name === 'make:flow').guide;
+  assert.equal(flow.paths.length, 5);
+  assert.match(commandTree(flow.paths), /PlaceOrderInput\.php/);
+  assert.match(commandTree(flow.paths), /PlaceOrderFlowTest\.php/);
+  assert.equal(commandTree(['.kcode/']), '.\n└── .kcode/');
 });

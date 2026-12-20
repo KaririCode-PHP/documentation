@@ -2,8 +2,8 @@
   {
     "repo": "framework",
     "group": "kernel",
-    "en": "Prepare input once and run the same business stages behind different adapters.",
-    "pt": "Prepare a entrada uma vez e execute as mesmas etapas de negócio por adaptadores diferentes.",
+    "en": "Run the same checkout or subscription rules behind HTTP, console or another adapter without rewriting the flow.",
+    "pt": "Execute as mesmas regras de checkout ou inscrição via HTTP, console ou outro adaptador, sem reescrever o fluxo.",
     "source": "src/Core/Flow/Flow.php",
     "test": "tests/Integration/FlowTest.php",
     "dependencies": {
@@ -70,8 +70,8 @@
   {
     "repo": "contract",
     "group": "kernel",
-    "en": "Share interfaces for providers, containers and results across packages.",
-    "pt": "Compartilhe interfaces de provedores, contêineres e resultados entre pacotes.",
+    "en": "Share interfaces for providers, containers and results when packages need to collaborate without depending on concrete classes.",
+    "pt": "Compartilhe interfaces de provedores, contêineres e resultados para integrar pacotes sem depender de classes concretas.",
     "source": "src/DI/ServiceProvider.php",
     "test": "tests/Unit/DI/ServiceProviderTest.php",
     "dependencies": {},
@@ -472,8 +472,8 @@
   {
     "repo": "http",
     "group": "api",
-    "en": "Create PSR-7 messages and process requests through PSR-15 middleware.",
-    "pt": "Crie mensagens PSR-7 e processe requisições com middleware PSR-15.",
+    "en": "Build PSR-7 requests and responses and run PSR-15 middleware, for example to validate a request before the handler sees it.",
+    "pt": "Monte requisições e respostas PSR-7 e use middleware PSR-15, por exemplo para validar uma requisição antes de ela chegar ao handler.",
     "source": "src/Core/Message/Response.php",
     "test": "tests/Unit/Integration/CallableHandlerTest.php",
     "dependencies": {
@@ -525,8 +525,8 @@
   {
     "repo": "router",
     "group": "api",
-    "en": "Match routes and extract parameters before invoking a handler.",
-    "pt": "Identifique rotas e extraia parâmetros antes de chamar o manipulador.",
+    "en": "Match the HTTP method and path, then extract parameters such as the ID in /books/{id} for the handler.",
+    "pt": "Encontre a rota pelo método HTTP e pelo caminho e entregue parâmetros como o ID de /books/{id} ao handler.",
     "source": "src/Contract/Router.php",
     "test": "tests/Unit/Core/ObservedRouterTest.php",
     "dependencies": {
@@ -571,8 +571,8 @@
   {
     "repo": "rest-api",
     "group": "api",
-    "en": "Negotiate response formats and apply REST conventions to HTTP endpoints.",
-    "pt": "Negocie formatos de resposta e aplique convenções REST aos endpoints HTTP.",
+    "en": "Build HTTP resource endpoints with consistent responses and content negotiation, such as a catalog returned in the format the client requested.",
+    "pt": "Crie endpoints de recursos com respostas consistentes e negociação de conteúdo, como um catálogo no formato solicitado pelo cliente.",
     "source": "src/Core/Content.php",
     "test": "tests/Unit/Core/JsonBodyTest.php",
     "dependencies": {
@@ -624,8 +624,8 @@
   {
     "repo": "openapi",
     "group": "api",
-    "en": "Describe operations and export an OpenAPI 3.1 contract.",
-    "pt": "Descreva operações e exporte um contrato OpenAPI 3.1.",
+    "en": "Export the API contract in OpenAPI 3.1 so clients can see operations, inputs and documented responses.",
+    "pt": "Exporte o contrato OpenAPI 3.1 para que clientes vejam operações, entradas e respostas documentadas.",
     "source": "src/Document.php",
     "test": "tests/Unit/DocumentTest.php",
     "dependencies": {
@@ -768,8 +768,8 @@
   {
     "repo": "graphql",
     "group": "api",
-    "en": "Resolve typed operations against a GraphQL schema.",
-    "pt": "Resolva operações tipadas com um esquema GraphQL.",
+    "en": "Define a typed schema and resolve only the fields a client selects, such as orders with shipment details.",
+    "pt": "Defina um esquema tipado e resolva os campos que o cliente selecionou, como pedidos com detalhes de entrega.",
     "source": "src/Contract/Resolver.php",
     "test": "tests/Unit/Core/Execution/ExecutorTest.php",
     "dependencies": {
@@ -1028,8 +1028,8 @@
   {
     "repo": "webhook",
     "group": "api",
-    "en": "Sign outgoing notifications and verify incoming webhook messages.",
-    "pt": "Assine notificações de saída e verifique mensagens de webhook recebidas.",
+    "en": "Send signed event notifications to another system and verify the signature of incoming webhook messages.",
+    "pt": "Envie notificações assinadas para outro sistema e verifique a assinatura dos webhooks recebidos.",
     "source": "src/Verifier.php",
     "test": "tests/Unit/VerifierTest.php",
     "dependencies": {
@@ -1069,8 +1069,8 @@
   {
     "repo": "database",
     "group": "data",
-    "en": "Connect to SQL databases and work directly with transactions and rows.",
-    "pt": "Conecte bancos SQL e trabalhe diretamente com transações e linhas.",
+    "en": "Run SQL and control transactions directly when you want rows and queries rather than domain entities.",
+    "pt": "Execute SQL e controle transações diretamente quando você precisa de linhas e consultas, não de entidades de domínio.",
     "source": "src/DsnParser.php",
     "test": "tests/Unit/DsnParserTest.php",
     "dependencies": {
@@ -1115,8 +1115,8 @@
   {
     "repo": "orm",
     "group": "data",
-    "en": "Map rows to entities and track changes in a unit of work.",
-    "pt": "Mapeie linhas para entidades e acompanhe alterações em uma unidade de trabalho.",
+    "en": "Map database rows to domain entities and track changes until flush, for example when writing a stock reservation in one transaction.",
+    "pt": "Mapeie linhas para entidades de domínio e acompanhe alterações até o flush, por exemplo para gravar uma reserva numa transação.",
     "source": "src/Contract/Session.php",
     "test": "tests/Integration/Provider/OrmServiceProviderTest.php",
     "dependencies": {
@@ -1234,8 +1234,8 @@
   {
     "repo": "redis",
     "group": "data",
-    "en": "Send Redis and Valkey commands over RESP.",
-    "pt": "Envie comandos para Redis e Valkey pelo protocolo RESP.",
+    "en": "Use Redis or Valkey commands through RESP when an application needs direct access to that store.",
+    "pt": "Use comandos do Redis ou Valkey via RESP quando a aplicação precisa acessar esse armazenamento diretamente.",
     "source": "src/Client.php",
     "test": "tests/Integration/ClientTest.php",
     "dependencies": {
@@ -1289,8 +1289,8 @@
   {
     "repo": "cache",
     "group": "data",
-    "en": "Combine cache tiers and refresh entries before they expire.",
-    "pt": "Combine camadas de cache e renove entradas antes de expirarem.",
+    "en": "Cache expensive results such as catalog reads, then invalidate affected entries when their source changes.",
+    "pt": "Guarde resultados caros, como consultas ao catálogo, e invalide as entradas afetadas quando a origem mudar.",
     "source": "src/Cache.php",
     "test": "tests/Unit/CacheTest.php",
     "dependencies": {
@@ -1349,8 +1349,8 @@
   {
     "repo": "dataflow",
     "group": "data",
-    "en": "Stream records through extraction, transformation and loading steps.",
-    "pt": "Processe registros em fluxo nas etapas de extração, transformação e carga.",
+    "en": "Read, transform and write records in stages, for example to reconcile a CSV settlement report in chunks.",
+    "pt": "Leia, transforme e grave registros em etapas, por exemplo para conciliar um relatório CSV em blocos.",
     "source": "src/DataFlow.php",
     "test": "tests/Integration/Regression/SpecV43Test.php",
     "dependencies": {
@@ -1549,8 +1549,8 @@
   {
     "repo": "validator",
     "group": "input",
-    "en": "Collect rule violations and report them by field.",
-    "pt": "Reúna violações de regras e apresente erros por campo.",
+    "en": "Check business input such as a missing title or invalid email and return violations by field.",
+    "pt": "Valide entradas como um título ausente ou um e-mail inválido e devolva as violações por campo.",
     "source": "src/Core/ValidatorEngine.php",
     "test": "tests/Unit/Core/ValidatorEngineTest.php",
     "dependencies": {
@@ -1865,8 +1865,8 @@
   {
     "repo": "authorization",
     "group": "access",
-    "en": "Decide whether a principal may act on a resource using policies.",
-    "pt": "Use políticas para decidir se uma identidade pode agir sobre um recurso.",
+    "en": "Decide whether an authenticated identity can perform an action on a resource, such as editing a book.",
+    "pt": "Decida se uma identidade autenticada pode agir sobre um recurso, como editar um livro.",
     "source": "src/Contract/Policy.php",
     "test": "tests/Unit/Core/LayeredAuthorizerTest.php",
     "dependencies": {
@@ -2030,8 +2030,8 @@
   {
     "repo": "idempotency",
     "group": "access",
-    "en": "Recognize repeated HTTP writes by key and replay the saved result.",
-    "pt": "Identifique escritas HTTP repetidas pela chave e devolva o resultado salvo.",
+    "en": "Recognize a retried write with the same key and return the saved result instead of repeating the operation.",
+    "pt": "Reconheça uma escrita repetida com a mesma chave e devolva o resultado salvo em vez de executar a operação novamente.",
     "source": "src/Core/Idempotency.php",
     "test": "tests/Unit/Core/IdempotencyTest.php",
     "dependencies": {
@@ -2187,8 +2187,8 @@
   {
     "repo": "queue",
     "group": "runtime",
-    "en": "Dispatch jobs for workers using memory or Redis.",
-    "pt": "Distribua tarefas para workers usando memória ou Redis.",
+    "en": "Send work such as notifications to workers so the HTTP request does not have to wait for processing.",
+    "pt": "Envie tarefas como notificações para workers, sem deixar a requisição HTTP esperando pelo processamento.",
     "source": "src/Core/JobQueue.php",
     "test": "tests/Unit/Core/JobQueueTest.php",
     "dependencies": {
@@ -2633,8 +2633,8 @@
   {
     "repo": "observability",
     "group": "runtime",
-    "en": "Connect logs, metrics and traces across an operation.",
-    "pt": "Relacione logs, métricas e rastros de uma operação.",
+    "en": "Connect logs, metrics and traces to follow an operation, such as a refund that was retried by a worker.",
+    "pt": "Relacione logs, métricas e rastros para acompanhar uma operação, como um reembolso que o worker tentou novamente.",
     "source": "src/Contract/Span.php",
     "test": "tests/Unit/Core/Tracing/SpanTest.php",
     "dependencies": {
@@ -2967,8 +2967,8 @@
   {
     "repo": "cli",
     "group": "tools",
-    "en": "Scaffold projects and flows, apply recipes and inspect applications with kcli.",
-    "pt": "Crie projetos e fluxos, aplique receitas e inspecione aplicações com kcli.",
+    "en": "Start a project, generate a flow, install package recipes and inspect an application from the terminal with kcli.",
+    "pt": "Inicie um projeto, gere um fluxo, instale receitas de pacotes e inspecione a aplicação pelo terminal com kcli.",
     "source": "src/Integration/CliServiceProvider.php",
     "test": "tests/Unit/Core/Command/CommandsTest.php",
     "dependencies": {
@@ -3086,8 +3086,8 @@
   {
     "repo": "devkit",
     "group": "tools",
-    "en": "Run quality checks and collect engineering evidence with kcode.",
-    "pt": "Execute verificações de qualidade e reúna evidências de engenharia com kcode.",
+    "en": "Run quality checks with kcode and collect the reports you need to review a change before integrating it.",
+    "pt": "Rode verificações de qualidade com kcode e reúna os relatórios para revisar uma mudança antes de integrá-la.",
     "source": "src/Core/Devkit.php",
     "test": "tests/Unit/Core/DevkitTest.php",
     "dependencies": {},

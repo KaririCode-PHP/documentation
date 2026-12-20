@@ -10,5 +10,5 @@ export function getStaticPaths() {
 const { title } = Astro.props;
 ---
 <StarlightPage frontmatter={{title,template:'splash',prev:false,next:false,hero:{title}}}>
-  <Directory pt={true} libraries={Astro.params.directory === 'libraries'} />
+  <Directory pt={true} libraries={Astro.params.directory !== 'commands'} reference={Astro.params.directory === 'api'} />
 </StarlightPage>
