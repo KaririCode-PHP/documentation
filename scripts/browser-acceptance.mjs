@@ -271,7 +271,7 @@ try{
     await page.locator('[data-find]').fill('make:flow');
     assert.equal(await page.locator('[data-command-name]:visible').first().getAttribute('data-command-name'), 'make:flow');
     await page.locator('#kcli-make\\:flow .command-example summary').click();
-    assert.ok((await page.locator('#kcli-make\\:flow pre').innerText()).includes('PlaceOrderFlowTest.php'));
+    assert.ok((await page.locator('#kcli-make\\:flow figure pre').innerText()).includes('PlaceOrderFlowTest.php'));
     assert.ok((await page.locator('.command-next').innerText()).includes('config/commands.php'));
     await page.locator('[data-find]').fill('');
     const copy=page.locator('#kcode-migrate > .command-snippet [data-directory-copy]');
