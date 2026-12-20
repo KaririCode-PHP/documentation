@@ -27,6 +27,8 @@ const snippets = [[t('Prepare an empty directory','Prepare uma pasta vazia'), in
     <p>{t('Only a newly acquired claim reaches the stock rule. A replay gets the first receipt, a changed request cannot reuse the key, and a different key still cannot buy stock that no longer exists.',
       'Só uma chave recém-adquirida chega à regra de estoque. A repetição recebe o primeiro recibo, um pedido diferente não pode reutilizar a chave e uma chave nova não permite comprar o que já acabou.')}</p>
   </details>
+  <p>{t('Try changing only the key of the second call. Predict whether it still returns the first receipt. Then run again and explain which check determines the result.',
+    'Troque só a chave da segunda chamada. Preveja se ela ainda devolve o primeiro recibo. Rode novamente e explique qual verificação determina o resultado.')}</p>
   <h3>{t('Choose the guarantee your system needs','Escolha a garantia de que seu sistema precisa')}</h3>
   <ul>
     <li><strong>InMemoryStore:</strong> {t('Useful for learning the retry contract in one process. Restarting discards the claims and stock in this exercise. It proves neither concurrency nor durability.',
@@ -38,6 +40,8 @@ const snippets = [[t('Prepare an empty directory','Prepare uma pasta vazia'), in
   </ul>
   <p>{t('Next:','A seguir:')} <a href={home+'commands/#kcli-make:flow'}>{t('Generate and register a flow with kcli','Gere e registre um fluxo com kcli')}</a>
     · <a href={home+'libraries/idempotency/'}>Idempotency</a> · <a href={home+'libraries/orm/'}>ORM</a>.</p>
+  <p><a href="https://github.com/KaririCode-PHP/examples/tree/7901c2dad247b872ef5c68e8e1fcc4bde69b43bb/labs/orm-stock-reservation">{t('Run the full KaririCode ORM reservation on PostgreSQL','Rode a reserva completa com KaririCode ORM no PostgreSQL')}</a>.
+    {t('This separate lab requires the example repository and exercises retries and rollback after flush.', 'Esse laboratório separado exige o repositório de exemplos e testa retentativas e rollback após o flush.')}</p>
   <p><a href="#checkout-experiment">{t('Open the full checkout lab and evidence ↓','Abra o laboratório completo e as evidências ↓')}</a></p>
 </section>
 <script>
