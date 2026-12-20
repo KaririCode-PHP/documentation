@@ -53,9 +53,14 @@ console.log('Verified '+routes+' real component routes and portal entry points; 
 const {packages}=await import('../directory.mjs');
 for(const prefix of ['', 'pt-br/']){
   const directory=await readFile(join(dist,prefix,'libraries/index.html'),'utf8');
+  const apiIndex=await readFile(join(dist,prefix,'api/index.html'),'utf8');
+  for (const group of ['kernel','api','data','input','access','runtime','delivery','tools']) {
+    assert.ok(directory.includes('id="category-'+group+'"') && apiIndex.includes('id="category-'+group+'"'), 'Categorized directory and API index');
+  }
   for(const pkg of packages){
     const path=prefix+'libraries/'+pkg.repo+'/';
     assert.ok(directory.includes('href="/'+path+'"'),'Catalog link for '+path);
+    assert.ok(apiIndex.includes('href="/'+path+'"'),'API index fallback guide for '+path);
     const html=await readFile(join(dist,path,'index.html'),'utf8');
     assert.ok(html.includes(pkg.base+'/blob/'+pkg.revision+'/'+pkg.source),'Source for '+path);
     for(const ref of pkg.cases) assert.ok(html.includes(pkg.test+'#L'+ref.line),'Test case in '+path);

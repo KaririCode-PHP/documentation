@@ -109,7 +109,7 @@ export function portalPage(path) {
     return { heading, description, lead, title: fitTitle([heading + (pt ? ' para PHP' : ' for PHP')]), lang:pt?'pt-BR':'en', type:'article',
       crumbs:[{name:pt?'Início':'Home',path:home},{name:pt?'Bibliotecas':'Libraries',path:home+'libraries/'},{name:heading,path}] };
   }
-  const directory = /^\/(pt-br\/)?(libraries|commands)\/$/.exec(path);
+  const directory = /^\/(pt-br\/)?(libraries|commands|api)\/$/.exec(path);
   if (directory) {
     const pt = Boolean(directory[1]);
     const [heading, description] = directories[directory[2]][pt ? 1 : 0];

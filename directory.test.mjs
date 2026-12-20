@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { packages, groups, commandRows, directories } from './directory.mjs';
+import { packages, groups, commandRows, directories, librarySections, libraryName } from './directory.mjs';
 import inventory from './registry/ecosystem-inventory.json' with { type: 'json' };
 import registry from './registry/components.json' with { type: 'json' };
 import reviewed from './registry/reviewed-candidates.json' with { type: 'json' };
@@ -55,4 +55,16 @@ test('every library has two guides with a stable page identity and source refere
   }
   assert.equal(titles.size,packages.length*2);
   assert.equal(descriptions.size,packages.length*2);
+});
+
+test('the task sections keep every library visible exactly once in both languages', () => {
+  assert.equal(librarySections.length, 8);
+  assert.deepEqual(librarySections.flatMap(section => section.items.map(p => p.repo)).sort(), packages.map(p => p.repo).sort());
+  for (const { id, copy, items } of librarySections) {
+    assert.ok(items.length > 0 && copy.length === 4 && copy.every(value => value.trim()));
+    for (const item of items) assert.equal(item.group, id);
+  }
+  assert.equal(libraryName('rest-api'), 'REST API');
+  assert.equal(libraryName('dependency-injection'), 'Dependency Injection');
+  assert.equal(libraryName('cli'), 'kcli');
 });

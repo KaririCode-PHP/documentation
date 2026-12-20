@@ -27,7 +27,7 @@ const menus: Menu[] = [
   { id: 'libraries', icon: 'inventory_2', label: t('Libraries', 'Bibliotecas'), href: home + 'libraries/' },
   { id: 'documentation', icon: 'layers', label: 'Docs', items: clean([
     { label: t('Framework documentation', 'Documentação do framework'), href: entry.guide },
-    !!entry.api && { label: t('API reference', 'Referência de API'), href: entry.api as string },
+    { label: t('API reference', 'Referência de API'), href: home + 'api/' },
     { label: t('Commands', 'Comandos'), href: home + 'commands/' },
     entry.architecture !== '/architecture-explorer/' && { label: t('Framework architecture', 'Arquitetura do framework'), href: entry.architecture },
   ]) },
