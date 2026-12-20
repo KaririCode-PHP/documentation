@@ -7,11 +7,11 @@ test any system.
 
 ## Report privately
 
-Use the private channel listed in the affected repository's `SECURITY.md` or
-GitHub Security tab. Use GitHub's **Report a vulnerability** when it is enabled.
-If the repository has no private channel, ask for one without publishing
-technical details. Ordinary questions and non-security bugs belong in the
-project's usual support or issue channel.
+Email [security@kariricode.org](mailto:security@kariricode.org) to report an
+issue privately. You can also use **Report a vulnerability** on the affected
+repository's GitHub Security tab when it is enabled. Do not post vulnerability
+details in public issues. Use the project's usual support or issue channel for
+ordinary questions and non-security bugs.
 
 Include the package, version or commit, affected feature or configuration,
 observed impact, and the smallest reproducible description you can share
@@ -51,11 +51,11 @@ KaririCode security check is not an attestation of a downstream deployment.
 This policy does not change the applicable licence, any separate written
 agreement, or any rights or obligations under applicable law.
 
-## Maintainer checklist before announcing a shared inbox
+## Maintainer checklist for maintaining reporting channels
 
-1. Provision the dedicated inbox and limit access to people who handle reports.
-2. Verify inbound mail and replies with a harmless test. Maintain a backup
-   private route, and do not retire the current routes before the new one works.
+1. Restrict inbox access to maintainers who handle reports.
+2. After changing the inbox or mail routing, test delivery in both directions.
+   Keep a backup private route and check it before retiring any current route.
 3. Verify each component's maintained versions before updating its policy.
    Leave component-specific threat models and release security gates intact.
 4. Update links together, keep general support separate, and avoid asking for
