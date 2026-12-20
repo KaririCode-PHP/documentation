@@ -58,6 +58,16 @@ const check = files.length ? 'kcli add '+p.repo : 'composer show --all '+p.packa
         {reference && <a href={reference.overview}>{t('API reference for','Referência de API de')} {reference.version.slice(0,12)}</a>}
       </section>
     </div>
+    {['orm','idempotency'].includes(p.repo) && <section>
+      <h2>{t('Prevent duplicate stock reservations','Evite reservas de estoque duplicadas')}</h2>
+      <p>{t('Idempotency tells you what to do with a repeated request. ORM transactions protect the reservation, stock and receipt written to the database. One does not replace the other.',
+        'Idempotency decide o que fazer com uma requisição repetida. A transação do ORM protege a reserva, o estoque e o recibo gravados no banco. Um não substitui o outro.')}</p>
+      <div class="links">
+        <a href={home+'journal/checkout-recovery/#reservation-lab'}>{t('Run a small PHP exercise','Rodar um exercício em PHP')}</a>
+        <a href={home+'journal/checkout-recovery/#checkout-experiment'}>{t('Compare recovery strategies','Comparar estratégias de recuperação')}</a>
+        <a href={catalog+(p.repo==='orm'?'idempotency':'orm')+'/'}>{p.repo==='orm'?'Idempotency':'ORM'}</a>
+      </div>
+    </section>}
     {p.suggestions.length>0 && <section>
       <h2>{t('Optional packages suggested by the author','Pacotes opcionais sugeridos pelo autor')}</h2>
       <div class="links">{p.suggestions.map(name=><a href={target(name)}>{name}</a>)}</div>

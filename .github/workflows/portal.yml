@@ -30,6 +30,16 @@ jobs:
         with:
           php-version: '8.4'
           coverage: none
+      - name: Run the copy-and-run Journal reservation exercise
+        run: |
+          exercise="$PWD/docs/journal/exercises"
+          sandbox="$(mktemp -d)"
+          cp "$exercise/reserve.php" "$sandbox/"
+          cd "$sandbox"
+          composer require --no-interaction --no-plugins --no-scripts kariricode/idempotency:1.0.0
+          php -l reserve.php
+          php reserve.php > observed.txt
+          diff -u "$exercise/reserve.expected.txt" observed.txt
       - name: Knowledge integration and incremental cache
         run: node scripts/check-knowledge.mjs
       - name: Install portal dependencies

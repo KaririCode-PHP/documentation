@@ -1,5 +1,6 @@
 ---
 import StarlightPage from '@astrojs/starlight/components/StarlightPage.astro';
+import ReservationExercise from './ReservationExercise.astro';
 import JournalShelf from './JournalShelf.astro';
 import SiteFooter from './SiteFooter.astro';
 import catalog from '../../generated-journal.json';
@@ -30,8 +31,9 @@ const t = (en: string, br: string) => pt ? br : en;
           <a href={episode.url} aria-current={episode.url === path ? 'step' : undefined}>{episode.title}</a>
         </li>)}</ol>
       </nav>}
+      {article.key === 'checkout-recovery' && <ReservationExercise pt={pt}/>}
       <link rel="stylesheet" href="/journal-assets/style.css" />
-      <div class="journal-reader not-content" data-examples-revision={article.revision} set:html={article.body} />
+      <div id={article.key === 'checkout-recovery' ? 'checkout-experiment' : undefined} class="journal-reader not-content" data-examples-revision={article.revision} set:html={article.body} />
       {article.interactive !== false && <>
         <script type="application/json" id="story" is:inline set:html={JSON.stringify(article.story).replaceAll('<','\\u003c')} />
         <script is:inline defer src="/journal-assets/svg.min.js"></script>
