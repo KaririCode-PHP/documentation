@@ -8,6 +8,10 @@
   },
   "journey": {
     "id": "pedido-confirmado",
+    "title": {
+      "en": "Checkout journey",
+      "pt-BR": "Jornada do checkout"
+    },
     "businessGoal": "Confirmar um pedido sem perder o recibo nem duplicar a baixa",
     "invariants": [
       "estoque-uma-vez",

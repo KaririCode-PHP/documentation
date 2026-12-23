@@ -6,6 +6,7 @@ const LOCALES = ['en', 'pt-BR']
 const EXAMPLES = 'https://github.com/KaririCode-PHP/examples/blob/'
 
 const filled = value => typeof value === 'string' && value.trim() !== ''
+const titled = journey => LOCALES.every(locale => filled(journey.title?.[locale]))
 const texts = value => Array.isArray(value) && value.length > 0 && value.every(filled)
 
 // A repository-relative file path without empty, "." or ".." segments.
@@ -32,8 +33,8 @@ export function verifyJourneyManifest(manifest) {
   const revision = manifest.sourceRevision
   if (!/^[0-9a-f]{40}$/.test(revision ?? '')) throw Error('Journey evidence must name an Examples commit')
   const { journey, episodes, protocol } = manifest
-  if (!SLUG.test(journey?.id ?? '') || !filled(journey.businessGoal)) {
-    throw Error('Missing journey identity or business goal')
+  if (!SLUG.test(journey?.id ?? '') || !filled(journey.businessGoal) || !titled(journey)) {
+    throw Error('Missing journey identity, title or business goal')
   }
   const invariants = journey.invariants
   if (!Array.isArray(invariants) || !invariants.length || invariants.some(name => !SLUG.test(name)) ||
@@ -165,6 +166,7 @@ export function attachJourneyEpisode(entry, manifest) {
     ...entry,
     journey: {
       id: manifest.journey.id,
+      title: manifest.journey.title[entry.locale],
       episodeId: id,
       order: manifest.episodes.indexOf(episode) + 1,
       planned: manifest.episodes.length,
@@ -174,15 +176,46 @@ export function attachJourneyEpisode(entry, manifest) {
   }
 }
 
+// Where a decision case has its code and its evidence. A path under src/ or tests/ is in the Field Guide,
+// and any other one is written from the root of Examples.
+export function decisionCasePath(path) {
+  if (!cleanPath(path)) return null
+  if (/^(?:src|tests)\/.+\.php$/.test(path)) return 'field-guide/' + path
+  return /^(?:labs|field-guide\/labs|journal\/evidence|\d\d-[a-z-]+)\/.+\.(?:php|jsonl)$/.test(path) ? path : null
+}
+
+// The files of the decision cases at the pinned Examples commit. A record of observations names every case,
+// as a field or as the value of one. read(path) returns the bytes, or null when the path is absent.
+export function verifyDecisionCases(fieldGuide, read) {
+  const files = new Set()
+  let records = 0
+  for (const { id, codePath, evidencePath, evidenceCases } of fieldGuide.journeys.flatMap(journey => journey.episodes)) {
+    const [, evidence] = [codePath, evidencePath].map(path => {
+      const file = decisionCasePath(path)
+      const body = file && read(file)
+      if (!body) throw Error('Missing file of ' + id + ': ' + path)
+      files.add(file)
+      return String(body)
+    })
+    if (!evidencePath.endsWith('.jsonl')) continue
+    const observed = new Set(evidence.split('\n').filter(line => line.trim())
+      .flatMap(line => Object.entries(JSON.parse(line)).flat()).filter(value => typeof value === 'string'))
+    for (const name of evidenceCases) {
+      if (!observed.has(name)) throw Error('Case without evidence in ' + id + ': ' + name)
+    }
+    records++
+  }
+  return { files: files.size, records }
+}
+
 export function admitJournalCatalog(catalog, checkout, fieldGuide, revision) {
   if (fieldGuide.schemaVersion !== '0.1' || !/^[0-9a-f]{40}$/.test(revision)) {
     throw Error('Invalid Field Guide journey manifest or revision')
   }
   verifyJourneyManifest(checkout)
-  const guide = 'https://github.com/KaririCode-PHP/examples/blob/' + revision + '/field-guide/'
   const allowed = new Map()
   const admit = (manifest) => {
-    if (!manifest.journey.businessGoal || !manifest.journey.invariants.length || !manifest.episodes.length) {
+    if (!manifest.journey.businessGoal || !titled(manifest.journey) || !manifest.journey.invariants.length || !manifest.episodes.length) {
       throw Error('Missing business rules for ' + manifest.journey.id)
     }
     for (const e of manifest.episodes) {
@@ -193,12 +226,11 @@ export function admitJournalCatalog(catalog, checkout, fieldGuide, revision) {
   admit(checkout)
   for (const { episodes, ...journey } of fieldGuide.journeys) {
     admit({ schemaVersion: fieldGuide.schemaVersion, journey, episodes: episodes.map(e => {
-      const relativeFile = path => /^(?:src|tests)\/[A-Za-z0-9/_-]+\.php$/.test(path)
-      if (!relativeFile(e.codePath) || !relativeFile(e.evidencePath) ||
+      if (!decisionCasePath(e.codePath) || !decisionCasePath(e.evidencePath) ||
         !e.entryState || !e.decision || !e.evidenceCases.length || !e.limits) {
         throw Error('Missing Field Guide evidence: ' + e.id)
       }
-      return { ...e, evidenceRef: guide + e.evidencePath }
+      return { ...e, evidenceRef: EXAMPLES + revision + '/' + decisionCasePath(e.evidencePath) }
     }) })
   }
   const seen = new Set()

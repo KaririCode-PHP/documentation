@@ -2,7 +2,7 @@ import assert from 'node:assert/strict'
 import { createHash } from 'node:crypto'
 import { readFileSync } from 'node:fs'
 import test from 'node:test'
-import { admitJournalCatalog, attachJourneyEpisode, verifyJourneyEvidence, verifyJourneyManifest } from './journal-journey.mjs'
+import { admitJournalCatalog, attachJourneyEpisode, decisionCasePath, verifyDecisionCases, verifyJourneyEvidence, verifyJourneyManifest } from './journal-journey.mjs'
 
 const manifest = JSON.parse(
   readFileSync(new URL('./docs/journal/checkout-journey.json', import.meta.url), 'utf8'),
@@ -100,7 +100,7 @@ test('only a matching rendered episode joins the checkout journey', () => {
   assert.equal(attachJourneyEpisode(usual, manifest), usual)
   const entry = { key: 'checkout-recovery', locale: 'pt-BR', interactive: true, story: { episodeId: 'resposta-perdida' }, body: '<p data-journal-episode="resposta-perdida">…</p>' }
   assert.deepEqual(attachJourneyEpisode(entry, manifest).journey, {
-    id: 'pedido-confirmado', episodeId: 'resposta-perdida', order: 2, planned: 3,
+    id: 'pedido-confirmado', title: 'Jornada do checkout', episodeId: 'resposta-perdida', order: 2, planned: 3,
     evidence: manifest.episodes[1].evidenceRef, symptoms: manifest.episodes[1].symptoms['pt-BR'],
   })
   assert.throws(() => attachJourneyEpisode({ ...entry, body: '' }, manifest), /match/)
@@ -115,12 +115,31 @@ test('the full Journal catalog is classified once in each locale', () => {
       body: '<p data-journal-episode="' + e.id + '">Decision</p>',
     })))
   const all = admitJournalCatalog(items, manifest, guide, manifest.sourceRevision)
-  assert.equal(all.length, 12)
-  assert.equal(new Set(all.map(e => e.journey.id)).size, 4)
+  assert.equal(all.length, 32)
+  assert.equal(new Set(all.map(e => e.journey.id)).size, 12)
   assert.throws(() => admitJournalCatalog(items.slice(1), manifest, guide, manifest.sourceRevision), /Unrendered/)
   const invalid = [...items, { ...items[0], story: {} }]
   assert.throws(() => admitJournalCatalog(invalid, manifest, guide, manifest.sourceRevision), /Unclassified/)
   const unordered = structuredClone(manifest)
   unordered.episodes.reverse()
   assert.throws(() => admitJournalCatalog(items, unordered, guide, manifest.sourceRevision), /order must follow requires/)
+})
+
+test('a decision case names files of the Field Guide or of the repository, and nothing else', () => {
+  assert.equal(decisionCasePath('src/Sqlite/Wallet.php'), 'field-guide/src/Sqlite/Wallet.php')
+  assert.equal(decisionCasePath('labs/refund-trace/src/Refund.php'), 'labs/refund-trace/src/Refund.php')
+  assert.equal(decisionCasePath('journal/evidence/stock.jsonl'), 'journal/evidence/stock.jsonl')
+  for (const path of ['../README.php', 'labs/../secret.php', 'labs/refund-trace/README.md', 'https://example.org/a.php', '/etc/a.php', undefined]) {
+    assert.equal(decisionCasePath(path), null)
+  }
+})
+
+test('every decision case has its files, and the record of observations names its cases', () => {
+  const episode = { id: 'limite', codePath: 'labs/a/src/Rule.php', evidencePath: 'journal/evidence/a.jsonl', evidenceCases: ['late', 'variant'] }
+  const guide = { journeys: [{ episodes: [episode, { ...episode, id: 'teste', evidencePath: 'tests/run.php' }] }] }
+  const files = { 'labs/a/src/Rule.php': '<?php', 'field-guide/tests/run.php': '<?php', 'journal/evidence/a.jsonl': '{"case":"late","variant":"A","total":2}\n' }
+  const read = path => files[path] ?? null
+  assert.deepEqual(verifyDecisionCases(guide, read), { files: 3, records: 1 })
+  assert.throws(() => verifyDecisionCases(guide, path => path.endsWith('Rule.php') ? null : read(path)), /Missing file of limite: labs/)
+  assert.throws(() => verifyDecisionCases(guide, path => path.endsWith('.jsonl') ? '{"case":"variant"}' : read(path)), /Case without evidence in limite: late/)
 })

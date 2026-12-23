@@ -3,6 +3,10 @@
   "journeys": [
     {
       "id": "carteira-e-estoque",
+      "title": {
+        "en": "Wallet and stock",
+        "pt-BR": "Carteira e estoque"
+      },
       "businessGoal": "Concluir uma compra sem repetir sua baixa",
       "invariants": [
         "um-debito",
@@ -42,6 +46,10 @@
     },
     {
       "id": "telemetria-em-sequencia",
+      "title": {
+        "en": "Telemetry in sequence",
+        "pt-BR": "Telemetria em sequência"
+      },
       "businessGoal": "Guardar leituras consecutivas e alertar uma vez",
       "invariants": [
         "cursor-sem-lacunas",
@@ -79,6 +87,10 @@
     },
     {
       "id": "edicao-com-autorizacao",
+      "title": {
+        "en": "Editing with authorization",
+        "pt-BR": "Edição com autorização"
+      },
       "businessGoal": "Editar um projeto sem sobrescrever mudanças nem desrespeitar a autorização",
       "invariants": [
         "versao-atual",
@@ -110,6 +122,393 @@
             "pt-BR": [
               "edição concorrente",
               "acesso revogado"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "ultima-unidade",
+      "title": {
+        "en": "The last unit",
+        "pt-BR": "A última unidade"
+      },
+      "businessGoal": "Vender a última unidade uma única vez",
+      "invariants": [
+        "uma-unidade-uma-reserva",
+        "repeticao-reconhecida"
+      ],
+      "episodes": [
+        {
+          "id": "stock-last-unit",
+          "entryState": "Resta uma unidade e duas requisições a disputam.",
+          "decision": "A segunda requisição é uma nova compra ou a repetição da primeira?",
+          "evidenceCases": [
+            "distinct_intent",
+            "same_intent"
+          ],
+          "codePath": "labs/orm-stock-reservation/src/ReserveStock.php",
+          "evidencePath": "labs/orm-stock-reservation/evidence/last-unit/observations.jsonl",
+          "limits": "Duas ordens de execução observadas em PHP e PostgreSQL; não mede latência.",
+          "localeSlugs": {
+            "en": "stock-last-unit",
+            "pt-BR": "stock-last-unit"
+          },
+          "symptoms": {
+            "en": [
+              "sold more than in stock",
+              "two buyers one item"
+            ],
+            "pt-BR": [
+              "vendeu mais do que tinha",
+              "dois compradores um item"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "conciliacao-de-repasses",
+      "title": {
+        "en": "Payout reconciliation",
+        "pt-BR": "Conciliação de repasses"
+      },
+      "businessGoal": "Importar um arquivo de repasses sem contar uma linha duas vezes",
+      "invariants": [
+        "checkpoint-confirmado",
+        "total-preservado"
+      ],
+      "episodes": [
+        {
+          "id": "settlement-reconciliation",
+          "entryState": "A importação parou no segundo bloco, sem resposta.",
+          "decision": "Retomar da linha 2, da linha 4 ou reimportar tudo?",
+          "evidenceCases": [
+            "B01",
+            "B02",
+            "B03",
+            "B04",
+            "B05"
+          ],
+          "codePath": "field-guide/labs/settlement-reconciliation/src/Reconcile.php",
+          "evidencePath": "field-guide/labs/settlement-reconciliation/evidence/results.jsonl",
+          "limits": "Interrupções de processo com PHP e SQLite locais; não inclui adquirente nem banco remoto.",
+          "localeSlugs": {
+            "en": "settlement-reconciliation",
+            "pt-BR": "settlement-reconciliation"
+          },
+          "symptoms": {
+            "en": [
+              "import stopped halfway",
+              "resume a batch"
+            ],
+            "pt-BR": [
+              "importação parou no meio",
+              "retomar um lote"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "catalogo-atualizado",
+      "title": {
+        "en": "An up-to-date catalog",
+        "pt-BR": "Catálogo atualizado"
+      },
+      "businessGoal": "Mostrar e editar o catálogo sem apagar nem ressuscitar uma decisão",
+      "invariants": [
+        "edicao-condicional",
+        "retirada-visivel"
+      ],
+      "episodes": [
+        {
+          "id": "catalog-stale-price",
+          "entryState": "Duas pessoas abriram o mesmo preço, e uma já salvou.",
+          "decision": "Aceitar a segunda gravação ou devolver a decisão a quem viu o preço antigo?",
+          "evidenceCases": [
+            "control_without_precondition",
+            "guarded_with_if_match"
+          ],
+          "codePath": "03-rest-api/src/Resource/Book/BookResource.php",
+          "evidencePath": "journal/evidence/catalog-observations.jsonl",
+          "limits": "Teste sequencial com um arquivo JSON local; edições no mesmo instante ficam no laboratório da disputa de preço.",
+          "localeSlugs": {
+            "en": "catalog-stale-price",
+            "pt-BR": "catalog-stale-price"
+          },
+          "symptoms": {
+            "en": [
+              "lost update",
+              "someone overwrote my change"
+            ],
+            "pt-BR": [
+              "alteração perdida",
+              "sobrescreveram minha alteração"
+            ]
+          }
+        },
+        {
+          "id": "catalog-cache-invalidation",
+          "entryState": "O produto foi retirado enquanto uma leitura estava em andamento.",
+          "decision": "Apagar a chave ou marcar a leitura antes de consultar a fonte?",
+          "evidenceCases": [
+            "delete_key",
+            "tag_at_write_time",
+            "tag_before_read",
+            "tag_with_intervening_refresh"
+          ],
+          "codePath": "labs/catalog-cache-invalidation/verify.php",
+          "evidencePath": "labs/catalog-cache-invalidation/observations-sample.jsonl",
+          "limits": "Um processo com ArrayAdapter; cache em rede e workers paralelos ficam fora.",
+          "localeSlugs": {
+            "en": "catalog-cache-invalidation",
+            "pt-BR": "catalog-cache-invalidation"
+          },
+          "symptoms": {
+            "en": [
+              "stale cache",
+              "removed item still visible"
+            ],
+            "pt-BR": [
+              "cache desatualizado",
+              "item removido continua visível"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "historico-de-pedidos",
+      "title": {
+        "en": "Order history",
+        "pt-BR": "Histórico de pedidos"
+      },
+      "businessGoal": "Mostrar um histórico de pedidos sem uma consulta por pedido",
+      "invariants": [
+        "mesma-resposta",
+        "lote-da-requisicao"
+      ],
+      "episodes": [
+        {
+          "id": "graphql-order-history-batching",
+          "entryState": "O atendimento abre 50 pedidos com o código de rastreio.",
+          "decision": "Consultar o envio de cada pedido ou juntar as consultas da requisição?",
+          "evidenceCases": [
+            "individual_selects",
+            "batched_selects",
+            "bounded_batch_sizes",
+            "next_request_sees_updated_tracking"
+          ],
+          "codePath": "labs/graphql-order-history/OrderHistory.php",
+          "evidencePath": "labs/graphql-order-history/observations-sample.jsonl",
+          "limits": "Resolvers sobre SQLite, sem endpoint HTTP nem ORM; plano de consulta e latência ficam fora.",
+          "localeSlugs": {
+            "en": "graphql-order-history-batching",
+            "pt-BR": "graphql-order-history-batching"
+          },
+          "symptoms": {
+            "en": [
+              "N+1 queries",
+              "too many selects"
+            ],
+            "pt-BR": [
+              "consultas N+1",
+              "consultas demais"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "extrato-em-streaming",
+      "title": {
+        "en": "Statement exports",
+        "pt-BR": "Exportação de extratos"
+      },
+      "businessGoal": "Exportar um extrato grande sem entregar um arquivo pela metade",
+      "invariants": [
+        "arquivo-completo-ou-nenhum",
+        "leitura-por-linha"
+      ],
+      "episodes": [
+        {
+          "id": "statement-streaming-cancellation",
+          "entryState": "Um extrato mensal está sendo exportado e alguém cancela.",
+          "decision": "O que o financeiro deve encontrar no lugar do arquivo?",
+          "evidenceCases": [
+            "streamed",
+            "materialized",
+            "cancelled_after_writing"
+          ],
+          "codePath": "labs/statement-streaming/StatementExport.php",
+          "evidencePath": "labs/statement-streaming/observations-sample.jsonl",
+          "limits": "CSV fictício em arquivos locais, num único processo; tempo, RSS e rede ficam fora.",
+          "localeSlugs": {
+            "en": "statement-streaming-cancellation",
+            "pt-BR": "statement-streaming-cancellation"
+          },
+          "symptoms": {
+            "en": [
+              "export out of memory",
+              "partial file"
+            ],
+            "pt-BR": [
+              "exportação sem memória",
+              "arquivo parcial"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "atualizar-uma-dependencia",
+      "title": {
+        "en": "Upgrading a dependency",
+        "pt-BR": "Atualização de dependência"
+      },
+      "businessGoal": "Mudar os nomes que uma atualização moveu sem tocar no resto do código",
+      "invariants": [
+        "so-os-nomes-movidos",
+        "documento-igual"
+      ],
+      "episodes": [
+        {
+          "id": "openapi-import-migration",
+          "entryState": "Uma versão nova moveu duas classes para outro namespace.",
+          "decision": "Trocar o texto ou editar a árvore de sintaxe?",
+          "evidenceCases": [
+            "edits",
+            "second_pass_edits",
+            "review_reasons",
+            "document_equal"
+          ],
+          "codePath": "labs/openapi-import-migration/OpenApiImportMigration.php",
+          "evidencePath": "labs/openapi-import-migration/observations-sample.jsonl",
+          "limits": "Uma fixture com dois nomes do OpenAPI; não é um comando geral de migração.",
+          "localeSlugs": {
+            "en": "openapi-import-migration",
+            "pt-BR": "openapi-import-migration"
+          },
+          "symptoms": {
+            "en": [
+              "class not found after update",
+              "rename a namespace"
+            ],
+            "pt-BR": [
+              "classe não encontrada após atualizar",
+              "renomear um namespace"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "reembolso-conferivel",
+      "title": {
+        "en": "Refunds",
+        "pt-BR": "Reembolsos"
+      },
+      "businessGoal": "Reembolsar o valor exato e conseguir explicar cada tentativa",
+      "invariants": [
+        "soma-igual-ao-pedido",
+        "tentativas-ligadas"
+      ],
+      "episodes": [
+        {
+          "id": "refund-minor-unit-allocation",
+          "entryState": "Um reembolso é dividido entre três linhas iguais.",
+          "decision": "Quem recebe o centavo que sobra?",
+          "evidenceCases": [
+            "control_total",
+            "allocated",
+            "small_cart_cases"
+          ],
+          "codePath": "labs/refund-minor-units/RefundAllocation.php",
+          "evidencePath": "labs/refund-minor-units/observations-sample.jsonl",
+          "limits": "Uma moeda com duas casas; impostos, contabilidade e arredondamento legal ficam fora.",
+          "localeSlugs": {
+            "en": "refund-minor-unit-allocation",
+            "pt-BR": "refund-minor-unit-allocation"
+          },
+          "symptoms": {
+            "en": [
+              "rounding cents",
+              "missing cent"
+            ],
+            "pt-BR": [
+              "arredondamento de centavos",
+              "centavo que falta"
+            ]
+          }
+        },
+        {
+          "id": "refund-trace-propagation",
+          "entryState": "O reembolso falhou uma vez e deu certo na repetição.",
+          "decision": "Como o suporte encontra as duas tentativas?",
+          "evidenceCases": [
+            "no_carrier",
+            "propagated",
+            "collector_unavailable"
+          ],
+          "codePath": "labs/refund-trace/verify.php",
+          "evidencePath": "labs/refund-trace/observations-sample.jsonl",
+          "limits": "Um envelope JSON entre tracers separados e um relógio de teste; sem fila, rede ou provedor.",
+          "localeSlugs": {
+            "en": "refund-trace-propagation",
+            "pt-BR": "refund-trace-propagation"
+          },
+          "symptoms": {
+            "en": [
+              "trace lost in the queue",
+              "which attempt failed"
+            ],
+            "pt-BR": [
+              "rastreio perdido na fila",
+              "qual tentativa falhou"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "conta-do-cliente",
+      "title": {
+        "en": "Customer account",
+        "pt-BR": "Conta do cliente"
+      },
+      "businessGoal": "Mostrar ao cliente o que ele acabou de salvar",
+      "invariants": [
+        "ler-o-que-gravou",
+        "leituras-comuns-na-replica"
+      ],
+      "episodes": [
+        {
+          "id": "address-read-after-write",
+          "entryState": "O cliente trocou o endereço e a réplica ainda não recebeu a mudança.",
+          "decision": "Quais leituras precisam ir à primária?",
+          "evidenceCases": [
+            "primary_only",
+            "unscoped_replica",
+            "sticky_request",
+            "explicit_confirmation",
+            "rolled_back_transaction"
+          ],
+          "codePath": "labs/address-read-after-write/verify.php",
+          "evidencePath": "labs/address-read-after-write/observations-sample.jsonl",
+          "limits": "Duas conexões SQLite em memória e atraso simulado; sem topologia PostgreSQL ou MySQL.",
+          "localeSlugs": {
+            "en": "address-read-after-write",
+            "pt-BR": "address-read-after-write"
+          },
+          "symptoms": {
+            "en": [
+              "old address after saving",
+              "replica lag"
+            ],
+            "pt-BR": [
+              "endereço antigo depois de salvar",
+              "atraso da réplica"
             ]
           }
         }
