@@ -1,0 +1,104 @@
+/* The articles of the Journal in the portal's type and colors. Examples ships the markup and a base stylesheet
+   inside @scope (.journal-reader), so one class more is enough to outrank it. */
+.journal-links {display:flex;flex-wrap:wrap;gap:.5rem 1.5rem;font:600 .95rem/1.5 var(--kc-font-body)}
+.journal-links a {color:var(--kc-primary)}
+.journal-journey {display:grid;gap:.75rem;margin-block:1.5rem}
+.journal-journey strong {font:700 1.05rem/1.4 var(--kc-font-display)}
+.journal-journey ol {display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,15rem),1fr));gap:.6rem;margin:0;padding:0;list-style:none}
+.journal-journey a {display:flex;align-items:center;gap:.75rem;height:100%;padding:.7rem .9rem;border:1px solid var(--kc-outline-variant);border-radius:12px;background:var(--kc-surface-low);color:var(--kc-on-surface);font:600 .92rem/1.4 var(--kc-font-body);text-decoration:none}
+.journal-journey a:hover {border-color:var(--kc-primary)}
+.journal-journey a[aria-current] {border-color:var(--kc-primary);box-shadow:inset 0 0 0 1px var(--kc-primary)}
+
+.journal-reader {margin-top:1.5rem;color:var(--kc-on-surface);font:400 1.0625rem/1.75 var(--kc-font-body)}
+.journal-reader :is(p,ol,ul,table) {margin:0}
+.journal-reader :is(h2,.cards strong) {color:var(--kc-on-surface);font-family:var(--kc-font-display);letter-spacing:-.01em}
+.journal-reader :is(.eyebrow,small,aside h3) {color:var(--kc-secondary);font:600 12px/1.5 var(--kc-font-mono);letter-spacing:.065em}
+.journal-reader .eyebrow b {color:var(--kc-outline)}
+.journal-reader :is(.source,article a,.scope a,.run-link) {color:var(--kc-primary)}
+.journal-reader :is(a:hover,summary:hover) {color:var(--kc-primary)}
+.journal-reader :is(p,li,td) code {padding:.12em .35em;border-radius:5px;background:var(--kc-surface-high);color:var(--kc-on-surface);font:500 .87em/1.5 var(--kc-font-mono)}
+
+.journal-reader .intro {display:grid;gap:1rem;max-width:46rem;padding:0 0 1.75rem}
+.journal-reader .intro p {max-width:none;color:var(--kc-on-surface);font-size:1.15rem;line-height:1.6}
+.journal-reader .intro .challenge {margin:0;padding:1rem 1.25rem;border-left:3px solid var(--kc-gold);border-radius:0 12px 12px 0;background:var(--kc-surface-low);font-size:1.0625rem}
+.journal-reader .intro .scene-scope {margin:0;color:var(--kc-on-surface-variant);font-size:.92rem}
+
+/* The player keeps its own dark panel in both themes, as the code does. */
+.journal-reader #diagram {border:1px solid var(--kc-outline-variant);border-radius:14px;background:#071010;color:#eff7f4;box-shadow:none;font-family:var(--kc-font-body);--mint:#ffc671;--line:#293232}
+.journal-reader #diagram.expanded {z-index:1000;border:0}
+body:has(.journal-reader .expanded) {overflow:hidden}
+.journal-reader #board text {font-family:var(--kc-font-body)}
+.journal-reader .scene {background:radial-gradient(#6f79794d 1px,transparent 1px) center/18px 18px,radial-gradient(ellipse,#12533a4d,transparent 75%)}
+.journal-reader .panel-head {background:#141d1d}
+.journal-reader .selector {color:#a3adad}
+.journal-reader :is(select,#speed) {border-color:#455959;background-color:#0c1515;color:#dbe4e4}
+.journal-reader option {background:#141d1d}
+.journal-reader #detail {border-color:#455959;background:#182929}
+.journal-reader #steps {flex-wrap:wrap}
+.journal-reader #steps button {flex:1 1 26px;min-width:26px;min-height:28px}
+.journal-reader #steps button::before {background:#3a4848}
+.journal-reader #steps button.done::before {background:#6f7979}
+.journal-reader #steps button[aria-current='step']::before {background:var(--signal)}
+.journal-reader .caption {background:#102020}
+.journal-reader :is(.caption p,#detail p) {color:#c3cdcd}
+.journal-reader #event {background:#071010;font-family:var(--kc-font-mono)}
+.journal-reader :is(output,#speed) {font-family:var(--kc-font-mono)}
+
+.journal-reader .scope {margin:1rem 0 0;color:var(--kc-on-surface-variant);font-size:.97rem}
+.journal-reader .scope h2 {margin:1.5rem 0 .5rem;font-size:1.1rem}
+.journal-reader .scope li+li {margin-top:.5rem}
+.journal-reader summary {font-weight:650}
+
+.journal-reader .reading {display:grid;grid-template-columns:minmax(0,1fr);gap:1.5rem;margin-top:2.25rem;padding:2.25rem 0 0;border-top:1px solid var(--kc-outline-variant)}
+.journal-reader aside h2 {margin:0 0 .5rem;font-size:1rem}
+.journal-reader aside a {margin:0;padding:.35rem 0 .35rem .9rem;border-left:2px solid var(--kc-outline-variant);color:var(--kc-on-surface-variant);font:500 .9rem/1.45 var(--kc-font-body)}
+.journal-reader aside a:hover {border-color:var(--kc-primary)}
+.journal-reader article {min-width:0;max-width:46rem;font:inherit}
+.journal-reader article>*+* {margin-top:1.1rem}
+.journal-reader article>p:first-child {font-size:inherit}
+.journal-reader article h2 {margin:2.75rem 0 0;font-size:1.6rem;font-weight:750;line-height:1.3}
+.journal-reader article>h2:first-child {margin-top:0}
+.journal-reader h2[id] {scroll-margin-top:calc(var(--sl-nav-height) + 20px)}
+.journal-reader article li+li {margin-top:.4rem}
+.journal-reader .table-scroll {border:1px solid var(--kc-outline-variant);border-radius:12px}
+.journal-reader table {display:table;width:100%;font:400 .95rem/1.5 var(--kc-font-body)}
+.journal-reader :is(th,td) {padding:.7rem 1rem;border:0;border-bottom:1px solid var(--kc-outline-variant);vertical-align:top}
+.journal-reader th {background:var(--kc-surface-container);color:var(--kc-on-surface);font-weight:650}
+.journal-reader tr:last-child td {border-bottom:0}
+
+.journal-reader .snippet {margin-block:1.5rem 0;border:1px solid var(--kc-outline-variant);border-radius:12px;overflow:hidden;background:#071010;color:#dbe4e4}
+.journal-reader .snippet>div {min-height:2.75rem;padding:.3rem .5rem .3rem .9rem;border-color:var(--kc-outline-variant);background:var(--kc-surface-container);color:var(--kc-on-surface);font:500 13px/1.4 var(--kc-font-mono)}
+.journal-reader .snippet button.copy {height:2rem;padding:.2rem .6rem;border:1px solid transparent;color:var(--kc-primary);font:600 13px/1.2 var(--kc-font-body)}
+.journal-reader .snippet button.copy:hover {border-color:currentColor;background:none}
+.journal-reader .snippet pre {padding:.9rem 1.1rem;font:450 13px/1.7 var(--kc-font-mono)}
+.journal-reader .snippet code {font:inherit}
+.journal-reader .snippet pre:focus-visible {outline:2px solid #ffc671;outline-offset:-3px}
+.journal-reader :is(.hljs-keyword,.hljs-meta) {color:#ffc671}
+.journal-reader .hljs-string {color:#95d4b3}
+.journal-reader :is(.hljs-title,.hljs-variable) {color:#dbe4e4}
+.journal-reader :is(.hljs-number,.hljs-literal) {color:#aad3ff}
+.journal-reader .hljs-comment {color:#a3adad}
+
+.journal-reader #edicoes {margin-top:3rem}
+.journal-reader #edicoes h2 {margin:0 0 1rem;font-size:1.4rem;font-weight:750;line-height:1.3}
+.journal-reader .cards a {padding:1.1rem 1.25rem;border-color:var(--kc-outline-variant);background:var(--kc-surface-low);color:var(--kc-on-surface)}
+.journal-reader .cards a:is(:hover,[aria-current]) {border-color:var(--kc-primary);background:var(--kc-surface-low);color:var(--kc-on-surface)}
+.journal-reader .cards strong {margin:.6rem 0 1rem;font-size:1.15rem;font-weight:700;line-height:1.35}
+.journal-reader .cards span {color:var(--kc-on-surface-variant);font-size:.9rem}
+
+@media(min-width:64rem){
+ .journal-reader .reading {grid-template-columns:14rem minmax(0,1fr);gap:3.5rem}
+ .journal-reader aside div {top:calc(var(--sl-nav-height) + 24px)}
+}
+@media(max-width:52.5rem){
+ .journal-reader .cards {display:grid;grid-template-columns:minmax(0,1fr);gap:.75rem}
+ .journal-reader .cards a {margin:0}
+ .journal-reader aside {margin:0}
+}
+@media(max-width:46rem){
+ .journal-reader {font-size:1rem}
+ .journal-reader .intro p {font-size:1.05rem}
+ .journal-reader .intro .challenge {font-size:1rem}
+ .journal-reader article h2 {font-size:1.4rem}
+ .journal-reader .snippet pre {padding:.8rem;font-size:12px}
+}

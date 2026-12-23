@@ -1,13 +1,17 @@
 ---
 import StitchIcon from './StitchIcon.astro';
 import catalog from '../../generated-journal.json';
-const { pt } = Astro.props;
-const t = (en:string,br:string) => pt?br:en;
-const issues = catalog.filter(a=>a.locale===(pt?'pt-BR':'en'));
-const metrics = [
-  [issues.length,t('Tutorials','Tutoriais')],
-  [new Set(issues.map(a=>a.category)).size,t('Domains','Domínios')],
-  [issues.filter(a=>a.interactive!==false).length,t('Simulations','Simulações')],
+import evidence from '../../generated-tutorials.json';
+import { journalIntroduction } from '../../journal-discovery.mjs';
+
+const { pt, title } = Astro.props;
+const t = (en: string, br: string) => pt ? br : en;
+const locale = pt ? 'pt-BR' : 'en';
+const { chapters } = evidence.tutorials.find((tutorial) => tutorial.locale === locale)!;
+const ways = [
+  ['#build', chapters.length, t('Build', 'Construa'), t('chapters that end in a shop ready for production', 'capítulos que terminam em uma loja pronta para a produção')],
+  ['#run', evidence.runnable.length, t('Run', 'Rode'), t('finished projects, with their commands', 'projetos prontos, com os comandos')],
+  ['#tutorials', catalog.filter((article) => article.locale === locale).length, t('Study', 'Estude'), t('problems from production, each with its test', 'problemas de produção, cada um com seu teste')],
 ];
 ---
 <section class="kc-hero journal-hero" aria-labelledby="_top">
@@ -15,13 +19,17 @@ const metrics = [
     <div class="product-intro">
       <div class="product-tags">
         <span class="journal-brand"><StitchIcon name="menu_book" size={18}/>KaririCode Journal</span>
-        <span class="kc-chip kc-mono">{t('PHP examples','Exemplos em PHP')}</span>
+        <span class="kc-chip kc-mono">{t('PHP examples', 'Exemplos em PHP')}</span>
       </div>
-      <h1 id="_top">{Astro.props.title}</h1>
-      <p class="product-lede">{t('Follow an order through a lost response, process events that arrive out of order or keep customer data separate. Each guide includes a PHP example to try.','Recupere um recibo após uma falha, processe eventos fora de ordem ou isole dados de clientes. Cada tutorial traz um exemplo em PHP para você testar.')}</p>
+      <h1 id="_top">{title}</h1>
+      <p class="product-lede">{journalIntroduction(pt)}</p>
+      <div class="kc-hero-actions">
+        <a class="kc-button kc-button-primary" href={chapters[0].url}><StitchIcon name="rocket_launch" size={19}/>{t('Start with chapter 1', 'Começar pelo capítulo 1')}</a>
+        <a class="kc-button kc-button-secondary" href="#tutorials"><StitchIcon name="search" size={18}/>{t('Find my problem', 'Encontrar meu problema')}</a>
+      </div>
     </div>
-    <dl class="journal-stats">
-      {metrics.map(([value,label])=><div><dt>{label}</dt><dd>{value}</dd></div>)}
-    </dl>
+    <nav class="journal-ways" aria-label={t('Ways to learn', 'Formas de aprender')}>
+      {ways.map(([href, count, verb, what]) => <a href={href}><b>{count}</b><span><strong>{verb}</strong>{what}</span><StitchIcon name="arrow_forward" size={18}/></a>)}
+    </nav>
   </div>
 </section>

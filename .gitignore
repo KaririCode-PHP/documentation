@@ -14,4 +14,5 @@ dist-spec/
 .cache/
 
 generated-journal.json
+generated-tutorials.json
 public/journal-assets/

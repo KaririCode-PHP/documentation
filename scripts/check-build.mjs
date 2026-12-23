@@ -3,6 +3,7 @@ import { createHash } from 'node:crypto';
 import assert from 'node:assert/strict';
 import { journalHighlights } from '../journal-discovery.mjs';
 import { resolveBrandAssets } from '../brand-assets.mjs';
+import { tutorialPages } from '../tutorials.mjs';
 
 const root = process.argv[2] ?? 'dist';
 const sha = value => createHash('sha256').update(value).digest('hex');
@@ -40,8 +41,8 @@ assert.ok(home.includes('class="brazil-link"')&&home.includes('class="kc-flag"')
 const flag=await readFile(root+'/flags/brazil.svg','utf8');
 assert.ok(flag.startsWith('<svg')&&/viewBox="-2100 -1470 4200 2940"/.test(flag)&&!/<(?:script|foreignObject)\b|\bon\w+=|href="(?!#)/i.test(flag),'inert national flag in the official 10:7 proportion');
 assert.ok(home.includes('kc-secondary'),'library catalog action');
-const order=['class="kc-hero','id="paths"','id="catalog"','id="pricing"','id="journal"','class="kc-pillars"','id="pipeline"','id="component-index"','class="kc-site-footer"'].map(m=>home.indexOf(m));
-assert.ok(order.every((at,i)=>at>=0&&(i===0||at>order[i-1])),'Stitch section order: hero, paths, catalog, pricing, journal, pillars, pipeline, index, footer');
+const order=['class="kc-hero','id="paths"','id="one-rule"','id="skeletons"','id="catalog"','id="journal"','class="kc-pillars"','id="pipeline"','id="component-index"','class="kc-site-footer"'].map(m=>home.indexOf(m));
+assert.ok(order.every((at,i)=>at>=0&&(i===0||at>order[i-1])),'Stitch section order: hero, paths, rule, skeletons, catalog, journal, pillars, pipeline, index, footer');
 assert.ok(!/fonts\.googleapis|cdn\.tailwindcss|lh3\.googleusercontent/.test(home),'no external fonts, CDN styles or remote artwork');
 const panorama=await readFile(root+'/biomimicry/brazil-panorama.svg','utf8');
 assert.ok(panorama.startsWith('<svg')&&panorama.length<24000,'bounded local panorama');
@@ -146,3 +147,26 @@ for (const [prefix, locale] of [['/', 'en'], ['/pt-br/', 'pt-BR']]) {
   }
 }
 console.log('Journal catalog output checks passed.');
+
+// What readers build and run: the tutorials, the projects and the skeletons of Examples (tutorials.mjs).
+const { tutorials, runnable, skeletons } = JSON.parse(await readFile(new URL('../generated-tutorials.json', import.meta.url), 'utf8'));
+for (const tutorial of tutorials) {
+  const prefix = tutorial.locale === 'en' ? '/' : '/pt-br/';
+  const landing = await readFile(root+prefix+'index.html','utf8');
+  const shelf = await readFile(root+prefix+'journal/index.html','utf8');
+  const peer = tutorials.find(other => other.name === tutorial.name && other.locale !== tutorial.locale);
+  for (const [index, page] of tutorialPages(tutorial).entries()) {
+    const html = await readFile(root+page.url+'index.html','utf8');
+    assert.ok(html.includes('data-examples-revision="'+tutorial.revision+'"'), page.url+' states its Examples revision');
+    const panels = page.steps.flatMap(step => step.blocks).filter(({ type }) => !['prose', 'figure'].includes(type));
+    assert.deepEqual([...html.matchAll(/data-block="(\w+)"/g)].map(([, type]) => type), panels.map(({ type }) => type), page.url+' shows each recorded block');
+    assert.ok(tutorial.chapters.every(({ url }) => html.includes('href="'+url+'"')), page.url+' links every chapter');
+    assert.ok(html.includes('href="'+tutorialPages(peer)[index].url+'"'), page.url+' translated route');
+    if (page !== tutorial) assert.ok([landing, shelf].every(from => from.includes('href="'+page.url+'"')), page.url+' reachable from the home and the index');
+  }
+  for (const { path, url } of runnable) assert.ok(shelf.includes('data-project="'+path+'"') && shelf.includes('href="'+url+'"'), path+' in '+prefix+'journal/');
+  assert.deepEqual([...landing.matchAll(/class="rule-case" data-status="(\d+)"/g)].map(([, status]) => status), ['200', '422', '404', '412', '403'], 'five situations in '+prefix);
+  const number = new Intl.NumberFormat(tutorial.locale === 'en' ? 'en-US' : 'pt-BR');
+  for (const request of ['health', 'accepted', 'refused']) for (const cost of Object.values(skeletons[request])) assert.ok(landing.includes('>'+number.format(cost)+'<'), 'measured cost '+cost+' in '+prefix);
+}
+console.log('Tutorial output checks passed.');

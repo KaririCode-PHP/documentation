@@ -1,0 +1,20 @@
+---
+/* The chapters of a tutorial, in reading order. */
+import StitchIcon from './StitchIcon.astro';
+
+const { chapters } = Astro.props;
+---
+<ol class="lesson-track not-content">{chapters.map((chapter: any, index: number) => <li>
+  <a href={chapter.url}><span class="lesson-number" aria-hidden="true">{index + 1}</span><span><strong>{chapter.title}</strong><small>{chapter.description}</small></span><StitchIcon name="arrow_forward" size={18} /></a>
+</li>)}</ol>
+
+<style is:global>
+  .lesson-track {display:grid;gap:.6rem;margin:0;padding:0;list-style:none}
+  .lesson-track a {display:flex;align-items:center;gap:1rem;padding:.9rem 1.1rem;border:1px solid var(--kc-outline-variant);border-radius:12px;background:var(--kc-surface-low);color:var(--kc-on-surface);text-decoration:none}
+  .lesson-track a:hover {border-color:var(--kc-primary)}
+  .lesson-track a>span:nth-child(2) {flex:1;min-width:0}
+  .lesson-track strong {display:block;font:700 1.02rem/1.4 var(--kc-font-display)}
+  .lesson-track small {display:block;margin-top:.15rem;color:var(--kc-on-surface-variant);font:400 .9rem/1.5 var(--kc-font-body)}
+  .lesson-track .kc-icon {color:var(--kc-primary)}
+  @media(max-width:30rem){.lesson-track a {padding:.8rem;gap:.75rem}}
+</style>

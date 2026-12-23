@@ -1,0 +1,31 @@
+---
+/* Code in the portal palette. `lines` holds, by index, the class and the role of the lines that stand out.
+   With `wrap`, a long line breaks after a comma or between words, and never inside an option, an arrow or the
+   name of a header. */
+import { Code } from 'astro:components';
+
+type Line = { class: string; role?: string } | undefined;
+const { code, lang = 'plaintext', wrap = false, lines = [] } = Astro.props as { code: string; lang?: string; wrap?: boolean; lines?: Line[] };
+const rows = code.split('\n');
+const WHOLE = /((?<![\w-])-{1,2}[\w>][\w-]{0,20}=?|\b[A-Z][A-Za-z]*(?:-[A-Z][A-Za-z]*)+:?)/;
+const element = (tagName: string, properties = {}, text = '') => ({ type: 'element', tagName, properties, children: text ? [{ type: 'text', value: text }] : [] });
+const transformer = {
+  name: 'portal-lines',
+  preprocess(_code: string, options: any) {
+    if (wrap) options.mergeWhitespaces = false;
+  },
+  span(node: any) {
+    const parts = wrap ? (node.children[0]?.value ?? '').split(WHOLE) : [];
+    if (parts.length > 1) node.children = parts.map((value: string, index: number) => index % 2 ? element('span', { class: 'lesson-whole' }, value) : { type: 'text', value });
+  },
+  line(this: any, node: any, line: number) {
+    const props = lines[line - 1];
+    if (props) this.addClassToHast(node, props.class);
+    if (props?.role) node.properties.role = props.role;
+    const indent = wrap ? rows[line - 1]?.search(/\S/) : 0;
+    if (indent > 0) node.properties.style = '--indent:' + indent;
+    if (wrap) node.children = node.children.flatMap((token: any) => token.children?.[0]?.value === ',' ? [token, element('wbr')] : [token]);
+  },
+};
+---
+<Code code={code} lang={lang as any} theme="css-variables" wrap={wrap} class:list={[{ 'lesson-lines': lines.some(Boolean), 'lesson-wrap': wrap }]} transformers={[transformer]} />

@@ -3,7 +3,8 @@ import { execFileSync } from 'node:child_process';
 import { copyFileSync, existsSync, mkdirSync, readFileSync, writeFileSync, mkdtempSync, rmSync } from 'node:fs';
 import { join } from 'node:path';
 import { git, gitBlob } from './git.mjs';
-import { admitJournalCatalog, verifyJourneyEvidence, verifyJourneyManifest } from '../journal-journey.mjs';
+import { admitJournalCatalog, verifyDecisionCases, verifyJourneyEvidence, verifyJourneyManifest } from '../journal-journey.mjs';
+import { admitRunnable, admitTutorials, skeletonCosts } from '../tutorials.mjs';
 
 const journey = JSON.parse(readFileSync('docs/journal/checkout-journey.json', 'utf8'));
 const fieldGuide = JSON.parse(readFileSync('docs/journal/field-guide-journeys.json', 'utf8'));
@@ -24,6 +25,12 @@ try {
   if (git(root, ['rev-parse', 'FETCH_HEAD']) !== evidenceRevision) throw Error('Unexpected journey evidence revision');
   const evidence = verifyJourneyEvidence(journey, path => gitBlob(root, evidenceRevision, path));
   console.log('Journey evidence verified at ' + evidenceRevision.slice(0, 7) + ': ' + evidence.files + ' files, ' + evidence.cases + ' cases.');
+  // The other journeys, the runnable projects and the skeleton costs are at the commit of the Journal itself.
+  const pinned = path => gitBlob(root, revision, path);
+  const decisions = verifyDecisionCases(fieldGuide, pinned);
+  console.log('Decision cases verified at ' + revision.slice(0, 7) + ': ' + decisions.files + ' files, ' + decisions.records + ' records of observations.');
+  const runnable = admitRunnable(JSON.parse(readFileSync('docs/journal/runnable.json', 'utf8')), revision, pinned);
+  const skeletons = skeletonCosts(String(pinned('labs/ecosystem-integration/skeletons/README.md')));
   const cwd = join(root, 'journal');
   const env = {};
   for (const key of ['PATH','HOME','HTTPS_PROXY','HTTP_PROXY','NO_PROXY','https_proxy','http_proxy','no_proxy','npm_config_cache','NODE_EXTRA_CA_CERTS']) {
@@ -64,6 +71,8 @@ try {
       });
   }
   writeFileSync('generated-journal.json',JSON.stringify(admitJournalCatalog(catalog, journey, fieldGuide, revision)));
+  const tutorials = admitTutorials(JSON.parse(readFileSync(join(dist, 'tutorials.json'), 'utf8')), catalog, revision);
+  writeFileSync('generated-tutorials.json', JSON.stringify({ revision, tutorials, runnable, skeletons }));
 } finally {
   rmSync(root, {recursive:true,force:true});
 }

@@ -1,0 +1,235 @@
+{
+  "schemaVersion": "0.1",
+  "projects": [
+    {
+      "path": "01-first-app",
+      "kind": "application",
+      "needs": [
+        "PHP 8.4+",
+        "Composer",
+        "kcli"
+      ],
+      "title": {
+        "en": "The first application",
+        "pt-BR": "A primeira aplicação"
+      },
+      "summary": {
+        "en": "What kcli new writes: a health check and a flow that HTTP and the console call, with its tests.",
+        "pt-BR": "O que o kcli new escreve: uma verificação de saúde e um fluxo que o HTTP e o console chamam, com os testes."
+      },
+      "run": [
+        "composer install",
+        "kcli serve"
+      ]
+    },
+    {
+      "path": "02-place-order",
+      "kind": "application",
+      "needs": [
+        "PHP 8.4+",
+        "Composer",
+        "kcli"
+      ],
+      "title": {
+        "en": "An order with a catalog",
+        "pt-BR": "Um pedido com catálogo"
+      },
+      "summary": {
+        "en": "A second flow, from kcli make:flow. It refuses a product that is not in the catalog and answers with the price.",
+        "pt-BR": "Um segundo fluxo, do kcli make:flow. Ele recusa um produto fora do catálogo e responde com o preço."
+      },
+      "run": [
+        "composer install",
+        "kcli serve"
+      ]
+    },
+    {
+      "path": "03-rest-api",
+      "kind": "application",
+      "needs": [
+        "PHP 8.4+",
+        "Composer",
+        "kcli"
+      ],
+      "title": {
+        "en": "A REST API and its contract",
+        "pt-BR": "Uma API REST e seu contrato"
+      },
+      "summary": {
+        "en": "Pages, ETags, 304 and 412 from kcli make:resource, and the OpenAPI document of every route.",
+        "pt-BR": "Páginas, ETag, 304 e 412 do kcli make:resource, e o documento OpenAPI de todas as rotas."
+      },
+      "run": [
+        "composer install",
+        "kcli serve"
+      ]
+    },
+    {
+      "path": "04-auth",
+      "kind": "application",
+      "needs": [
+        "PHP 8.4+",
+        "Composer",
+        "kcli"
+      ],
+      "title": {
+        "en": "An API that asks who is calling",
+        "pt-BR": "Uma API que pergunta quem chama"
+      },
+      "summary": {
+        "en": "API keys and a policy guard the routes that write. Without a key the answer is 401, and without the role it is 403.",
+        "pt-BR": "Chaves de API e uma política guardam as rotas que escrevem. Sem chave a resposta é 401, e sem o papel é 403."
+      },
+      "run": [
+        "composer install",
+        "cp .env.example .env",
+        "kcli serve"
+      ]
+    },
+    {
+      "path": "05-data",
+      "kind": "application",
+      "needs": [
+        "PHP 8.4+",
+        "Composer",
+        "kcli"
+      ],
+      "title": {
+        "en": "The same API on a database",
+        "pt-BR": "A mesma API em um banco de dados"
+      },
+      "summary": {
+        "en": "A migration, an entity and a store on the session of KaririCode ORM, built by the container.",
+        "pt-BR": "Uma migração, uma entidade e um repositório na sessão do KaririCode ORM, montados pelo container."
+      },
+      "run": [
+        "composer install",
+        "kcli migrate",
+        "kcli serve"
+      ]
+    },
+    {
+      "path": "06-bookshop",
+      "kind": "application",
+      "needs": [
+        "PHP 8.4+",
+        "Composer",
+        "kcli"
+      ],
+      "title": {
+        "en": "The bookshop of the tutorial",
+        "pt-BR": "A livraria do tutorial"
+      },
+      "summary": {
+        "en": "The seven chapters together: orders priced from a catalog in a database, and a policy for the writes.",
+        "pt-BR": "Os sete capítulos juntos: pedidos com o preço de um catálogo no banco, e uma política para as escritas."
+      },
+      "run": [
+        "composer install",
+        "cp .env.example .env",
+        "kcli migrate",
+        "kcli serve"
+      ]
+    },
+    {
+      "path": "labs/orm-stock-reservation",
+      "kind": "lab",
+      "needs": [
+        "Docker"
+      ],
+      "title": {
+        "en": "The last unit on PostgreSQL",
+        "pt-BR": "A última unidade no PostgreSQL"
+      },
+      "summary": {
+        "en": "Reserve stock, repeat the request, and force a failure after the flush. Stock, reservation and event change together or not at all.",
+        "pt-BR": "Reserve estoque, repita o pedido e force uma falha depois do flush. Estoque, reserva e evento mudam juntos ou não mudam."
+      },
+      "run": [
+        "docker compose run --build --rm -T app php bin/reservation.php init",
+        "docker compose run --rm -T app php bin/reservation.php reserve order-101 2",
+        "docker compose run --rm -T app php bin/reservation.php status"
+      ]
+    },
+    {
+      "path": "labs/discovered-services",
+      "kind": "lab",
+      "needs": [
+        "PHP 8.4+",
+        "Composer"
+      ],
+      "title": {
+        "en": "Scan in development, compile for production",
+        "pt-BR": "Varra no desenvolvimento, compile para a produção"
+      },
+      "summary": {
+        "en": "The same checkout built from a scan of src/ and from the compiled container, and a comparison of what each one received.",
+        "pt-BR": "O mesmo checkout montado pela varredura de src/ e pelo container compilado, e a comparação do que cada um recebeu."
+      },
+      "run": [
+        "composer install --no-interaction --no-plugins --no-scripts",
+        "composer test"
+      ]
+    },
+    {
+      "path": "labs/books-http-mcp",
+      "kind": "lab",
+      "needs": [
+        "PHP 8.4+",
+        "Composer"
+      ],
+      "title": {
+        "en": "One shop for HTTP and for a model",
+        "pt-BR": "Uma loja para o HTTP e para um modelo"
+      },
+      "summary": {
+        "en": "The process dies before and after the commit, the call repeats, and the shop has one book. The MCP side runs on kariricode/mcp, which has no release yet.",
+        "pt-BR": "O processo morre antes e depois do commit, a chamada se repete, e a loja tem um livro. O lado MCP usa o kariricode/mcp, que ainda não tem versão publicada."
+      },
+      "run": [
+        "composer install --no-interaction --no-plugins --no-scripts",
+        "composer test"
+      ]
+    },
+    {
+      "path": "labs/ecosystem-integration",
+      "kind": "lab",
+      "needs": [
+        "Docker"
+      ],
+      "title": {
+        "en": "The ecosystem in one application",
+        "pt-BR": "O ecossistema em uma aplicação"
+      },
+      "summary": {
+        "en": "One sealed configuration starts the providers together, and real servers stop and come back under them.",
+        "pt-BR": "Uma configuração selada inicia os provedores juntos, e servidores reais param e voltam por baixo deles."
+      },
+      "run": [
+        "bin/lab build",
+        "bin/lab test"
+      ]
+    },
+    {
+      "path": "labs/ecosystem-integration/skeletons",
+      "kind": "lab",
+      "needs": [
+        "Linux",
+        "PHP-FPM",
+        "Valgrind"
+      ],
+      "title": {
+        "en": "Three skeletons, two endpoints",
+        "pt-BR": "Três esqueletos, dois endpoints"
+      },
+      "summary": {
+        "en": "What an application of KaririCode, Symfony and Laravel costs before your code does anything, and the commands that measure it.",
+        "pt-BR": "Quanto custa uma aplicação KaririCode, Symfony e Laravel antes de o seu código fazer algo, e os comandos que medem."
+      },
+      "run": [
+        "bin/skeletons.sh 5.6.0 /tmp/skeletons",
+        "php bin/skeletons.php check /tmp/skeletons"
+      ]
+    }
+  ]
+}

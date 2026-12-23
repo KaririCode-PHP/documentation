@@ -10,13 +10,13 @@ const journal=home+'journal/';
 const path=Astro.url.pathname;
 const destinations=[
   [t('Product','Produto'), [['Framework',home],[t('Libraries','Bibliotecas'),home+'libraries/'],[t('Commands','Comandos'),home+'commands/'],[t('Installation','Instalação'),home+'#getting-started']]],
-  [t('Learn','Aprender'), [['Journal',journal],[t('Tutorials','Tutoriais'),journal+'#tutorials'],[t('API and CLI example','Exemplo de API e CLI'),home+'#pricing']]],
+  [t('Learn','Aprender'), [['Journal',journal],[t('Build a bookshop','Construa uma livraria'),journal+'bookshop/'],[t('Projects to run','Projetos para rodar'),journal+'#run'],[t('Problems to study','Problemas para estudar'),journal+'#tutorials']]],
   [t('Engineering','Engenharia'), [[t('Architecture','Arquitetura'),'/centers/architecture/'],[t('Dependencies','Dependências'),'/architecture-explorer/'],[t('Observatory','Observatório'),'/centers/observatory/']]],
   [t('Open source','Projeto aberto'), [[t('Component index','Índice de componentes'),home+'#component-index'],[t('Portal source','Código do portal'),'https://github.com/KaririCode-PHP/documentation'],[t('Examples','Exemplos'),'https://github.com/KaririCode-PHP/examples']]],
 ] as [string,string[][]][];
 ---
 <footer class="kc-site-footer">
-  <div class="kc-container">
+  <div class="kc-container not-content">
     {(path===home||path===journal) && <nav class="product-map" aria-label={t('Explore the portal','Explorar o portal')}>
       {destinations.map(([title,links])=><div><strong>{title}</strong>{links.map(([label,href])=><a href={href}>{label}</a>)}</div>)}
     </nav>}

@@ -1,0 +1,127 @@
+---
+/* One block of a tutorial: a text, or a panel with what the reader runs, writes or sees. The data is what
+   Examples exports at the pinned commit. `highlight` marks the lines that contain one of its texts, `wrap`
+   breaks long lines of code, and `bare` leaves out the bar of a command that sits inside a card. */
+import StitchIcon from './StitchIcon.astro';
+import Snippet from './Snippet.astro';
+import { editLines, editResult, httpAnswer, statusTone } from '../../tutorials.mjs';
+
+const { block, pt, highlight = [], wrap = false, bare = false } = Astro.props;
+const t = (en: string, br: string) => pt ? br : en;
+const language = (path: string) => /\.php$/.test(path) ? 'php' : /\.xml/.test(path) ? 'xml' : /\.json$/.test(path) ? 'json' : /\.env/.test(path) ? 'dotenv' : 'plaintext';
+for (const text of highlight) if (!block.code.includes(text)) throw Error('Nothing to mark in ' + block.path + ': ' + text);
+const marked = (code: string) => highlight.length
+  ? code.split('\n').map((line) => highlight.some((text: string) => line.includes(text)) ? { class: 'lesson-marked' } : undefined) : [];
+const EDITED = { '+': { class: 'lesson-added', role: 'insertion' }, '-': { class: 'lesson-removed', role: 'deletion' } } as Record<string, { class: string; role: string }>;
+
+const { type, path } = block;
+const answer = type === 'command' ? httpAnswer(block.output?.code) : null;
+const name = path ?? ({ command: 'Terminal', server: t('Server terminal', 'Terminal do servidor'), log: t('Server log', 'Log do servidor') } as Record<string, string>)[type];
+const action = type === 'file' ? (block.replace ? t('replace the file', 'substitua o arquivo') : t('new file', 'arquivo novo'))
+  : ({ edit: t('change the file', 'altere o arquivo'), look: t('excerpt', 'trecho'), server: t('leave it running', 'deixe aberto') } as Record<string, string>)[type];
+const icon = type === 'command' || type === 'server' ? 'terminal' : type === 'log' ? 'monitoring' : 'code';
+const copies = type === 'command' || type === 'server' || type === 'file';
+const places = type === 'edit'
+  ? block.places.map((place: string) => ({ code: editLines(place).map(({ text }) => text).join('\n'), lang: language(path), lines: editLines(place).map(({ mark }) => EDITED[mark]), copy: editResult(place) }))
+  : bare ? [{ code: block.code, lang: 'bash', wrap: true, copy: block.code }] : [];
+const copyPlace = bare ? t('Copy the commands', 'Copiar os comandos') : t('Copy the new lines', 'Copiar as linhas novas') + ': ' + path;
+---
+{type === 'prose' ? <Fragment set:html={block.html} />
+: type === 'figure' ? <div class="lesson-figure not-content"><Snippet code={block.code} /></div>
+: <figure class="lesson-panel not-content" data-block={type}>
+  {!bare && <figcaption class="lesson-bar">
+    <span class="lesson-name"><StitchIcon name={icon} size={17} /><span>{name}</span></span>
+    {action && <span class="lesson-action">{action}</span>}
+    {copies && <button type="button" class="lesson-copy" data-lesson-copy="" aria-label={t('Copy', 'Copiar') + ': ' + name} hidden><StitchIcon name="content_copy" size={16} /><span role="status">{t('Copy', 'Copiar')}</span></button>}
+  </figcaption>}
+  {places.map(({ copy, ...place }: any) => <div class="lesson-place">
+    <Snippet {...place} />
+    {copy !== '' && <button type="button" class="lesson-copy" data-lesson-copy={copy} aria-label={copyPlace} hidden><StitchIcon name="content_copy" size={16} /><StitchIcon name="check" size={16} /><span class="sr-only" role="status"></span></button>}
+  </div>)}
+  {places.length === 0 && <Snippet code={block.code} lang={type === 'command' || type === 'server' ? 'bash' : block.lang === 'text' ? 'plaintext' : block.lang} wrap={wrap || type === 'command' || type === 'server'} lines={marked(block.code)} />}
+  {type === 'command' && (block.output || block.exit !== 0) && <div class="lesson-answer">
+    <div class="lesson-bar">
+      <span class="lesson-name">{answer ? t('Answer', 'Resposta') : t('Output', 'Saída')}</span>
+      {answer && <span class="lesson-status" data-tone={statusTone(answer.status)}>{answer.status} {answer.reason}</span>}
+      {block.exit !== 0 && <span class="lesson-status" data-tone="refused">{t('exit code', 'código de saída')} {block.exit}</span>}
+    </div>
+    {answer ? <>
+      <Snippet code={answer.head} lang="http" wrap />
+      {answer.body && <Snippet code={answer.body} lang="json" wrap />}
+    </> : block.output && <Snippet code={block.output.code} lang={block.output.lang === 'text' ? 'plaintext' : block.output.lang} wrap />}
+  </div>}
+</figure>}
+
+<style is:global>
+  .lesson-panel,.lesson-figure {
+    --astro-code-foreground:#dbe4e4;--astro-code-background:transparent;--astro-code-token-constant:#aad3ff;--astro-code-token-string:#95d4b3;
+    --astro-code-token-string-expression:#95d4b3;--astro-code-token-comment:#a3adad;--astro-code-token-keyword:#ffc671;--astro-code-token-parameter:#dbe4e4;
+    --astro-code-token-function:#dbe4e4;--astro-code-token-punctuation:#a3adad;--astro-code-token-link:#aad3ff;
+    min-width:0;margin-inline:0;border:1px solid var(--kc-outline-variant);border-radius:12px;overflow:hidden;background:#071010;color:#dbe4e4;
+  }
+  .lesson-bar {display:flex;align-items:center;flex-wrap:wrap;gap:.3rem .6rem;box-sizing:border-box;min-height:2.75rem;padding:.35rem .5rem .35rem .9rem;background:var(--kc-surface-container);color:var(--kc-on-surface);border-bottom:1px solid var(--kc-outline-variant);font:500 13px/1.4 var(--kc-font-mono)}
+  .lesson-bar .kc-icon {color:var(--kc-secondary)}
+  .lesson-name {display:inline-flex;gap:.6rem;min-width:0;overflow-wrap:anywhere}
+  .lesson-name>span {min-width:0}
+  .lesson-action {color:var(--kc-on-surface-variant);font:500 12px/1.4 var(--kc-font-body)}
+  .lesson-copy {display:inline-flex;align-items:center;gap:.4rem;min-height:2rem;margin-inline-start:auto;padding:.2rem .6rem;border:1px solid transparent;border-radius:6px;background:transparent;color:var(--kc-primary);font:600 13px/1.2 var(--kc-font-body);cursor:pointer}
+  .lesson-copy .kc-icon {color:inherit}
+  .lesson-copy:hover {border-color:currentColor}
+  .lesson-copy[hidden] {display:none}
+  .lesson-panel pre,.lesson-figure pre {margin:0;padding:.9rem 1.1rem;border:0;border-radius:0;font:450 13px/1.7 var(--kc-font-mono);tab-size:4}
+  .lesson-panel pre code,.lesson-figure pre code {font:inherit;color:inherit;background:none;padding:0}
+  .lesson-panel :is(pre,button):focus-visible,.lesson-figure pre:focus-visible {outline:2px solid #ffc671;outline-offset:-3px}
+  .lesson-answer>.lesson-bar {border-top:1px solid var(--kc-outline-variant)}
+  .lesson-answer pre+pre {padding-top:0}
+  .lesson-status {margin-inline-start:auto;padding:.2rem .6rem;border-radius:99px;font:600 12px/1.4 var(--kc-font-mono);background:var(--kc-primary-container);color:var(--kc-on-primary-container)}
+  .lesson-status[data-tone=done] {background:var(--kc-secondary-container);color:#aeeecb}
+  .lesson-status[data-tone=same] {background:var(--kc-tertiary-container);color:var(--kc-on-tertiary-container)}
+  :root[data-theme=light] .lesson-status[data-tone=done] {color:var(--kc-on-secondary-container)}
+  /* The button that copies the new lines has a column of its own, so it never covers the code. */
+  .lesson-place {display:grid;grid-template-columns:minmax(0,1fr) auto}
+  .lesson-place+.lesson-place {border-top:1px dashed #455959}
+  .lesson-place>.lesson-copy {align-self:start;justify-content:center;width:2.25rem;min-height:2.25rem;margin:.35rem;padding:0;color:#ffc671}
+  .lesson-place>.lesson-copy .kc-icon:nth-child(2),.lesson-place>.lesson-copy[data-done] .kc-icon:first-child {display:none}
+  .lesson-place>.lesson-copy[data-done] .kc-icon:nth-child(2) {display:block}
+  /* The lines are the rows of a grid: one that stands out takes the whole width, and one that wraps continues
+     two columns after its own indentation. */
+  :is(.lesson-lines,.lesson-wrap) code {display:grid}
+  .lesson-lines:not(.lesson-wrap) code {min-width:max-content}
+  .lesson-wrap code {grid-template-columns:minmax(0,1fr)}
+  :is(.lesson-lines,.lesson-wrap) .line {position:relative;min-height:1.7em}
+  .lesson-wrap .line {--hang:calc((var(--indent,0) + 2)*1ch);padding-inline-start:var(--hang);text-indent:calc(-1*var(--hang));overflow-wrap:anywhere}
+  .lesson-whole {white-space:nowrap}
+  .lesson-lines .line {padding-inline:1.4rem .5rem;margin-inline:-1.1rem}
+  .lesson-lines.lesson-wrap .line {padding-inline-start:calc(1.4rem + var(--hang))}
+  .lesson-added {background:#12533a80}
+  .lesson-removed {background:#ffb4ab1f;opacity:.8;user-select:none}
+  .lesson-added::before,.lesson-removed::before {position:absolute;left:.5rem;color:#95d4b3;content:'+'}
+  .lesson-removed::before {color:#ffb4ab;content:'-'}
+  .lesson-marked {background:#ffc67124;box-shadow:inset 3px 0 #ffc671}
+  @media(max-width:30rem){
+    .lesson-panel pre,.lesson-figure pre {padding:.8rem;font-size:12px}
+    .lesson-lines .line {margin-inline:-.8rem}
+  }
+  @media print {.lesson-copy {display:none!important}}
+</style>
+
+<script>
+  const pt = document.documentElement.lang === 'pt-BR';
+  for (const button of document.querySelectorAll<HTMLButtonElement>('[data-lesson-copy]')) {
+    button.hidden = false;
+    button.addEventListener('click', async () => {
+      const code = button.closest('.lesson-place,.lesson-panel')!.querySelector('pre code')!;
+      const label = button.querySelector('[role=status]')!;
+      const idle = label.classList.contains('sr-only') ? '' : pt ? 'Copiar' : 'Copy';
+      try {
+        await navigator.clipboard.writeText(button.dataset.lessonCopy || code.textContent || '');
+        label.textContent = pt ? 'Copiado' : 'Copied';
+      } catch {
+        window.getSelection()?.selectAllChildren(code);
+        label.textContent = pt ? 'Selecionado' : 'Selected';
+      }
+      button.dataset.done = '';
+      setTimeout(() => { label.textContent = idle; delete button.dataset.done; }, 1800);
+    });
+  }
+</script>

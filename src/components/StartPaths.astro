@@ -1,97 +1,53 @@
 ---
+/* The first minutes, with the blocks that the first chapter of the tutorial records. */
 import StitchIcon from './StitchIcon.astro';
-import { source } from '../../directory.mjs';
+import LessonBlock from './LessonBlock.astro';
+import evidence from '../../generated-tutorials.json';
+import { recorded } from '../../tutorials.mjs';
+
 const { pt } = Astro.props;
-const t = (en:string, br:string) => pt ? br : en;
+const t = (en: string, br: string) => pt ? br : en;
 const home = pt ? '/pt-br/' : '/';
+const tutorial = evidence.tutorials.find(({ locale }) => locale === (pt ? 'pt-BR' : 'en'))!;
+const [first] = tutorial.chapters;
+const block = (type: string, ...marks: string[]) => recorded(tutorial, first.slug, type, ...marks);
+const quiet = (command: any) => ({ ...command, output: undefined });
 const steps = [
-  [t('Create a project','Crie um projeto'),
-   t('Use PHP 8.4 and Composer in an empty directory. Keep this terminal running.','Use PHP 8.4 e Composer em uma pasta vazia. Mantenha este terminal aberto.'),
-   'composer require --dev kariricode/cli:5.3.1\nvendor/bin/kcli new demo --install\ncd demo\n../vendor/bin/kcli serve'],
-  [t('Send the same input twice','Envie os mesmos dados duas vezes'),
-   t('Open a second terminal in the original directory. Compare the two responses.','Abra outro terminal na pasta inicial. Compare as duas respostas.'),
-   `cd demo
-php bin/console subscribe maria@example.com Maria
-curl -sS http://127.0.0.1:8000/subscriptions -H 'Content-Type: application/json' -d '{"email":"maria@example.com","name":"Maria"}'`],
-];
+  [t('Install the command line', 'Instale a linha de comando'), t('kcli doctor checks your machine before you create anything.', 'O kcli doctor examina a máquina antes de você criar qualquer coisa.'),
+    [quiet(block('command', 'composer global require'))]],
+  [t('Create the application and serve it', 'Crie a aplicação e inicie o servidor'), t('It comes with a first flow, its routes and tests that pass.', 'Ela já vem com um primeiro fluxo, as rotas e testes que passam.'),
+    [quiet(block('command', 'kcli new')), block('server')]],
+  [t('Call it over HTTP', 'Chame por HTTP'), t('In another terminal, with spaces and capitals on purpose.', 'Em outro terminal, com espaços e maiúsculas de propósito.'),
+    [block('command', 'curl', 'MARIA@Example.com')]],
+  [t('Call it in the terminal', 'Chame no terminal'), t('The same flow cleans and checks the input, so the answer is the same.', 'O mesmo fluxo limpa e confere a entrada, então a resposta é a mesma.'),
+    [block('command', 'bin/console subscribe')]],
+] as [string, string, any[]][];
 ---
-<section class="kc-container start-paths" id="paths">
+<section class="kc-container start-paths" id="paths" aria-labelledby="start-title">
   <div class="section-heading" id="getting-started">
-    <span class="section-marker">{t('01 / Get started','01 / Primeiros passos')}</span>
-    <h2>{t('Run your first flow','Execute o primeiro fluxo')}</h2>
-    <p>{t('The starter sends a subscription through one PHP flow. The command reads arguments. The HTTP endpoint reads JSON. Both use the same validation rules.',
-      'O projeto inicial processa uma inscrição em um único fluxo PHP. O comando lê argumentos e a API recebe JSON. Ambos usam as mesmas regras de validação.')}</p>
+    <span class="section-marker">{t('01 / Get started', '01 / Primeiros passos')}</span>
+    <h2 id="start-title">{t('From nothing to an application that answers', 'Do zero a uma aplicação que responde')}</h2>
+    <p>{t('You need PHP 8.4 or newer and Composer 2, on Linux, macOS or WSL.', 'Você precisa do PHP 8.4 ou mais novo e do Composer 2, em Linux, macOS ou WSL.')}</p>
   </div>
-  <div class="terminals">
-    {steps.map(([title,body,command],i)=>(
-      <article class="path-card">
-        <span class="section-marker">Terminal {i+1}</span>
-        <h3>{title}</h3><p>{body}</p>
-        <div class="path-command"><code>{command}</code>
-          <button type="button" data-copy-command aria-label={t('Copy terminal ','Copiar terminal ')+(i+1)}>
-            <StitchIcon name="content_copy" size={17}/><span role="status" class="sr-only"></span>
-          </button>
-        </div>
-      </article>
-    ))}
-  </div>
-  <div class="outcome">
-    <strong>{t('Expected from both','Resultado nos dois canais')}</strong>
-    <code>{'{"email":"maria@example.com","name":"Maria"}'}</code>
-    <p>{t('Now change the email to invalid. HTTP returns 422. The flow rejects the input before the business stage runs.',
-      'Agora troque o e-mail por invalid. A API retorna 422. O fluxo rejeita a entrada antes de executar a regra de negócio.')}</p>
-  </div>
-  <details class="next">
-    <summary>{t('How to add a stock reservation flow','Como adicionar um fluxo de reserva de estoque')}</summary>
-    <p>{t('From demo, generate the input, adapters and test. The generated handler echoes the input. Implement stock checks and persistence before accepting reservations.',
-      'Dentro de demo, gere a entrada, os adaptadores e o teste. O método gerado devolve os dados recebidos. Implemente a verificação do saldo e a persistência antes de aceitar reservas.')}</p>
-    <div class="path-command"><code>../vendor/bin/kcli make:flow ReserveStock --fields=sku:string,quantity:int --http=POST:/reservations --console=stock:reserve</code>
-      <button type="button" data-copy-command aria-label={t('Copy generator command','Copiar comando de geração')}><StitchIcon name="content_copy" size={17}/><span role="status" class="sr-only"></span></button>
-    </div>
-    <p>{t('With kcli 5.3.1, chain this route before the final semicolon in config/routes.php.','Com o kcli 5.3.1, encadeie esta rota antes do ponto e vírgula final de config/routes.php.')}</p>
-    <div class="path-command"><code>{String.raw`->post('/reservations', \App\Flow\ReserveStock\ReserveStockHttp::class)`}</code></div>
-    <p>{t('Add this item to the array in config/commands.php.','Adicione este item ao array de config/commands.php.')}</p>
-    <div class="path-command"><code>{String.raw`\App\Flow\ReserveStock\ReserveStockConsole::create(),`}</code></div>
-    <p>{t('Run the generated tests with','Execute os testes gerados com')} <code>vendor/bin/phpunit</code>. {t('Then try','Depois execute')} <code>php bin/console stock:reserve ABC 2</code>.</p>
-    <p>{t('The kernel registers all providers before booting any of them. Preparation validates the input, then the pipeline calls ReserveStockFlow::handle. HTTP and console adapters encode the result.',
-      'O núcleo registra todos os provedores antes de inicializá-los. A preparação valida a entrada e o pipeline chama ReserveStockFlow::handle. Cada adaptador formata a resposta.')}</p>
-    <a class="product-link" href={source('framework')+'/src/Integration'}>{t('See the console, queue, GraphQL, gRPC, WebSocket and telemetry adapters','Ver adaptadores de console, fila, GraphQL, gRPC, WebSocket e telemetria')}</a>
-  </details>
+  <ol class="start-steps">{steps.map(([title, body, blocks], index) => <li>
+    <h3><span class="lesson-number" aria-hidden="true">{index + 1}</span>{title}</h3>
+    <p>{body}</p>
+    {blocks.map((item) => <LessonBlock block={item} pt={pt} />)}
+  </li>)}</ol>
   <div class="next-links">
-    <a class="product-link" href={home+'commands/'}>kcli &amp; DevKit <StitchIcon name="arrow_forward" size={16}/></a>
-    <a class="product-link" href="#manual-installation">{t('Manual installation and API','Instalação manual e API')}</a>
-    <a class="product-link" href={home+'libraries/#orm'}>{t('Add persistence with ORM','Adicionar persistência com ORM')}</a>
+    <a class="kc-button kc-button-primary" href={tutorial.chapters[1].url}>{t('Now write a rule', 'Agora escreva uma regra')}<StitchIcon name="arrow_forward" size={18} /></a>
+    <a class="product-link" href={first.url}>{t('This step with every explanation', 'Este passo com todas as explicações')}</a>
+    <a class="product-link" href={home + 'commands/'}>{t('Every kcli and kcode command', 'Todos os comandos do kcli e do kcode')}</a>
+    <a class="product-link" href="#manual-installation">{t('Install by hand', 'Instalar à mão')}</a>
   </div>
 </section>
+
 <style>
-  .terminals {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1rem;margin-block:1.25rem}
-  .path-command {align-items:flex-start;white-space:normal}
-  .path-command code,.outcome code {white-space:pre-wrap;overflow-wrap:anywhere;font-size:.84rem}
-  .path-command button {min-width:44px;min-height:44px}
-  .outcome {padding:1rem 1.25rem;border-left:3px solid var(--kc-secondary);background:var(--kc-surface-low)}
-  .outcome code {display:block;color:var(--kc-secondary);margin-block:.35rem}
-  .next {margin-block:1rem;overflow-wrap:anywhere}
-  .next summary {cursor:pointer;font-weight:700;padding-block:.65rem}
-  .next p,.next ul {margin-block:.8rem}
-  .next-links {display:flex;flex-wrap:wrap;gap:.25rem 1.5rem}
-  @media(max-width:54rem){.terminals{grid-template-columns:minmax(0,1fr)}}
+  .start-steps {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:26px 24px;margin:24px 0 0;padding:0;list-style:none}
+  .start-steps li {display:flex;flex-direction:column;gap:10px;min-width:0}
+  .start-steps h3 {display:flex;align-items:center;gap:10px;font:750 19px/1.3 var(--kc-font-display)}
+  .start-steps p {font:400 15px/1.5 var(--kc-font-body);color:var(--kc-on-surface-variant)}
+  .next-links {display:flex;flex-wrap:wrap;align-items:center;gap:10px 24px;margin-top:22px}
+  .next-links .product-link {align-self:center}
+  @media(max-width:56rem){.start-steps {grid-template-columns:minmax(0,1fr)}}
 </style>
-<script>
-  for(const button of document.querySelectorAll<HTMLButtonElement>('[data-copy-command]')) {
-    button.addEventListener('click',async()=>{
-      const label=button.querySelector<HTMLElement>('[role=status]')!;
-      const code=button.parentElement!.querySelector('code')!;
-      const pt=document.documentElement.lang==='pt-BR';
-      try {
-        await navigator.clipboard.writeText(code.textContent??'');
-        label.textContent=pt?'Copiado':'Copied';
-      } catch {
-        const selection=window.getSelection();
-        selection?.selectAllChildren(code);
-        label.textContent=pt?'Selecionado':'Selected';
-      }
-      label.className='copy-result';
-      setTimeout(()=>{label.textContent='';label.className='sr-only'},1800);
-    })
-  }
-</script>

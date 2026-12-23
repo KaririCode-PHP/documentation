@@ -1,0 +1,102 @@
+---
+/* The bookshop of the tutorial in five requests: what the caller sends, what the application answers and the
+   code that decides it. Every request, answer and file is the one that its chapter records. */
+import StitchIcon from './StitchIcon.astro';
+import LessonBlock from './LessonBlock.astro';
+import evidence from '../../generated-tutorials.json';
+import { httpAnswer, method, recorded, statusTone } from '../../tutorials.mjs';
+
+const { pt } = Astro.props;
+const t = (en: string, br: string) => pt ? br : en;
+const tutorial = evidence.tutorials.find(({ locale }) => locale === (pt ? 'pt-BR' : 'en'))!;
+const rule = method(recorded(tutorial, 'orders', 'file', 'src/Flow/PlaceOrder/PlaceOrderFlow.php'), 'handle');
+const situations = [
+  {
+    sends: t('Twelve copies of a book', 'Doze exemplares'),
+    request: recorded(tutorial, 'orders', 'command', '"quantity": 12'),
+    code: rule, lines: ['$total = ', 'intdiv('], chapter: 'orders',
+    decides: t('Your rule reads the price from the catalog and takes 10% off ten copies or more. It is a plain PHP method: it knows nothing of HTTP or of the console, and both call it.',
+      'A sua regra lê o preço no catálogo e dá 10% de desconto a partir de dez exemplares. É um método PHP comum: ele não sabe nada de HTTP nem de console, e os dois o chamam.'),
+  },
+  {
+    sends: t('A wrong email, no copies', 'E-mail errado, zero exemplares'),
+    request: recorded(tutorial, 'first-rule', 'command', '"quantity": 0'),
+    code: recorded(tutorial, 'first-rule', 'look', 'PlaceOrderInput.php'), lines: ['#[Validate'], chapter: 'first-rule',
+    decides: t('Each field of the input says what it has to be. Both errors come back at once, each with a pointer to its field, and your rule never runs.',
+      'Cada campo da entrada diz o que precisa ser. Os dois erros voltam juntos, cada um apontando para o seu campo, e a sua regra nem chega a rodar.'),
+  },
+  {
+    sends: t('An unknown book', 'Livro desconhecido'),
+    request: recorded(tutorial, 'orders', 'command', '"book": 99'),
+    code: rule, lines: ['?? throw'], chapter: 'orders',
+    decides: t('The rule throws one exception. The application turns it into a 404 in the same format as every other refusal, RFC 9457.',
+      'A regra lança uma exceção. A aplicação a transforma em um 404 no mesmo formato de todas as outras recusas, o da RFC 9457.'),
+  },
+  {
+    sends: t('An outdated price edit', 'Edição desatualizada'),
+    request: recorded(tutorial, 'rest-resource', 'command', 'If-Match', '4990'),
+    code: recorded(tutorial, 'rest-resource', 'command', 'make:resource'), lines: [], chapter: 'rest-resource',
+    decides: t('You write no line for this one. The resource that the command line generates compares the version that was edited with the stored one, and nobody erases the change of another person without knowing.',
+      'Para esta você não escreve nenhuma linha. O recurso que a linha de comando gera compara a versão editada com a guardada, e ninguém apaga a mudança de outra pessoa sem saber.'),
+  },
+  {
+    sends: t('An editor who deletes', 'Um editor que exclui'),
+    request: recorded(tutorial, 'access', 'command', 'DELETE', 'editor-demo-key'),
+    code: method(recorded(tutorial, 'access', 'file', 'src/Auth/BookPolicy.php'), 'evaluateAction'), lines: ["'books.remove'"], chapter: 'access',
+    decides: t('An editor adds and changes books, and only an admin removes them. The policy says it in one line, and the log keeps each decision.',
+      'Um editor acrescenta e altera livros, e só um admin os remove. A política diz isso em uma linha, e o log guarda cada decisão.'),
+  },
+].map((situation) => ({ ...situation, answer: httpAnswer(situation.request.output.code)!, page: tutorial.chapters.find(({ slug }) => slug === situation.chapter)! }));
+---
+<section class="product-band one-rule" id="one-rule" aria-labelledby="one-rule-title">
+  <div class="kc-container">
+    <div class="section-heading">
+      <span class="section-marker">{t('02 / The rule', '02 / A regra')}</span>
+      <h2 id="one-rule-title">{t('You write the rule. The application answers.', 'Você escreve a regra. A aplicação responde.')}</h2>
+      <p>{t('This is the bookshop of the tutorial. Choose what arrives, and see the answer with the code that decided it. These are recorded answers: CI builds the shop, sends each request and compares.',
+        'Esta é a livraria do tutorial. Escolha o que chega e veja a resposta, com o código que a decidiu. São respostas gravadas: a integração contínua monta a loja, envia cada requisição e compara.')}</p>
+    </div>
+    <fieldset class="rule-situations">
+      <legend class="sr-only">{t('What arrives', 'O que chega')}</legend>
+      {situations.map(({ sends, answer }, index) => <label>
+        <input type="radio" name="situation" value={index} checked={index === 0} />
+        <span class="lesson-status" data-tone={statusTone(answer.status)}>{answer.status}</span>{sends}
+      </label>)}
+    </fieldset>
+    {situations.map(({ sends, request, answer, code, lines, decides, page }) => <article class="rule-case" data-status={answer.status}>
+      <h3 class="sr-only">{sends}</h3>
+      <LessonBlock block={request} pt={pt} />
+      <div>
+        <LessonBlock block={code} pt={pt} highlight={lines} wrap />
+        <p>{decides}</p>
+        <a class="product-link" href={page.url}>{t('Build it in chapter ', 'Construa no capítulo ') + (tutorial.chapters.indexOf(page) + 1)}: {page.title}<StitchIcon name="arrow_forward" size={16} /></a>
+      </div>
+    </article>)}
+  </div>
+</section>
+
+<style is:global>
+  .rule-situations {display:flex;flex-wrap:wrap;gap:8px;min-width:0;margin:22px 0 0;padding:0;border:0}
+  .rule-situations label {position:relative;display:inline-flex;align-items:center;gap:10px;min-height:44px;padding:6px 16px 6px 8px;border:1px solid var(--kc-outline-variant);border-radius:99px;background:var(--kc-surface-container);color:var(--kc-on-surface-variant);font:600 14px/1.3 var(--kc-font-body);cursor:pointer}
+  .rule-situations input {position:absolute;inset:0;width:100%;height:100%;margin:0;opacity:0;cursor:pointer}
+  .rule-situations .lesson-status {margin:0}
+  .rule-situations label:hover {color:var(--kc-on-surface);border-color:var(--kc-primary)}
+  .rule-situations label:has(:checked) {border-color:var(--kc-primary);color:var(--kc-on-surface);box-shadow:inset 0 0 0 1px var(--kc-primary)}
+  .rule-situations label:has(:focus-visible) {outline:2px solid var(--kc-primary);outline-offset:3px}
+  .rule-case {display:grid;grid-template-columns:minmax(0,5fr) minmax(0,8fr);align-items:start;gap:18px;margin-top:18px}
+  .rule-case>div {display:flex;flex-direction:column;gap:12px;min-width:0}
+  .rule-case p {max-width:72ch;font:400 16px/1.55 var(--kc-font-body);color:var(--kc-on-surface-variant)}
+  .rule-case .lesson-panel pre {font-size:12px}
+  /* Radio buttons choose the case without a script. A browser without :has() shows the five. */
+  @supports selector(:has(*)) {
+    @media screen {
+      .one-rule:has(input[value='0']:checked) .rule-case:not(:nth-of-type(1)),
+      .one-rule:has(input[value='1']:checked) .rule-case:not(:nth-of-type(2)),
+      .one-rule:has(input[value='2']:checked) .rule-case:not(:nth-of-type(3)),
+      .one-rule:has(input[value='3']:checked) .rule-case:not(:nth-of-type(4)),
+      .one-rule:has(input[value='4']:checked) .rule-case:not(:nth-of-type(5)) {display:none}
+    }
+  }
+  @media(max-width:56rem){.rule-case {grid-template-columns:minmax(0,1fr)}}
+  @media(max-width:46rem){.rule-situations {flex-direction:column;align-items:stretch} .rule-situations label {border-radius:12px}}
+</style>

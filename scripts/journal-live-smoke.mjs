@@ -1,9 +1,10 @@
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 import { parse } from 'parse5';
+import { tutorialPages } from '../tutorials.mjs';
 
-const [origin, file = 'generated-journal.json'] = process.argv.slice(2);
-if (!origin) throw Error('Usage: node scripts/journal-live-smoke.mjs ORIGIN [CATALOG]');
+const [origin, file = 'generated-journal.json', tutorialsFile = 'generated-tutorials.json'] = process.argv.slice(2);
+if (!origin) throw Error('Usage: node scripts/journal-live-smoke.mjs ORIGIN [CATALOG] [TUTORIALS]');
 const base = new URL(origin);
 const local = ['localhost', '127.0.0.1', '[::1]'].includes(base.hostname);
 assert.ok((base.protocol === 'https:' || (local && base.protocol === 'http:')) &&
@@ -59,6 +60,8 @@ async function indexedPaths() {
 
 const catalog = JSON.parse(await readFile(file, 'utf8'));
 assert.ok(Array.isArray(catalog) && catalog.length, 'Expected a non-empty generated Journal catalog');
+const { tutorials } = JSON.parse(await readFile(tutorialsFile, 'utf8'));
+assert.ok(tutorials?.length, 'Expected a tutorial');
 const roots = { en: '/', 'pt-BR': '/pt-br/' };
 for (const [locale, root] of Object.entries(roots)) {
   const entries = catalog.filter((item) => item.locale === locale);
@@ -82,7 +85,19 @@ for (const [locale, root] of Object.entries(roots)) {
       'Incorrect visualizer support: ' + route);
   }
 }
+for (const tutorial of tutorials) {
+  const from = await Promise.all([roots[tutorial.locale], roots[tutorial.locale] + 'journal/'].map(page));
+  const translation = tutorials.find(({ name, locale }) => name === tutorial.name && locale !== tutorial.locale);
+  for (const { url } of tutorial.chapters) assert.ok(from.every((origin) => origin.has('a', 'href', url)), 'Not linked from the home and the index: ' + url);
+  for (const [index, { url }] of tutorialPages(tutorial).entries()) {
+    const chapter = await page(url);
+    assert.ok(chapter.has('html', 'lang', tutorial.locale), 'Wrong language: ' + url);
+    assert.ok(chapter.has('div', 'data-examples-revision', tutorial.revision), 'Wrong Examples revision: ' + url);
+    assert.ok(chapter.has('a', 'href', tutorialPages(translation)[index].url), 'Missing translation link: ' + url);
+  }
+}
 const paths = await indexedPaths();
+for (const { url } of tutorials.flatMap(tutorialPages)) assert.ok(paths.has(url), 'Tutorial page missing from sitemap: ' + url);
 for (const root of Object.values(roots)) assert.ok(paths.has(root + 'journal/'), 'Journal missing from sitemap: ' + root);
 for (const item of catalog) assert.ok(paths.has(roots[item.locale] + 'journal/' + item.key + '/'),
   'Article missing from sitemap: ' + item.key + ' (' + item.locale + ')');
@@ -96,4 +111,4 @@ if (catalog.some((item) => item.copyControls === true)) {
   assert.match(type, /javascript/);
   assert.ok(body.length > 0);
 }
-console.log('Journal smoke passed for ' + catalog.length + ' localized articles at ' + base.origin);
+console.log('Journal smoke passed for ' + catalog.length + ' localized articles and ' + tutorials.flatMap(tutorialPages).length + ' tutorial pages at ' + base.origin);

@@ -7,11 +7,21 @@ import { directories, packages } from './directory.mjs';
 import { legalMetadata } from './legal-pages.mjs';
 import { readFileSync } from 'node:fs';
 import { fitDescription, fitTitle, repoFile } from './site-identity.mjs';
+import { articleMetadata } from './journal-discovery.mjs';
+import { tutorialMetadata, tutorialPages } from './tutorials.mjs';
 import { arfaLabel } from './conformance.mjs';
 import { arfaSummary } from './arfa/summary.mjs';
 
 let modelCache = null;
 const model = () => (modelCache ??= JSON.parse(readFileSync(repoFile('generated-portal-model.json'), 'utf8')));
+let journalCache = null;
+let tutorialsCache = null;
+const journal = () => (journalCache ??= JSON.parse(readFileSync(repoFile('generated-journal.json'), 'utf8')));
+const tutorials = () => (tutorialsCache ??= JSON.parse(readFileSync(repoFile('generated-tutorials.json'), 'utf8')).tutorials);
+
+/** The Journal in one language and in reading order: each tutorial with its chapters, then the articles. */
+export const journalPaths = locale => [...tutorials().filter(tutorial => tutorial.locale === locale).flatMap(tutorialPages), ...journal().filter(article => article.locale === locale)].map(({ url }) => url);
+
 const plural = (n, one, many) => `${n} ${n === 1 ? one : many}`;
 
 /** What the admitted sources declare, e.g. "All 4 components declare ARFA 1.3, level 1 (Core)". */
@@ -116,6 +126,7 @@ export function portalPage(path) {
     return { heading, description, title: fitTitle([heading]), lang: pt ? 'pt-BR' : 'en', type: 'article',
       crumbs: [{name: pt ? 'Início' : 'Home', path: pt ? '/pt-br/' : '/'}, {name: heading, path}] };
   }
+  if (/^\/(?:pt-br\/)?journal\/[a-z0-9-]+\//.test(path)) return articleMetadata(journal(), path) ?? tutorialMetadata(tutorials(), path);
   const legal = Object.hasOwn(legalMetadata, path) ? legalMetadata[path] : null;
   if (legal) {
     const pt = legal.lang === 'pt-BR';

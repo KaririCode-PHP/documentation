@@ -100,19 +100,26 @@ publicado. O grafo de dependências está em [package-lock.json](package-lock.js
 
 ## Engineering Journal
 
-A [KC-JRN-SPEC-001](docs/journal/KC-JRN-SPEC-001.md) define as jornadas de
-System Design. A jornada do checkout publica três episódios em inglês e
-português: `checkout-confirmation`, `checkout-recovery` e `checkout-conflict`.
-O prebuild só os admite se o [manifesto da jornada](docs/journal/checkout-journey.json)
-bater com a evidência fixada no Examples: arquivos citados, SHA-256 do protocolo
-e casos observados. O hub de jornadas e o índice por sintoma ainda são propostas.
+O Journal ([inglês](https://kariricode.org/journal/), [português do
+Brasil](https://kariricode.org/pt-br/journal/)) ensina com o código do
+[Examples](https://github.com/KaririCode-PHP/examples), lido em um commit fixado:
 
-As páginas iniciais destacam os [artigos em inglês](https://kariricode.org/journal/)
-e em [português do Brasil](https://kariricode.org/pt-br/journal/). Os dois usam
-o [código-fonte do Examples](https://github.com/KaririCode-PHP/examples/tree/main/journal);
-edite ali as demonstrações, as traduções e as especificações de fluxo. O
-[catálogo de estudos de engenharia](docs/studies/README.md) reúne a evidência
-reproduzível por trás de alguns tutoriais.
+- **Construa.** O [tutorial](https://github.com/KaririCode-PHP/examples/tree/main/tutorials)
+  é uma página para a aplicação e uma para cada capítulo. A CI do Examples segue o
+  texto a partir de uma pasta vazia e compara cada resposta, e a página inicial mostra
+  blocos do mesmo registro. O [tutorials.mjs](tutorials.mjs) o admite, e o build para
+  quando uma página pede um bloco que não existe mais.
+- **Rode.** O [runnable.json](docs/journal/runnable.json) lista as aplicações e os
+  laboratórios a apresentar. Cada comando precisa ser uma linha do README do projeto.
+- **Estude.** Os artigos comparam duas formas de resolver um problema de produção. A
+  [KC-JRN-SPEC-001](docs/journal/KC-JRN-SPEC-001.md) os define, e o prebuild só os
+  admite se a [jornada do checkout](docs/journal/checkout-journey.json) e os
+  [outros casos](docs/journal/field-guide-journeys.json) baterem com a evidência:
+  arquivos citados, SHA-256 do protocolo e resultados observados. O
+  [catálogo de estudos de engenharia](docs/studies/README.md) reúne a evidência por
+  trás de alguns.
+
+Edite as lições, as demonstrações e as traduções no Examples, nunca aqui.
 
 Depois do merge no Examples, revise as mudanças no script de build, no lockfile,
 no HTML e nos assets de navegador antes de fixar o SHA do merge em

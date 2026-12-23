@@ -105,7 +105,8 @@ export const absolute = path => SITE_URL + (String(path).startsWith('/') ? path 
 
 /** The translated counterpart of a path, or null. */
 export function translationOf(path) {
-  if (/^\/(?:pt-br\/)?(?:journal|libraries)\/(?:[a-z0-9-]+\/)?$/.test(path)) {
+  // A tutorial of the Journal has one more level: its chapters.
+  if (/^\/(?:pt-br\/)?(?:libraries\/(?:[a-z0-9-]+\/)?|journal\/(?:[a-z0-9-]+\/){0,2})$/.test(path)) {
     return path.startsWith('/pt-br/') ? {lang:'en',path:path.slice(6)} : {lang:'pt-BR',path:'/pt-br'+path};
   }
   for (const [en, pt] of TRANSLATED_PAGES) {

@@ -1,11 +1,18 @@
 ---
 import JournalPage from '../../components/JournalPage.astro';
+import TutorialPage from '../../components/TutorialPage.astro';
 import catalog from '../../../generated-journal.json';
+import learning from '../../../generated-tutorials.json';
 export function getStaticPaths() {
   return [
     {params:{slug:undefined}},
-    ...catalog.filter(item=>item.locale==='en').map(article=>({params:{slug:article.key},props:{article}}))
+    ...catalog.filter(item=>item.locale==='en').map(article=>({params:{slug:article.key},props:{article}})),
+    ...learning.tutorials.filter(item=>item.locale==='en').flatMap(tutorial=>[
+      {params:{slug:tutorial.name},props:{tutorial}},
+      ...tutorial.chapters.map(chapter=>({params:{slug:tutorial.name+'/'+chapter.slug},props:{tutorial,chapter}})),
+    ]),
   ];
 }
+const {tutorial,chapter,article} = Astro.props;
 ---
-<JournalPage article={Astro.props.article} />
+{tutorial ? <TutorialPage tutorial={tutorial} chapter={chapter} /> : <JournalPage article={article} />}

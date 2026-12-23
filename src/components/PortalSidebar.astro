@@ -2,12 +2,14 @@
 import navigation from '../../generated-navigation.json';
 import { contextualComponent } from '../../navigation.mjs';
 import { libraryName } from '../../directory.mjs';
+import learning from '../../generated-tutorials.json';
 
 const path = Astro.url.pathname;
 const pt = path.startsWith('/pt-br/');
 const home = pt ? '/pt-br/' : '/';
 const t = (en: string, br: string) => pt ? br : en;
 const context = contextualComponent(path, navigation);
+const tutorial = learning.tutorials.find(item => path.startsWith(item.url));
 const primary = [
   ['Framework', home],
   [t('Libraries', 'Bibliotecas'), home + 'libraries/'],
@@ -32,6 +34,13 @@ const labels: Record<string,string> = {
     <p class="component-name">{libraryName(context.package.split('/').at(-1) ?? context.package)}</p>
     <ul>
       {context.items.map(item => <li><a href={item.link} aria-current={context.active === item.link ? 'page' : undefined}>{pt ? (labels[item.label] ?? item.label) : item.label}</a></li>)}
+    </ul>
+  </nav>}
+  {tutorial && <nav aria-label={t('This tutorial', 'Este tutorial')} data-kc-tutorial-navigation>
+    <p class="sidebar-label">{t('This tutorial', 'Este tutorial')}</p>
+    <ul>
+      <li><a href={tutorial.url} aria-current={path === tutorial.url ? 'page' : undefined}>{tutorial.title}</a></li>
+      {tutorial.chapters.map((chapter, index) => <li><a href={chapter.url} aria-current={path === chapter.url ? 'page' : undefined}>{index + 1}. {chapter.title}</a></li>)}
     </ul>
   </nav>}
 </div>

@@ -1,6 +1,6 @@
 # KC-JRN-SPEC-001 · Jornadas de System Design no KaririCode Journal
 
-**Versão:** 0.3.0 · **Status:** piloto no portal (os três episódios do checkout são artigos do Journal em EN e PT-BR, com navegação entre capítulos); cliente do E02 e D-01 decididos com a coleta KC-JRN-EXP-002; hub de jornadas e índice por sintoma ainda propostos · **Data:** 18/12/2026
+**Versão:** 0.4.0 · **Status:** no portal em EN e PT-BR: o tutorial, os projetos para rodar e os episódios, com navegação entre capítulos; cliente do E02 e D-01 decididos com a coleta KC-JRN-EXP-002; hub de jornadas em página própria ainda proposto · **Data:** 23/12/2026
 **Escopo:** padrão editorial, experiência navegável, contrato de evidência e integração com o portal. Não altera ARFA, a especificação central do KaririCode ou a API do Framework.
 
 ## 1. Decisão
@@ -46,7 +46,7 @@ A prosa dá contexto; números e código recebem links para auditoria. Frases cu
 
 ## 3. Experiência, URLs e estados
 
-**Hub:** entrada “Seguir uma jornada” e entrada “Encontrar meu problema”. Exemplo proposto: `/pt-br/journal/jornadas/` e `/journal/journeys/`. Cada mapa lista o que o leitor sabe ao começar e o que pode decidir ao terminar. Busca indexa sintoma, situação e conceito, com rótulos humanos. Situação atual: o hub e a busca por sintoma não existem; os episódios publicados usam as rotas de artigo do Journal (`/journal/<slug>/` e `/pt-br/journal/<slug>/`).
+**Hub:** entrada “Seguir uma jornada” e entrada “Encontrar meu problema”. Exemplo proposto: `/pt-br/journal/jornadas/` e `/journal/journeys/`. Cada mapa lista o que o leitor sabe ao começar e o que pode decidir ao terminar. Busca indexa sintoma, situação e conceito, com rótulos humanos. Situação atual: o índice do Journal mantém juntos os episódios de cada jornada e busca por sintoma; o hub em página própria não existe, e os episódios usam as rotas de artigo (`/journal/<slug>/` e `/pt-br/journal/<slug>/`).
 
 **Episódio:** rota por slug editorial estável, com anterior/próximo e retorno ao mapa; o índice de problemas referencia a mesma URL. URL compartilhada abre episódio/cena válidos. Estado efêmero da simulação não substitui o texto e não depende de conta. Slugs antigos permanecem válidos por alias/redirect; locale tem canonical próprio e alternates quando há par real.
 
@@ -154,6 +154,16 @@ Só compare alternativas com o mesmo requisito funcional. Se o objetivo é recup
 O [manifesto dos casos do Field Guide](field-guide-journeys.json) classifica Compra, Telemetria e Workspace como casos independentes de decisão. Eles não usam artificialmente o mesmo sistema do checkout de confirmações. Um caso de decisão exige problema, previsão, evidência do comportamento testado e o limite da recomendação. Uma alternativa hipotética fica identificada como não medida. A animação não substitui o PHP, os testes ou a revisão editorial.
 
 O portal admite apenas episódios reconhecidos e renderizados em ambos os idiomas. Os três capítulos do checkout usam as mesmas referências de laboratório, entradas locais e URLs estáveis. A navegação não aponta para artigos que o catálogo não gerou.
+
+## Tutoriais, projetos e esqueletos
+
+O índice abre com o que se constrói e com o que se roda, antes dos problemas. As três partes vêm do mesmo commit do Examples, e o prebuild as grava em `generated-tutorials.json`:
+
+- **Tutorial:** o Examples exporta a página da aplicação e cada capítulo como blocos (texto, comando com a saída, arquivo, alteração). A CI de lá escreve a aplicação a partir do texto, compara cada resposta e confere que o resultado é `06-bookshop`. O portal exige as duas línguas com os mesmos capítulos, passos e códigos de saída, URLs próprias, links que resolvem e fonte no commit fixado. Rotas: `/journal/bookshop/` e `/journal/bookshop/<capítulo>/`, com par em `/pt-br/`.
+- **Projetos:** [`runnable.json`](runnable.json) traz título, resumo, requisitos e comandos. Um comando que não é uma linha do README do projeto naquele commit interrompe o build.
+- **Esqueletos:** os números vêm da tabela de `labs/ecosystem-integration/skeletons`, com data e versões. O texto da página inicial calcula a diferença a partir deles, e o build para se ela deixar de existir.
+
+A página inicial não tem exemplo próprio: os primeiros passos, as cinco situações da livraria e os geradores são blocos gravados do tutorial, pedidos por capítulo, tipo e trecho (`recorded()`). Se o bloco some ou deixa de ser único, o build para.
 
 ## Referências de desenho
 
