@@ -1,18 +1,27 @@
 ---
-/* Code in the portal palette. `lines` holds, by index, the class and the role of the lines that stand out. */
+/* Code in the portal palette. `lines` holds, by index, the class and the role of the lines that stand out.
+   With `wrap`, a long line breaks after a comma or between words, and never inside an option or an arrow. */
 import { Code } from 'astro:components';
 
 type Line = { class: string; role?: string } | undefined;
 const { code, lang = 'plaintext', wrap = false, lines = [] } = Astro.props as { code: string; lang?: string; wrap?: boolean; lines?: Line[] };
-const standOut = lines.some(Boolean);
-const transformers = standOut ? [{
+const rows = code.split('\n');
+const transformer = {
   name: 'portal-lines',
+  preprocess(_code: string, options: any) {
+    if (wrap) options.mergeWhitespaces = false;
+  },
+  span(this: any, node: any) {
+    if (wrap && /^-\S{1,20}$/.test(node.children[0]?.value ?? '')) this.addClassToHast(node, 'lesson-whole');
+  },
   line(this: any, node: any, line: number) {
     const props = lines[line - 1];
-    if (!props) return;
-    this.addClassToHast(node, props.class);
-    if (props.role) node.properties.role = props.role;
+    if (props) this.addClassToHast(node, props.class);
+    if (props?.role) node.properties.role = props.role;
+    const indent = wrap ? rows[line - 1]?.search(/\S/) : 0;
+    if (indent > 0) node.properties.style = '--indent:' + indent;
+    if (wrap) node.children = node.children.flatMap((token: any) => token.children?.[0]?.value === ',' ? [token, { type: 'element', tagName: 'wbr', properties: {}, children: [] }] : [token]);
   },
-}] : [];
+};
 ---
-<Code code={code} lang={lang as any} theme="css-variables" wrap={wrap} class={standOut ? 'lesson-lines' : undefined} transformers={transformers} />
+<Code code={code} lang={lang as any} theme="css-variables" wrap={wrap} class:list={[{ 'lesson-lines': lines.some(Boolean), 'lesson-wrap': wrap }]} transformers={[transformer]} />

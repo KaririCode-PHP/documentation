@@ -6,11 +6,12 @@ import SiteFooter from './SiteFooter.astro';
 import catalog from '../../generated-journal.json';
 import { translationOf } from '../../site-identity.mjs';
 import { journalIntroduction } from '../../journal-discovery.mjs';
+import '../styles/journal.css';
 
 const { article } = Astro.props;
 const path = Astro.url.pathname.replace(/\/?$/, '/');
 const pt = path.startsWith('/pt-br/');
-const title = article?.title ?? (pt ? 'Tutoriais práticos para problemas reais' : 'Practical guides for real business problems');
+const title = article?.title ?? (pt ? 'Aprenda KaririCode construindo' : 'Learn KaririCode by building');
 const description = article?.deck ?? journalIntroduction(pt);
 const alternate = translationOf(path);
 const episodes = article?.journey ? catalog
@@ -19,21 +20,21 @@ const episodes = article?.journey ? catalog
 const t = (en: string, br: string) => pt ? br : en;
 ---
 <StarlightPage frontmatter={{title,description,template:'splash',prev:false,next:false,...(!article ? {hero:{title}} : {})}}>
-  {article && <div class="journal-links">
-    <a href={pt?'/pt-br/journal/':'/journal/'}>KaririCode Journal</a>
-    <a href={alternate.path} lang={alternate.lang} hreflang={alternate.lang}>{pt?'English':'Português (Brasil)'}</a>
+  {article && <div class="journal-links not-content">
+    <a href={alternate.path} lang={alternate.lang} hreflang={alternate.lang}>{pt?'Read in English':'Ler em português'}</a>
+    {article.key === 'checkout-recovery' && <a href="#reservation-lab">{t('Start smaller: an exercise that needs only Composer', 'Comece menor: um exercício que só precisa do Composer')}</a>}
   </div>}
   {article ? (
     <>
-      {episodes.length > 1 && <nav class="journal-journey-nav" aria-label={t('Checkout journey', 'Jornada do checkout')}>
-        <strong>{t('Checkout journey', 'Jornada do checkout')}</strong>
-        <ol>{episodes.map(episode => <li>
-          <a href={episode.url} aria-current={episode.url === path ? 'step' : undefined}>{episode.title}</a>
+      {episodes.length > 1 && <nav class="journal-journey not-content" aria-labelledby="journey-title">
+        <strong id="journey-title">{article.journey.title}</strong>
+        <ol>{episodes.map((episode, index) => <li>
+          <a href={episode.url} aria-current={episode.url === path ? 'step' : undefined}><span class="lesson-number" aria-hidden="true">{index + 1}</span>{episode.title}</a>
         </li>)}</ol>
       </nav>}
-      {article.key === 'checkout-recovery' && <ReservationExercise pt={pt}/>}
       <link rel="stylesheet" href="/journal-assets/style.css" />
       <div id={article.key === 'checkout-recovery' ? 'checkout-experiment' : undefined} class="journal-reader not-content" data-examples-revision={article.revision} set:html={article.body} />
+      {article.key === 'checkout-recovery' && <ReservationExercise pt={pt}/>}
       {article.interactive !== false && <>
         <script type="application/json" id="story" is:inline set:html={JSON.stringify(article.story).replaceAll('<','\\u003c')} />
         <script is:inline defer src="/journal-assets/svg.min.js"></script>
@@ -44,16 +45,3 @@ const t = (en: string, br: string) => pt ? br : en;
     </>
   ) : <><JournalShelf pt={pt}/><SiteFooter locale={pt?'pt-BR':'en'}/></>}
 </StarlightPage>
-<style is:global>
-  .journal-journey-nav {margin-block:1rem 1.25rem;padding:1rem 1.25rem;border:1px solid var(--sl-color-gray-5);border-radius:12px}
-  .journal-journey-nav ol {margin-block:.4rem 0;padding-inline-start:1.25rem}
-  .journal-journey-nav [aria-current] {font-weight:700}
-  .journal-links {display:flex;flex-wrap:wrap;gap:1rem}
-  .journal-reader {background:#faf9f5;color:#112136;line-height:1.6;font-family:Manrope,sans-serif;padding:clamp(.5rem,2vw,2rem);border-radius:1rem;color-scheme:light}
-  .journal-reader .reading {display:block}
-  .journal-reader aside h2,.journal-reader .scope h2 {font-size:1.3rem}
-  .journal-reader aside {margin-bottom:2rem}
-  .journal-reader .intro {padding-top:0}
-  .journal-reader #diagram.expanded {z-index:1000}
-  body:has(.journal-reader .expanded){overflow:hidden}
-</style>

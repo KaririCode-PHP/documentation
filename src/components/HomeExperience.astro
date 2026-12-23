@@ -1,8 +1,10 @@
 ---
 import { packages, groups } from '../../directory.mjs';
 import StartPaths from './StartPaths.astro';
-import PriceLab from './PriceLab.astro';
+import OneRule from './OneRule.astro';
+import Skeletons from './Skeletons.astro';
 import catalog from '../../generated-journal.json';
+import evidence from '../../generated-tutorials.json';
 import { journalHighlights } from '../../journal-discovery.mjs';
 /* Public discovery and the versioned reference use separate source snapshots. */
 import model from '../../generated-portal-model.json';
@@ -70,15 +72,19 @@ const formatDate = (iso: string) => dateFormat.format(new Date(iso + 'T00:00:00Z
 const itemLabel: Record<string, string> = { Context: t('Context', 'Contexto'), Decision: t('Decision', 'Decisão'), Consequences: t('Consequences', 'Consequências') };
 const itemTone: Record<string, string> = { Context: '', Decision: 'kc-tone-secondary', Consequences: 'kc-tone-tertiary' };
 const editions = journalHighlights(catalog.filter(a => a.locale === locale));
+const tutorial = evidence.tutorials.find((item) => item.locale === locale)!;
 const libraries = pt ? '/pt-br/libraries/' : '/libraries/';
 const shelf = pt ? '/pt-br/journal/' : '/journal/';
 const statusLabel = model.mode === 'preview' ? 'Snapshot' : 'Release';
 ---
 <div class="kc-page not-content" lang={locale} data-kc-home>
   <StartPaths pt={pt} />
+  <OneRule pt={pt} />
+  <Skeletons pt={pt} />
   <section class="kc-container product-catalog" id="catalog">
     <div class="catalog-top">
       <div class="section-heading">
+        <span class="section-marker">{t('04 / Libraries', '04 / Bibliotecas')}</span>
         <h2>{t('Choose a PHP library', 'Escolha uma biblioteca PHP')}</h2>
         <p>{t('Use one package in an existing project or combine several in a new application.', 'Use um pacote no projeto atual ou combine vários em uma aplicação nova.')}</p>
       </div>
@@ -117,42 +123,48 @@ const statusLabel = model.mode === 'preview' ? 'Snapshot' : 'Release';
         <p class="kc-empty" role="status" data-package-empty hidden>{t('No matches. Try a shorter search or another category.','Sem resultados. Tente outro termo ou outra categoria.')}</p>
     </div>
   </section>
-  <PriceLab pt={pt} />
-  <section class="kc-container recovery" id="journal">
-    <div class="section-heading">
-      <span class="section-marker">{t('03 / Engineering Journal','03 / Engineering Journal')}</span>
-      <h2>{t('What happens when the response gets lost?', 'E se a resposta se perder?')}</h2>
-    </div>
-    <div class="recovery-grid">
-      <article class="path-card">
-        <h3>{t('One payment, one receipt','Um pagamento, um recibo')}</h3>
-        <ol>{[
-          t('The provider confirms the payment. The order commits.', 'O provedor confirma o pagamento. O sistema grava o pedido.'),
-          t('The connection drops before the receipt arrives.', 'A conexão cai antes da entrega do recibo.'),
-          t('A retry with the same key returns the stored receipt. Stock changes only once.', 'A nova tentativa usa a mesma chave e recebe o recibo gravado. O estoque só muda uma vez.'),
-        ].map(line=><li>{line}</li>)}</ol>
-        <a class="product-link" href={shelf}>{t('Explore the Journal','Explorar o Journal')}<StitchIcon name="arrow_forward" size={17}/></a>
-      </article>
-      <div class="path-card">
-        <h3>{t('Try a practical guide','Experimente um tutorial')}</h3>
-        {editions.map((a:any)=><a href={a.url} class="edition-link"><span><small>{a.category} / {a.tag}</small>{a.title}</span><StitchIcon name="arrow_forward" size={18}/></a>)}
+  <section class="product-band" id="journal" aria-labelledby="journal-title">
+    <div class="kc-container">
+      <div class="section-heading">
+        <span class="section-marker">{t('05 / Journal','05 / Journal')}</span>
+        <h2 id="journal-title">{t('Learn by building','Aprenda construindo')}</h2>
+        <p>{t('A tutorial that ends in production, projects that run on your machine and the problems that a real shop meets.', 'Um tutorial que termina em produção, projetos que rodam na sua máquina e os problemas que uma loja de verdade encontra.')}</p>
       </div>
-      {install && <article class="path-card compatibility">
-        <h3>{t('Requirements and API snapshots','Requisitos e versões da referência')}</h3>
-        <dl>
-          {install.php && <div><dt>PHP</dt><dd>{install.php}+</dd></div>}
-          {install.composer && <div><dt>Composer</dt><dd>{install.composer}</dd></div>}
-          {['kariricode/framework','kariricode/devkit'].filter(pkg=>components.some(c=>c.package===pkg)).map(pkg=>
-            <div><dt>{pkg==='kariricode/framework'?'Framework':'DevKit'}</dt><dd>{versionOf(pkg)}</dd></div>)}
-        </dl>
-        <p>{t('Framework and DevKit here are the revisions documented in the API reference, not install instructions. The quickstart uses kcli 5.3.1.', 'Framework e DevKit indicam as revisões documentadas na referência de API, não versões a instalar. O guia rápido usa kcli 5.3.1.')}</p>
-        <a class="product-link" href="#component-index">{t('Check component versions','Conferir versões')}<StitchIcon name="arrow_forward" size={17}/></a>
-      </article>}
+      <div class="learn-grid">
+        <article class="path-card">
+          <h3><a href={tutorial.url}>{tutorial.title}</a></h3>
+          <p>{t('Seven chapters, and a shop that works at the end of each one.', 'Sete capítulos, e uma loja que funciona no fim de cada um.')}</p>
+          <ol>{tutorial.chapters.map((chapter)=><li><a href={chapter.url}>{chapter.title}</a></li>)}</ol>
+        </article>
+        <article class="path-card">
+          <h3><a href={shelf+'#tutorials'}>{t('Study a problem','Estude um problema')}</a></h3>
+          <p>{t('Two ways of solving it side by side, with PHP that you run.', 'Duas formas de resolver lado a lado, com PHP que você roda.')}</p>
+          {editions.map((a:any)=><a href={a.url} class="edition-link"><span><small>{a.category} / {a.tag}</small>{a.title}</span><StitchIcon name="arrow_forward" size={18}/></a>)}
+        </article>
+        <div class="learn-side">
+          <article class="path-card">
+            <h3><a href={shelf+'#run'}>{t('Run a finished project','Rode um projeto pronto')}</a></h3>
+            <p>{evidence.runnable.length} {t('applications and labs, from the first flow to a stock reservation on PostgreSQL, each with its commands.', 'aplicações e laboratórios, do primeiro fluxo a uma reserva de estoque no PostgreSQL, cada um com os comandos.')}</p>
+            <a class="product-link" href={shelf}>{t('Explore the Journal','Explorar o Journal')}<StitchIcon name="arrow_forward" size={17}/></a>
+          </article>
+          {install && <article class="path-card compatibility">
+            <h3>{t('Versions of the API reference','Versões da referência de API')}</h3>
+            <dl>
+              {install.php && <div><dt>PHP</dt><dd>{install.php}+</dd></div>}
+              {install.composer && <div><dt>Composer</dt><dd>{install.composer}</dd></div>}
+              {['kariricode/framework','kariricode/devkit'].filter(pkg=>components.some(c=>c.package===pkg)).map(pkg=>
+                <div><dt>{pkg==='kariricode/framework'?'Framework':'DevKit'}</dt><dd>{versionOf(pkg)}</dd></div>)}
+            </dl>
+            <p>{t('These are the revisions that the reference documents, not the ones to install.', 'São as revisões que a referência documenta, não as versões a instalar.')}</p>
+            <a class="product-link" href="#component-index">{t('Check component versions','Conferir versões')}<StitchIcon name="arrow_forward" size={17}/></a>
+          </article>}
+        </div>
+      </div>
     </div>
   </section>
   <section class="kc-container product-pillars" id="brazil" aria-label={t('Portal pillars', 'Pilares do portal')}>
     <div class="section-heading">
-      <span class="section-marker">{t('04 / Engineering portal','04 / Portal de engenharia')}</span>
+      <span class="section-marker">{t('06 / Engineering portal','06 / Portal de engenharia')}</span>
       <h2>{t('Explore the framework','Explore o framework')}</h2>
     </div>
     <div class="kc-pillars">
@@ -433,4 +445,5 @@ const statusLabel = model.mode === 'preview' ? 'Snapshot' : 'Release';
   .directory-links[hidden],.directory-links [hidden] {display:none!important}
   .directory-links .kc-button {background:var(--kc-gold);color:#332000;padding:.7rem 1rem;border-radius:8px;font-weight:700}
   .directory-links a {overflow-wrap:anywhere}
+  .directory-links .product-link {align-self:center}
 </style>

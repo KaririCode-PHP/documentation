@@ -1,0 +1,105 @@
+---
+/* What the command line writes, and what it costs before your own code: the generators as the tutorial records
+   them, and the result of labs/ecosystem-integration/skeletons. */
+import StitchIcon from './StitchIcon.astro';
+import LessonBlock from './LessonBlock.astro';
+import evidence from '../../generated-tutorials.json';
+import { created, recorded, skeletonSavings } from '../../tutorials.mjs';
+
+const { pt } = Astro.props;
+const t = (en: string, br: string) => pt ? br : en;
+const { skeletons, runnable } = evidence;
+const { versions } = skeletons;
+const tutorial = evidence.tutorials.find(({ locale }) => locale === (pt ? 'pt-BR' : 'en'))!;
+const number = new Intl.NumberFormat(pt ? 'pt-BR' : 'en-US');
+const lab = runnable.find(({ path }) => path === 'labs/ecosystem-integration/skeletons')!;
+
+const flow = recorded(tutorial, 'first-rule', 'command', 'make:flow');
+const resource = recorded(tutorial, 'rest-resource', 'command', 'make:resource');
+const size = (block: any) => {
+  const files = created(block);
+  return files.length + t(' files, ', ' arquivos, ') + number.format(files.reduce((sum, { lines }) => sum + lines, 0)) + t(' lines', ' linhas');
+};
+const generators = [
+  ['create', 'kcli new', t('The application: a health check, a first flow, the settings and the tests.', 'A aplicação: uma verificação de saúde, um primeiro fluxo, as configurações e os testes.')],
+  ['first-rule', 'kcli make:flow', t('A rule with its input, its HTTP and console edges and its test: ', 'Uma regra com a entrada, as pontas HTTP e de console e o teste: ') + size(flow) + '.'],
+  ['rest-resource', 'kcli make:resource', t('A REST resource with pages, versions and two formats: ', 'Um recurso REST com páginas, versões e dois formatos: ') + size(resource) + '.'],
+  ['database', 'kcli add orm', t('A database: the connection, the session and the migrations.', 'Um banco de dados: a conexão, a sessão e as migrações.')],
+  ['access', 'kcli add authenticator', t('Who is calling. With authorization, what they may do.', 'Quem está chamando. Com authorization, o que essa pessoa pode fazer.')],
+  ['production', 'php bin/console container:compile', t('The container in one file, ready for production.', 'O container em um arquivo, pronto para a produção.')],
+].map(([slug, command, writes]) => {
+  recorded(tutorial, slug, 'command', command);
+  return { command, writes, page: tutorial.chapters.find((chapter) => chapter.slug === slug)! };
+});
+
+const names = [['kariricode', 'KaririCode'], ['symfony', 'Symfony'], ['laravel', 'Laravel']] as const;
+const instructions = Math.max(...[skeletons.health, skeletons.accepted, skeletons.refused].flatMap((costs) => Object.values(costs)));
+const unit = t('instructions', 'instruções');
+const charts = [
+  [t('A health check', 'Uma verificação de saúde'), unit, skeletons.health, instructions],
+  [t('A POST that is accepted', 'Um POST aceito'), unit, skeletons.accepted, instructions],
+  [t('A POST that is refused', 'Um POST recusado'), unit, skeletons.refused, instructions],
+  [t('Peak memory of a worker', 'Pico de memória de um processo'), 'MiB', skeletons.memory, Math.max(...Object.values(skeletons.memory))],
+] as [string, string, Record<string, number>, number][];
+const range = (other: string) => skeletonSavings(skeletons, other).join(t('% to ', '% a ')) + '%';
+---
+<section class="kc-container skeletons" id="skeletons" aria-labelledby="skeletons-title">
+  <div class="section-heading">
+    <span class="section-marker">{t('03 / Skeletons', '03 / Esqueletos')}</span>
+    <h2 id="skeletons-title">{t('One command writes what surrounds the rule', 'Um comando escreve o que fica em volta da regra')}</h2>
+    <p>{t('The generators write plain files into your project, and you change them like any other. A flow and a resource come with their tests.',
+      'Os geradores escrevem arquivos comuns no seu projeto, e você os altera como qualquer outro. Um fluxo e um recurso já vêm com os testes.')}</p>
+  </div>
+  <div class="skeleton-layout">
+    <LessonBlock block={flow} pt={pt} />
+    <ul class="skeleton-list">{generators.map(({ command, writes, page }) => <li>
+      <a href={page.url}><span><code>{command}</code><small>{writes}</small></span><StitchIcon name="arrow_forward" size={18} /></a>
+    </li>)}</ul>
+  </div>
+  <figure class="skeleton-costs">
+    <figcaption>
+      <h3>{t('What the skeleton costs before your code does anything', 'Quanto o esqueleto custa antes de o seu código fazer algo')}</h3>
+      <p>{t(`The same endpoints in the application that kcli new writes, in symfony/skeleton and in laravel/laravel, each with its own guide for production applied. KaririCode executes ${range('symfony')} fewer instructions than Symfony and ${range('laravel')} fewer than Laravel.`,
+        `Os mesmos endpoints na aplicação que o kcli new escreve, no symfony/skeleton e no laravel/laravel, cada um com o próprio guia de produção aplicado. O KaririCode executa de ${range('symfony')} menos instruções que o Symfony e de ${range('laravel')} menos que o Laravel.`)}</p>
+    </figcaption>
+    <div class="cost-charts">{charts.map(([name, measure, costs, most]) => <table>
+      <caption>{name}<small>{measure}</small></caption>
+      <tbody>{names.map(([id, label]) => <tr class={id === 'kariricode' ? 'cost-own' : undefined}>
+        <th scope="row">{label}</th><td><span class="cost" style={`--share:${(costs[id] / most).toFixed(4)}`}>{number.format(costs[id])}</span></td>
+      </tr>)}</tbody>
+    </table>)}</div>
+    <p>{t(`It is a floor and not an application: no database, session, log or template. Symfony and Laravel already bring services that this skeleton adds with kcli add, and whoever uses them pays for them in the three. Measured on ${skeletons.date} with PHP-FPM ${skeletons.php}, kcli ${versions.cli}, kariricode/framework ${versions.kariricode}, symfony/framework-bundle ${versions.symfony} and laravel/framework ${versions.laravel}.`,
+      `É um piso, não uma aplicação: sem banco, sessão, log ou template. Symfony e Laravel já trazem serviços que este esqueleto acrescenta com kcli add, e quem os usa paga por eles nos três. Medido em ${skeletons.date} com PHP-FPM ${skeletons.php}, kcli ${versions.cli}, kariricode/framework ${versions.kariricode}, symfony/framework-bundle ${versions.symfony} e laravel/framework ${versions.laravel}.`)}
+      <a class="product-link" href={lab.url}>{t('The method, the times and how to repeat it', 'O método, os tempos e como repetir')}<StitchIcon name="open_in_new" size={16} /></a></p>
+  </figure>
+</section>
+
+<style is:global>
+  .skeleton-layout {display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);align-items:start;gap:18px;margin-top:22px}
+  .skeleton-list {display:grid;margin:0;padding:0;list-style:none;border-top:1px solid var(--kc-outline-variant)}
+  .kc-page .skeleton-list a {display:flex;align-items:center;gap:14px;padding:13px 6px;border-bottom:1px solid var(--kc-outline-variant)}
+  .skeleton-list a>span {flex:1;min-width:0}
+  .skeleton-list code {font:600 14px/1.5 var(--kc-font-mono);color:var(--kc-primary);overflow-wrap:anywhere}
+  .skeleton-list small {display:block;margin-top:2px;font:400 14px/1.5 var(--kc-font-body);color:var(--kc-on-surface-variant)}
+  .skeleton-list .kc-icon {color:var(--kc-primary)}
+  .skeleton-list a:hover {background:var(--kc-surface-low)}
+  .skeleton-costs {display:grid;gap:20px;margin:28px 0 0;padding:clamp(18px,2.5vw,30px);border:1px solid var(--kc-outline-variant);border-radius:14px;background:var(--kc-surface-low)}
+  .skeleton-costs h3 {margin:0 0 6px;font:750 20px/1.32 var(--kc-font-display);letter-spacing:-.25px}
+  .skeleton-costs p {max-width:100ch;font:400 15px/1.55 var(--kc-font-body);color:var(--kc-on-surface-variant)}
+  .skeleton-costs .product-link {margin-inline-start:4px;min-height:0}
+  .cost-charts {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:22px 40px}
+  .cost-charts table {display:table;width:100%;border-collapse:collapse}
+  .cost-charts caption {padding-bottom:6px;font:650 15px/1.4 var(--kc-font-body);color:var(--kc-on-surface);text-align:start}
+  .cost-charts small {margin-inline-start:8px;font:400 13px/1.4 var(--kc-font-body);color:var(--kc-on-surface-variant)}
+  .cost-charts :is(th,td) {padding:3px 0;border:0;background:none;color:var(--kc-on-surface-variant);font:500 14px/1.4 var(--kc-font-body);text-align:start}
+  .cost-charts th {width:6.2em;white-space:nowrap}
+  /* The bar ends where its number starts. The room of the number is the same in every row, so the bars share a scale. */
+  .cost {display:flex;align-items:center;gap:8px;font-variant-numeric:tabular-nums}
+  .cost::before {flex:none;width:calc((100% - 6rem)*var(--share));height:14px;border-radius:0 4px 4px 0;background:var(--kc-outline);content:''}
+  .cost-own :is(th,td) {color:var(--kc-on-surface);font-weight:700}
+  .cost-own .cost::before {background:var(--kc-primary)}
+  .cost-charts tr:hover :is(th,td) {color:var(--kc-on-surface)}
+  .cost-charts tr:hover .cost::before {filter:brightness(1.12)}
+  @media(max-width:56rem){.skeleton-layout,.cost-charts {grid-template-columns:minmax(0,1fr)}}
+  @media(forced-colors:active){.cost::before {forced-color-adjust:none;background:CanvasText} .cost-own .cost::before {background:Highlight}}
+</style>

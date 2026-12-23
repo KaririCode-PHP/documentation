@@ -14,6 +14,8 @@ import { arfaSummary } from './arfa/summary.mjs';
 let modelCache = null;
 const model = () => (modelCache ??= JSON.parse(readFileSync(repoFile('generated-portal-model.json'), 'utf8')));
 let tutorialsCache = null;
+let journalCache = null;
+const journal = () => (journalCache ??= JSON.parse(readFileSync(repoFile('generated-journal.json'), 'utf8')));
 const tutorials = () => (tutorialsCache ??= JSON.parse(readFileSync(repoFile('generated-tutorials.json'), 'utf8')).tutorials);
 const plural = (n, one, many) => `${n} ${n === 1 ? one : many}`;
 
@@ -119,7 +121,16 @@ export function portalPage(path) {
     return { heading, description, title: fitTitle([heading]), lang: pt ? 'pt-BR' : 'en', type: 'article',
       crumbs: [{name: pt ? 'Início' : 'Home', path: pt ? '/pt-br/' : '/'}, {name: heading, path}] };
   }
-  if (/^\/(?:pt-br\/)?journal\/[a-z0-9-]+\//.test(path)) return tutorialMetadata(tutorials(), path);
+  if (/^\/(?:pt-br\/)?journal\/[a-z0-9-]+\//.test(path)) {
+    const article = journal().find(({ url }) => url === path);
+    if (!article) return tutorialMetadata(tutorials(), path);
+    const pt = article.locale === 'pt-BR';
+    return { heading: article.title, title: fitTitle([article.title]), description: article.deck, lang: article.locale, type: 'article', crumbs: [
+      { name: pt ? 'Início' : 'Home', path: pt ? '/pt-br/' : '/' },
+      { name: 'Journal', path: pt ? '/pt-br/journal/' : '/journal/' },
+      { name: article.title, path },
+    ] };
+  }
   const legal = Object.hasOwn(legalMetadata, path) ? legalMetadata[path] : null;
   if (legal) {
     const pt = legal.lang === 'pt-BR';

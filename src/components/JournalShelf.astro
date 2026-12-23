@@ -1,166 +1,123 @@
 ---
+/* The index of the Journal: build with the tutorial, run the projects of Examples, study a problem. */
 import StitchIcon from './StitchIcon.astro';
+import LessonBlock from './LessonBlock.astro';
+import LessonTrack from './LessonTrack.astro';
 import catalog from '../../generated-journal.json';
-const {pt} = Astro.props;
-const t = (en:string,br:string) => pt?br:en;
-const articles = catalog.filter(a=>a.locale===(pt?'pt-BR':'en'));
-const categories = [...new Set(articles.map(article=>article.category))];
-const featured = articles.find(a=>a.key==='checkout-recovery');
-// Excerpts from the Checkout class in the Examples lab, in execution order.
-const excerpts = [
-  {
-    title:t('Business rule','Regra de negócio'), method:'decide',
-    source:`if ($issued !== null) {
-    return $this->matches($issued, $confirmation)
-        ? new Decision(Outcome::Replayed, $issued)
-        : new Decision(Outcome::Conflict);
-}`,
-    explanation:t('Check the existing receipt before changing stock. A matching confirmation returns the receipt. A different one produces a conflict.','Consulte o recibo antes de alterar o estoque. Se os dados coincidirem, devolva o recibo. Caso contrário, sinalize um conflito.'),
-  },
-  {
-    title:t('Lost response','Resposta perdida'), method:'apply',
-    source:`$this->db->exec('COMMIT');
-// …
-if ($decision->outcome === Outcome::Accepted) {
-    $this->signal('after_commit_before_ack');
-}
+import evidence from '../../generated-tutorials.json';
+import { recorded } from '../../tutorials.mjs';
+import { journalJourneys } from '../../journal-discovery.mjs';
 
-return $decision;`,
-    explanation:t('The test stops the process after the commit and before the HTTP response. The database already holds the receipt.','O teste interrompe o processo após a confirmação da transação e antes da resposta HTTP. O banco já contém o recibo.'),
-  },
-  {
-    title:t('Recovery','Recuperação'), method:'receiptFor',
-    source:`public function receiptFor(string $order): ?array
-{
-    return $this->one(
-        'SELECT * FROM receipts WHERE merchant = ? AND order_id = ?',
-        [self::MERCHANT, $order],
-    );
-}`,
-    explanation:t('Look up the receipt by merchant and order. Compare its ID with the one returned when you replay the confirmation.','Consulte o recibo pela loja e pelo pedido. Compare seu ID com o que a repetição da confirmação devolve.'),
-  }
-];
-const tokenize = (s:string) => s.split(/('[^']*'|\/\/[^\n]*|\$\w+|\b(?:public|function|if|return|new|null|self)\b)/g);
+const { pt } = Astro.props;
+const t = (en: string, br: string) => pt ? br : en;
+const locale = pt ? 'pt-BR' : 'en';
+const tutorial = evidence.tutorials.find((item) => item.locale === locale)!;
+const order = recorded(tutorial, 'orders', 'command', '"quantity": 12');
+const clone = { type: 'command', code: 'git clone https://github.com/KaririCode-PHP/examples.git\ncd examples', exit: 0 };
+const projects = [
+  [t('Applications', 'Aplicações'), 'application'],
+  [t('Labs, where something goes wrong on purpose', 'Laboratórios, onde algo dá errado de propósito'), 'lab'],
+].map(([name, kind]) => ({ name, list: evidence.runnable.filter((project) => project.kind === kind) }));
+const articles = catalog.filter((article) => article.locale === locale);
+const categories = [...new Set(articles.map((article) => article.category))];
+const journeys = journalJourneys(articles);
 ---
 <div class="kc-page not-content journal-index">
-  {featured && <section class="kc-container" aria-labelledby="case-title">
-    <div class="journal-feature">
-      <div class="journal-head">
-        <span class="section-marker">{featured.journey
-          ? t('Checkout journey · Episode ', 'Jornada do checkout · Episódio ') + featured.journey.order
-          : t('Featured tutorial','Tutorial em destaque')}</span>
-        <span class="kc-chip">{featured.category} · PHP / SQLite</span>
-      </div>
-      <h2 id="case-title">{featured.title}</h2>
-      <p>{featured.deck}</p>
-      <div class="reader-layout" data-excerpts>
-        <div>
-          <p>{t('These are excerpts from the full lab, not standalone scripts.','Estes trechos são do laboratório completo e não rodam sozinhos.')}</p>
-          <div class="kc-tabs" role="group" aria-label={t('Code excerpts','Trechos do código')}>
-            {excerpts.map((item,i)=><button type="button" class="kc-tab" data-snippet={i} aria-controls={'excerpt-'+i} aria-pressed={i===0?'true':'false'}>{item.title}</button>)}
-          </div>
-          {excerpts.map((item,i)=><div class="excerpt" id={'excerpt-'+i} hidden={i!==0}>
-            <div class="reader-code">
-              <div class="file-bar"><StitchIcon name="code" size={18}/>Checkout.php · {item.method}()
-                <button type="button" data-copy-sample><StitchIcon name="content_copy" size={16}/><span role="status">{t('Copy','Copiar')}</span></button>
-              </div>
-              <pre><code>{tokenize(item.source).map(token=>/^[\$'\/]/.test(token)?<span>{token}</span>:/^\w+$/.test(token)?<b>{token}</b>:token)}</code></pre>
-            </div>
-            <p>{item.explanation}</p>
-          </div>)}
-        </div>
-        <div class="takeaways">
-          <h3>{t('What you’ll verify','O que você vai verificar')}</h3>
-          <ul>{[
-            t('The first confirmation changes stock once.','A primeira confirmação baixa o estoque uma vez.'),
-            t('The receipt survives a lost HTTP response.','O recibo continua disponível após a perda da resposta HTTP.'),
-            t('A retry with the same data returns the original receipt.','Uma nova tentativa com os mesmos dados devolve o recibo original.'),
-          ].map(line=><li><StitchIcon name="check_circle" size={20}/>{line}</li>)}</ul>
-          <p><a href={featured.url+'#reservation-lab'}>{t('Run a small PHP exercise without cloning','Rode um exercício em PHP sem clonar')}</a></p>
-          <a href={featured.url+'#checkout-experiment'} class="kc-button kc-button-primary">{featured.journey
-            ? t('Compare recovery strategies', 'Comparar formas de recuperação')
-            : t('Open the tutorial','Abrir tutorial')}<StitchIcon name="arrow_forward" size={18}/></a>
-        </div>
+  <section class="kc-container" id="build" aria-labelledby="build-title">
+    <div class="section-heading">
+      <span class="section-marker">{t('01 / Build', '01 / Construa')}</span>
+      <h2 id="build-title">{t('A bookshop, from an empty folder to production', 'Uma livraria, da pasta vazia à produção')}</h2>
+      <Fragment set:html={tutorial.lead} />
+    </div>
+    <div class="journal-build">
+      <LessonTrack chapters={tutorial.chapters} />
+      <div class="journal-proof">
+        <h3>{t('Your rule, at the end of chapter 5', 'A sua regra, no fim do capítulo 5')}</h3>
+        <p>{t('The price comes from the catalog in the database, and ten copies or more take 10% off. CI builds the shop from the text and compares each answer.',
+          'O preço vem do catálogo no banco, e dez exemplares ou mais têm 10% de desconto. A integração contínua monta a loja a partir do texto e compara cada resposta.')}</p>
+        <LessonBlock block={order} pt={pt} />
+        <a class="product-link" href={tutorial.application}>{t('See the finished application', 'Ver a aplicação pronta')}<StitchIcon name="open_in_new" size={16}/></a>
       </div>
     </div>
-  </section>}
-  <section class="journal-catalog" id="tutorials" data-journal-catalog>
-    <div class="kc-container">
-      <div class="catalog-top">
-        <div class="section-heading">
-          <h2>{t('Explore by problem','Explore por problema')}</h2>
-          <p>{t('Pick a domain or search for a topic.','Escolha um domínio ou pesquise por assunto.')}</p>
+  </section>
+  <section class="product-band" id="run" aria-labelledby="run-title">
+    <div class="kc-container journal-run">
+      <div class="section-heading">
+        <span class="section-marker">{t('02 / Run', '02 / Rode')}</span>
+        <h2 id="run-title">{t('Run a finished project', 'Rode um projeto pronto')}</h2>
+        <p>{t('Clone the examples once, then enter the project you want. The README of each one says what to send and what to expect.',
+          'Clone os exemplos uma vez e entre no projeto que quiser. O README de cada um diz o que enviar e o que esperar.')}</p>
+      </div>
+      <LessonBlock block={clone} pt={pt} />
+      {projects.map(({ name, list }) => <>
+        <h3>{name}</h3>
+        <div class="product-grid">
+          {list.map((project) => <article class="path-card journal-project" data-project={project.path}>
+            <div class="kc-tags">{project.needs.map((need) => <span class="kc-chip kc-mono">{need}</span>)}</div>
+            <h4>{project.title[locale]}</h4>
+            <p>{project.summary[locale]}</p>
+            <LessonBlock block={{ type: 'command', code: ['cd ' + project.path, ...project.run].join('\n'), exit: 0 }} pt={pt} bare />
+            <a class="product-link" href={project.url}>{t('Requests and answers', 'Requisições e respostas')}<span class="sr-only">: {project.title[locale]}</span><StitchIcon name="open_in_new" size={16}/></a>
+          </article>)}
         </div>
-        <label class="kc-filter-field"><StitchIcon name="search" size={18}/><span class="sr-only">{t('Search tutorials','Buscar tutoriais')}</span><input type="search" data-journal-search placeholder={t('Search tutorials…','Buscar tutoriais…')}/></label>
+      </>)}
+    </div>
+  </section>
+  <section class="kc-container journal-catalog" id="tutorials" data-journal-catalog aria-labelledby="tutorials-title">
+    <div class="catalog-top">
+      <div class="section-heading">
+        <span class="section-marker">{t('03 / Study', '03 / Estude')}</span>
+        <h2 id="tutorials-title">{t('Explore by problem', 'Explore por problema')}</h2>
+        <p>{t('Each one puts two ways of solving the same problem side by side, with PHP that you run and the result that it gives.',
+          'Cada um põe lado a lado duas formas de resolver o mesmo problema, com PHP que você roda e o resultado que ele dá.')}</p>
       </div>
-      <div class="journal-filters">
-        <div class="kc-tabs" role="group" aria-label={t('Filter by domain','Filtrar por domínio')}>
-          <button type="button" class="kc-tab" data-domain="" aria-pressed="true">{t('All', 'Todos')} ({articles.length})</button>
-          {categories.map(category=><button type="button" class="kc-tab" data-domain={category} aria-pressed="false">{category}</button>)}
+      <label class="kc-filter-field"><StitchIcon name="search" size={18}/><span class="sr-only">{t('Search tutorials', 'Buscar tutoriais')}</span><input type="search" data-journal-search placeholder={t('Try “charge twice”', 'Tente “cobrar duas vezes”')}/></label>
+    </div>
+    <div class="journal-filters">
+      <div class="kc-tabs" role="group" aria-label={t('Filter by domain', 'Filtrar por domínio')}>
+        <button type="button" class="kc-tab" data-domain="" aria-pressed="true">{t('All', 'Todos')} ({articles.length})</button>
+        {categories.map((category) => <button type="button" class="kc-tab" data-domain={category} aria-pressed="false">{category}</button>)}
+      </div>
+      <select data-level aria-label={t('Difficulty', 'Dificuldade')}>
+        <option value="">{t('All levels', 'Todos os níveis')}</option>
+        <option value="introductory">{t('Introductory', 'Iniciante')}</option>
+        <option value="intermediate">{t('Intermediate', 'Intermediário')}</option>
+      </select>
+    </div>
+    <div class="product-grid">
+      {journeys.flatMap(({ title, episodes }) => episodes.map((article) => <a href={article.url} class="tutorial kc-hoverable" data-topic={article.category} data-difficulty={article.difficulty} data-symptoms={article.journey.symptoms.join(' ')}>
+        <div class="path-top"><span class="kc-chip">{article.category}</span>
+          <small>{article.difficulty === 'introductory' ? t('Introductory', 'Iniciante') : t('Intermediate', 'Intermediário')}</small>
         </div>
-        <select data-level aria-label={t('Difficulty','Dificuldade')}>
-          <option value="">{t('All levels','Todos os níveis')}</option>
-          <option value="introductory">{t('Introductory','Iniciante')}</option>
-          <option value="intermediate">{t('Intermediate','Intermediário')}</option>
-        </select>
-      </div>
-      <div class="product-grid">
-        {articles.map(a=><a href={a.url} class="tutorial kc-hoverable" data-topic={a.category} data-difficulty={a.difficulty} data-symptoms={(a.journey?.symptoms?.join(" ") ?? "") + (a.key==='checkout-recovery' ? t(' duplicate reservation stock retry', ' reserva duplicada estoque retentativa') : '')}>
-          <div class="path-top"><span class="kc-chip">{a.category}</span>
-            <small>{a.difficulty==='introductory'?t('Introductory','Iniciante'):t('Intermediate','Intermediário')}</small>
-          </div>
-          <h3>{a.title}</h3>
-          <p>{a.deck}</p>
-          <div class="tutorial-bottom"><span>{a.tag}</span><strong>{a.interactive!==false?t('Simulate','Simular'):t('Read','Ler')}<StitchIcon name="arrow_forward" size={16}/></strong></div>
-        </a>)}
-      </div>
-      <div class="kc-empty" data-no-results hidden>
-        <p role="status">{t('No tutorials match these filters.', 'Nenhum tutorial corresponde a esses filtros.')}</p>
-        <button type="button" class="kc-tab" data-reset>{t('Clear filters','Limpar filtros')}</button>
-      </div>
+        <h3>{article.title}</h3>
+        <p>{article.deck}</p>
+        <div class="tutorial-bottom"><span>{episodes.length > 1 ? title + ' · ' + article.journey.order + '/' + episodes.length : article.tag}</span><strong>{article.interactive !== false ? t('Simulate', 'Simular') : t('Read', 'Ler')}<StitchIcon name="arrow_forward" size={16}/></strong></div>
+      </a>))}
+    </div>
+    <div class="kc-empty" data-no-results hidden>
+      <p role="status">{t('No tutorials match these filters.', 'Nenhum tutorial corresponde a esses filtros.')}</p>
+      <button type="button" class="kc-tab" data-reset>{t('Clear filters', 'Limpar filtros')}</button>
     </div>
   </section>
 </div>
 <script>
   import { matchesDirectoryQuery } from '../../directory-search.mjs';
-  const choices=[...document.querySelectorAll<HTMLButtonElement>('[data-snippet]')];
-  for(const choice of choices) choice.addEventListener('click',()=>{
-    for(const button of choices) {
-      button.setAttribute('aria-pressed', String(choice===button));
-      document.getElementById('excerpt-'+button.dataset.snippet)!.hidden=choice!==button;
+  const catalog = document.querySelector<HTMLElement>('[data-journal-catalog]')!;
+  const search = catalog.querySelector<HTMLInputElement>('[data-journal-search]')!;
+  const level = catalog.querySelector<HTMLSelectElement>('[data-level]')!;
+  const domains = [...catalog.querySelectorAll<HTMLButtonElement>('[data-domain]')];
+  let domain = '';
+  function filter() {
+    let count = 0;
+    for (const button of domains) button.setAttribute('aria-pressed', String(button.dataset.domain === domain));
+    for (const card of catalog.querySelectorAll<HTMLElement>('[data-topic]')) {
+      card.hidden = Boolean((domain && card.dataset.topic !== domain) || (level.value && card.dataset.difficulty !== level.value) || !matchesDirectoryQuery(search.value, (card.textContent ?? '') + ' ' + (card.dataset.symptoms ?? '')));
+      if (!card.hidden) count++;
     }
-  });
-  for(const button of document.querySelectorAll<HTMLButtonElement>('[data-copy-sample]')){
-    button.addEventListener('click', async()=>{
-      const code=button.closest('.reader-code')!.querySelector('code')!;
-      const label=button.querySelector('span')!;
-      const pt=document.documentElement.lang==='pt-BR';
-      try {
-        await navigator.clipboard.writeText(code.textContent??'');
-        label.textContent=pt?'Copiado':'Copied';
-      } catch {
-        window.getSelection()?.selectAllChildren(code);
-        label.textContent=pt?'Selecionado':'Selected';
-      }
-      setTimeout(()=>{label.textContent=pt?'Copiar':'Copy'},1800);
-    });
+    catalog.querySelector<HTMLElement>('[data-no-results]')!.hidden = count > 0;
   }
-  const catalog=document.querySelector<HTMLElement>('[data-journal-catalog]')!;
-  const search=catalog.querySelector<HTMLInputElement>('[data-journal-search]')!;
-  const level=catalog.querySelector<HTMLSelectElement>('[data-level]')!;
-  const domains=[...catalog.querySelectorAll<HTMLButtonElement>('[data-domain]')];
-  let domain='';
-  function filter(){
-    let count=0;
-    for(const button of domains) button.setAttribute('aria-pressed',String(button.dataset.domain===domain));
-    for(const card of catalog.querySelectorAll<HTMLElement>('[data-topic]')){
-      card.hidden=Boolean((domain&&card.dataset.topic!==domain)||(level.value&&card.dataset.difficulty!==level.value)||!matchesDirectoryQuery(search.value, (card.textContent ?? '') + ' ' + (card.dataset.symptoms ?? '')));
-      if(!card.hidden)count++;
-    }
-    catalog.querySelector<HTMLElement>('[data-no-results]')!.hidden=count>0;
-  }
-  search.addEventListener('input',filter);
-  level.addEventListener('change',filter);
-  for(const button of domains) button.addEventListener('click',()=>{domain=button.dataset.domain??'';filter()});
-  catalog.querySelector('[data-reset]')!.addEventListener('click',()=>{search.value=level.value=domain='';filter();search.focus()});
+  search.addEventListener('input', filter);
+  level.addEventListener('change', filter);
+  for (const button of domains) button.addEventListener('click', () => { domain = button.dataset.domain ?? ''; filter(); });
+  catalog.querySelector('[data-reset]')!.addEventListener('click', () => { search.value = level.value = domain = ''; filter(); search.focus(); });
 </script>

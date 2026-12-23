@@ -2,6 +2,7 @@
 /* A tutorial of the Journal: its landing page and each chapter, as Examples exports them. */
 import StarlightPage from '@astrojs/starlight/components/StarlightPage.astro';
 import LessonBlock from './LessonBlock.astro';
+import LessonTrack from './LessonTrack.astro';
 import StitchIcon from './StitchIcon.astro';
 
 const { tutorial, chapter } = Astro.props;
@@ -33,9 +34,7 @@ const listsChapters = (html?: string) => html?.startsWith('<ol>') && chapters.ev
     {steps.map((step: any) => <section class:list={['lesson-step', { 'lesson-recap': chapter && !step.number }]} aria-labelledby={step.id}>
       <h2 id={step.id}>{step.number && <span class="lesson-number" aria-hidden="true">{step.number}</span>}{step.title}</h2>
       {step.blocks.map((block: any) => listsChapters(block.html)
-        ? <ol class="lesson-track not-content">{chapters.map((item: any, index: number) => <li>
-            <a href={item.url}><span class="lesson-number" aria-hidden="true">{index + 1}</span><span><strong>{item.title}</strong><small>{item.description}</small></span><StitchIcon name="arrow_forward" size={18} /></a>
-          </li>)}</ol>
+        ? <LessonTrack chapters={chapters} />
         : <LessonBlock block={block} pt={pt} />)}
     </section>)}
     <nav class="lesson-next not-content" aria-label={t('Continue', 'Continuar')}>
@@ -63,18 +62,11 @@ const listsChapters = (html?: string) => html?.startsWith('<ol>') && chapters.ev
   .lesson-start .product-link {color:var(--kc-primary)}
   .sl-markdown-content .lesson-step {margin-top:2.75rem}
   .lesson-step>h2 {display:flex;align-items:center;gap:.75rem;font-size:1.5rem;line-height:1.3}
-  .lesson-step .lesson-panel,.lesson-step .lesson-figure {margin-top:1.25rem}
-  .lesson-step .lesson-panel+*,.lesson-step .lesson-figure+* {margin-top:1.25rem}
-  .lesson-number {display:grid;flex:none;place-items:center;width:2rem;height:2rem;border-radius:99px;background:color-mix(in srgb,var(--kc-gold) 18%,transparent);color:var(--kc-primary);font:700 .9rem/1 var(--kc-font-mono)}
+  .sl-markdown-content .lesson-step :is(.lesson-panel,.lesson-figure,.lesson-track) {margin-top:1.25rem}
+  .sl-markdown-content .lesson-step :is(.lesson-panel,.lesson-figure,.lesson-track)+* {margin-top:1.25rem}
   .lesson-recap {padding:1.25rem 1.5rem;border:1px solid var(--kc-outline-variant);border-left:3px solid var(--kc-secondary);border-radius:12px;background:var(--kc-surface-low)}
   .lesson-recap>h2 {font-size:1.25rem}
-  .lesson-track {display:grid;gap:.6rem;margin:0;padding:0;list-style:none}
-  .lesson-track a {display:flex;align-items:center;gap:1rem;padding:.9rem 1.1rem;border:1px solid var(--kc-outline-variant);border-radius:12px;background:var(--kc-surface-low);color:var(--kc-on-surface);text-decoration:none}
-  .lesson-track a:hover,.lesson-next a:hover {border-color:var(--kc-primary)}
-  .lesson-track a>span:nth-child(2) {flex:1;min-width:0}
-  .lesson-track strong {display:block;font:700 1.02rem/1.4 var(--kc-font-display)}
-  .lesson-track small {display:block;margin-top:.15rem;color:var(--kc-on-surface-variant);font:400 .9rem/1.5 var(--kc-font-body)}
-  .lesson-track .kc-icon {color:var(--kc-primary)}
+  .lesson-next a:hover {border-color:var(--kc-primary)}
   .sl-markdown-content .lesson-next {display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,17rem),1fr));gap:1rem;margin-top:2.75rem}
   .lesson-next a {display:flex;flex-direction:column;gap:.3rem;padding:1.1rem 1.25rem;border:1px solid var(--kc-outline-variant);border-radius:12px;color:var(--kc-on-surface);text-decoration:none}
   .lesson-next .lesson-forward {border-color:color-mix(in srgb,var(--kc-gold) 55%,transparent);background:var(--kc-surface-low)}
@@ -84,7 +76,6 @@ const listsChapters = (html?: string) => html?.startsWith('<ol>') && chapters.ev
   .lesson-source {color:var(--kc-on-surface-variant);font-size:.9rem}
   @media(max-width:30rem){
     .lesson-chapters ol {gap:.25rem}
-    .lesson-track a {padding:.8rem;gap:.75rem}
     .lesson-recap {padding:1rem}
   }
 </style>

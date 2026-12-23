@@ -90,6 +90,20 @@ export function recorded(tutorial, slug, type, ...marks) {
   return found[0]
 }
 
+/** One method of a recorded PHP file, as an excerpt. */
+export function method(block, name) {
+  const lines = block.code.split('\n')
+  const start = lines.findIndex(line => line.includes(' function ' + name + '('))
+  const indent = /^ */.exec(lines[start] ?? '')[0]
+  const end = lines.indexOf(indent + '}', start)
+  if (start < 0 || end < 0) throw Error('No method ' + name + ' in ' + block.path)
+  return { type: 'look', lang: block.lang, path: block.path, code: lines.slice(start, end + 1).map(line => line.slice(indent.length)).join('\n') }
+}
+
+/** The files that a generator says it created in its recorded output, with the number of lines of each. */
+export const created = block => [...(block.output?.code ?? '').matchAll(/^ *CREATED +…\/(\S+) \((\d+) lines\)$/gm)]
+  .map(([, path, lines]) => ({ path, lines: Number(lines) }))
+
 /** The lines of a place of an edit, each with its mark: '+' for new, '-' for removed, ' ' for kept. */
 export const editLines = place => place.split('\n').map(line => ({ mark: line[0] ?? ' ', text: line.slice(1) }))
 
@@ -108,6 +122,9 @@ export function httpAnswer(output) {
   const end = output.indexOf('\n\n')
   return { status: Number(status), reason, head: end < 0 ? output : output.slice(0, end), body: end < 0 ? '' : output.slice(end + 2) }
 }
+
+/** How a status reads at a glance: done, already the same, or refused. */
+export const statusTone = status => status < 300 ? 'done' : status < 400 ? 'same' : 'refused'
 
 /**
  * The applications and labs that docs/journal/runnable.json presents, with their address at the pinned commit.
@@ -160,4 +177,11 @@ export function skeletonCosts(markdown) {
     }))]
   }))
   return { date, php, versions: { cli, kariricode, symfony, laravel }, ...costs }
+}
+
+/** The least and the most that KaririCode saves in instructions against another skeleton, in percent. */
+export function skeletonSavings(costs, other) {
+  const savings = ['health', 'accepted', 'refused'].map(request => Math.round((1 - costs[request].kariricode / costs[request][other]) * 100))
+  if (savings.some(saving => saving <= 0)) throw Error('The skeleton no longer costs less than the one of ' + FRAMEWORKS[other])
+  return [Math.min(...savings), Math.max(...savings)]
 }

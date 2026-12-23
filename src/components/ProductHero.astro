@@ -23,15 +23,15 @@ const version = model.highlights?.install?.php;
       </div>
       <h1 id="_top">KaririCode Framework</h1>
       <strong class="product-promise">{t('Write the rule once. Run it over HTTP or in the terminal.', 'Uma regra de negócio para a API e o terminal.')}</strong>
-      <p class="product-lede">{t('Turn input into validated PHP objects, then run a shared flow. Change a price in one place and see both channels return the same total.', 'Valide os dados de entrada e execute um fluxo PHP compartilhado. Altere o preço em um só lugar e confira o mesmo total nos dois canais.')}</p>
+      <p class="product-lede">{t('Write what your business decides in one PHP method. The command line writes the input, the HTTP and console edges and a first test around it.', 'Escreva o que o seu negócio decide em um método PHP. A linha de comando escreve a entrada, as pontas HTTP e de console e o primeiro teste em volta dele.')}</p>
       <div class="kc-hero-actions">
         <a href="#getting-started" class="kc-button kc-button-primary kc-primary"><StitchIcon name="rocket_launch" size={19} />{t('Start a project', 'Criar meu primeiro projeto')}</a>
         <a href="#catalog" class="kc-button kc-button-secondary kc-secondary"><StitchIcon name="inventory_2" size={18} />{t('Explore libraries', 'Explorar bibliotecas')}</a>
       </div>
     </div>
-    <a class="product-scene" href="#pricing">
+    <a class="product-scene" href={(pt ? '/pt-br' : '') + '/journal/bookshop/'}>
       <div class="scene-label">
-        <div><small>{t('One rule, two channels', 'Uma regra, dois canais')}</small><span>{t('Try the same PHP code in the API and CLI', 'Teste a mesma regra em PHP na API e no terminal')}</span></div>
+        <div><small>{t('Tutorial, seven chapters', 'Tutorial, sete capítulos')}</small><span>{t('Build a bookshop, from an empty folder to production', 'Construa uma livraria, da pasta vazia à produção')}</span></div>
         <span class="scene-go"><StitchIcon name="arrow_forward" size={21} /></span>
       </div>
     </a>
