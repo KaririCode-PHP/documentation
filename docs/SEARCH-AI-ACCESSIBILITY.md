@@ -64,8 +64,9 @@ The same gates check `arfa.kariricode.org` when run with `KC_SITE=arfa` on `dist
 
 1. `npm run components:prepare -- WORKSPACE` and `npm run build`.
 2. `npm test`, `node scripts/check-real-build.mjs WORKSPACE`, `npm run site:audit -- dist REPORT`, `npm run seo:gate`, `npm run a11y:static`, `npm run a11y:browser`.
-3. Package `dist` (it already contains `.htaccess`, `_astro/.htaccess`, `robots.txt`, `llms.txt` and the key file) and deploy.
-4. `npm run indexnow:notify`: posts only the URLs whose search content changed since the last manifest (`.indexnow/`, outside git). The first run records and sends nothing.
+3. Write `dist/deploy-stamp.txt` with the repository, the commit and the UTC time, then deploy `dist` (it already contains `.htaccess`, `_astro/.htaccess`, `robots.txt`, `llms.txt` and the key file) with the operation `hosting_deploy` of the Hostinger MCP: `type` `static`, `path` the absolute path of `dist`. It replaces the whole site, and its answer lists any file it left out.
+4. `node scripts/journal-live-smoke.mjs https://kariricode.org`.
+5. `npm run indexnow:notify`: posts only the URLs whose search content changed since the last manifest (`.indexnow/`, outside git). The first run records and sends nothing.
 
 When a remark plugin changes, clear Astro's content cache (`node_modules/.astro`) before building locally; CI always builds clean.
 

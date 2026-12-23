@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { journalHighlights, journalJourneys, journalIntroduction } from './journal-discovery.mjs';
+import { articleMetadata, journalHighlights, journalJourneys, journalIntroduction } from './journal-discovery.mjs';
 
 const entries = [
   {key:'a', journey:{id:'receipt', title:'Receipt', order:2}},
@@ -28,4 +28,14 @@ test('both landing introductions satisfy the publication description and lead ru
     assert.ok(intro.length >= 120 && intro.length <= 155);
     assert.ok(intro.split(/\s+/).length >= 20);
   }
+});
+
+test('an article has its own title and the trail that leads to it', () => {
+  const article = {locale:'pt-BR', url:'/pt-br/journal/checkout/', title:'O pagamento confirmou, mas a resposta se perdeu', deck:'Resumo do artigo.'};
+  assert.deepEqual(articleMetadata([article], article.url), {
+    heading: article.title, title: article.title + ' | KaririCode', description: article.deck, lang: 'pt-BR', type: 'article',
+    crumbs: [{name:'Início', path:'/pt-br/'}, {name:'Journal', path:'/pt-br/journal/'}, {name:article.title, path:article.url}],
+  });
+  assert.equal(articleMetadata([{...article, locale:'en', url:'/journal/checkout/'}], '/journal/checkout/').crumbs[1].path, '/journal/');
+  assert.equal(articleMetadata([article], '/pt-br/journal/bookshop/'), null);
 });

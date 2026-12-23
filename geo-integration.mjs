@@ -14,6 +14,7 @@ import { createHash } from 'node:crypto';
 import { existsSync, mkdirSync, readFileSync, readdirSync, statSync, writeFileSync } from 'node:fs';
 import { dirname, join, relative, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { journalPaths } from './portal-pages.mjs';
 import { BRAND, SEARCH_BOTS, SITE_ABOUT, SITE_HOST, SITE_URL, TRAINING_BOTS, absolute } from './site-identity.mjs';
 
 const decode = s => String(s ?? '').replace(/&amp;/g, '&').replace(/&quot;/g, '"').replace(/&#39;/g, "'").replace(/&#x27;/g, "'").replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&nbsp;/g, ' ');
@@ -92,6 +93,7 @@ function llmsTxt(pages, docs) {
     '',
   ];
   const start = ['## Start here', '', ...['/', '/pt-br/', '/libraries/', '/commands/', '/journal/', '/centers/ecosystem/', '/centers/architecture/', '/centers/engineering/', '/centers/observatory/'].filter(p => pages.has(p)).map(line), ''];
+  const learn = ['## Learn by building', '', ...journalPaths('en').filter(p => pages.has(p)).map(line), ''];
   const sections = [];
   for (const pkg of components) {
     const own = docs.filter(d => d.kc.package === pkg);
@@ -114,7 +116,7 @@ function llmsTxt(pages, docs) {
     `- [Sitemap](${SITE_URL}/sitemap-index.xml): every indexable URL of kariricode.org`,
     '',
   ];
-  return [...intro, ...start, ...sections, ...optional].join('\n');
+  return [...intro, ...start, ...learn, ...sections, ...optional].join('\n');
 }
 
 function llmsFullTxt(docs, pages) {

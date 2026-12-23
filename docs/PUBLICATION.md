@@ -39,5 +39,6 @@ node scripts/journal-live-smoke.mjs https://kariricode.org generated-journal.jso
 The check requires both homes to link to their shelves, verifies all article
 links and locale pairs, compares each reader's Examples revision when the
 catalog marks it, and checks sitemap coverage and the expected local player
-assets. It also works against a loopback preview. It does not upload, activate
+assets. It also opens each page of the tutorials in `generated-tutorials.json`,
+which the home and the index must link. It also works against a loopback preview. It does not upload, activate
 or roll back a deployment; the hosting provider's procedure remains separate.

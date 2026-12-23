@@ -6,6 +6,7 @@ import { createRequire } from 'node:module';
 import assert from 'node:assert/strict';
 import { checkJournalBrowser } from './journal-browser.mjs';
 import { inventory } from './site-integrity.mjs';
+import { editResult } from '../tutorials.mjs';
 
 const require=createRequire(import.meta.url);
 const [workspace,reportPath,directory='dist']=process.argv.slice(2);
@@ -13,7 +14,8 @@ if(!workspace||!reportPath)throw Error('Usage: node scripts/browser-acceptance.m
 const root=resolve(directory);
 const budget=JSON.parse(await readFile(new URL('../registry/experience-budgets.json',import.meta.url),'utf8'));
 const manifest=JSON.parse(await readFile(join(workspace,'knowledge','manifest.json'),'utf8'));
-const sample=['/libraries/dependency-injection/','/pt-br/libraries/orm/','/libraries/','/pt-br/libraries/','/commands/','/pt-br/commands/','/','/journal/','/pt-br/journal/','/architecture-explorer/','/centers/ecosystem/','/centers/architecture/','/centers/engineering/','/centers/observatory/','/pt-br/'];
+const {tutorials,runnable}=JSON.parse(await readFile(new URL('../generated-tutorials.json',import.meta.url),'utf8'));
+const sample=['/journal/bookshop/','/journal/bookshop/first-rule/','/pt-br/journal/bookshop/access/','/journal/checkout-recovery/','/pt-br/journal/workspace/','/libraries/dependency-injection/','/pt-br/libraries/orm/','/libraries/','/pt-br/libraries/','/commands/','/pt-br/commands/','/','/journal/','/pt-br/journal/','/architecture-explorer/','/centers/ecosystem/','/centers/architecture/','/centers/engineering/','/centers/observatory/','/pt-br/'];
 for(const component of manifest.components){
   const bundle=JSON.parse(await readFile(join(workspace,'knowledge',component.pages),'utf8'));
   const routes=bundle.catalog.routes;
@@ -178,7 +180,7 @@ try{
       assert.equal(await page.locator('.kc-hero .kc-secondary').getAttribute('href'),'#catalog');
     }
     assert.ok(await page.evaluate(()=>{
-      const at=['.kc-hero','#paths','#catalog','#pricing','#journal','.kc-pillars','#pipeline','#component-index','.kc-site-footer'].map(s=>document.querySelector(s));
+      const at=['.kc-hero','#paths','#one-rule','#skeletons','#catalog','#journal','.kc-pillars','#pipeline','#component-index','.kc-site-footer'].map(s=>document.querySelector(s));
       return at.every(Boolean)&&at.every((el,i)=>i===0||Boolean(at[i-1].compareDocumentPosition(el)&Node.DOCUMENT_POSITION_FOLLOWING));
     }),'Stitch section order');
     const catalogCards=page.locator('[data-kc-catalog-card]');
@@ -192,14 +194,17 @@ try{
     await page.locator('[data-package-search]').fill('zz-no-match-zz');
     assert.ok(await page.locator('[data-package-empty]').isVisible());
     await page.locator('[data-package-search]').fill('');
-    assert.deepEqual(await page.locator('[data-total]').allTextContents(),['2500','2500']);
-    assert.match(await page.locator('[data-pricing-source]').getAttribute('href'),/examples\/blob\/[0-9a-f]{40}\/starter\/README\.md#first-change/);
-    await page.locator('#unit-price').fill('13,57');
-    assert.deepEqual(await page.locator('[data-total]').allTextContents(),['2714','2714']);
-    await page.locator('#unit-price').fill('-1');
-    assert.ok(await page.locator('#price-hint').isVisible());
-    await page.locator('[data-price]').first().click();
-    assert.deepEqual(await page.locator('[data-total]').allTextContents(),['2500','2500']);
+    const situations=page.locator('input[name="situation"]');
+    const shown=()=>page.locator('.rule-case:visible').evaluateAll(cases=>cases.map(item=>item.dataset.status));
+    const statuses=await page.locator('.rule-case').evaluateAll(cases=>cases.map(item=>item.dataset.status));
+    assert.ok(statuses.length===5&&await situations.count()===5,'a control for each situation');
+    for(const [index,status] of statuses.entries()){
+      await situations.nth(index).check();
+      assert.deepEqual(await shown(),[status],'only the chosen situation');
+    }
+    await situations.first().check();
+    await situations.first().press('ArrowDown');
+    assert.deepEqual(await shown(),[statuses[1]],'arrow keys choose the next situation');
     await page.locator('.product-hero .kc-primary').click();
     assert.ok(await page.locator('#getting-started').isVisible());
     await page.locator('a[href="#manual-installation"]').first().click();
@@ -253,9 +258,18 @@ try{
     const exercise = page.locator('#reservation-lab');
     assert.ok(await exercise.locator('code').filter({hasText:'php reserve.php'}).isVisible());
     await page.context().grantPermissions(['clipboard-read','clipboard-write']);
-    await exercise.locator('button[data-exercise-copy]').nth(1).click();
-    await page.waitForFunction(() => document.querySelector('[data-exercise-copy-status]')?.textContent === 'Copiado');
+    const copyExercise = exercise.locator('button[data-lesson-copy]').nth(1);
+    await copyExercise.click();
+    await copyExercise.getByText('Copiado', {exact:true}).waitFor();
     assert.equal(await page.evaluate(() => navigator.clipboard.readText()), (await readFile('docs/journal/exercises/reserve.php','utf8')).trimEnd());
+    const orders = tutorials.find(({locale}) => locale === 'en').chapters.find(({slug}) => slug === 'orders');
+    await page.goto(origin+orders.url);
+    await page.locator('.lesson-place>button[data-lesson-copy]').first().click();
+    await page.locator('.lesson-place>button[data-done]').first().waitFor();
+    assert.equal(await page.evaluate(() => navigator.clipboard.readText()), editResult(orders.steps.flatMap(({blocks}) => blocks).find(({type}) => type === 'edit').places[0]), 'an edit is copied without its marks');
+    await page.locator('.lesson-next [rel="next"]').click();
+    await page.waitForURL(origin+'/journal/bookshop/access/');
+    report.checks.push('Tutorial chapters, copied edits and copied exercise');
     await page.goto(origin+'/pt-br/api/');
     assert.equal(await page.locator('[data-library-section]:visible').count(),8);
     assert.equal(await page.locator('details[data-row]').count(),62);
@@ -294,9 +308,8 @@ try{
     await page.goto(origin+'/journal/');
     await page.locator('.kc-language').click();
     await page.waitForURL(origin+'/pt-br/journal/');
-    await page.locator('[data-snippet="1"]').click();
-    assert.ok(await page.locator('#excerpt-1').isVisible());
-    assert.ok(await page.locator('#excerpt-0').isHidden());
+    assert.equal(await page.locator('#build .lesson-track a').count(),tutorials[0].chapters.length);
+    assert.equal(await page.locator('[data-project]').count(),runnable.length);
     await page.locator('[data-domain="IoT"]').click();
     assert.equal(await page.locator('.tutorial:visible').count(),1);
     await page.locator('[data-level]').selectOption('introductory');
@@ -304,7 +317,9 @@ try{
     await page.locator('[data-reset]').click();
     await page.locator('[data-journal-search]').fill('comercio');
     assert.ok(await page.locator('.tutorial:visible').count()>0,'accent-insensitive Portuguese search');
-    report.checks.push('Journal translation, PHP excerpt switch and combined filters');
+    await page.locator('[data-journal-search]').fill('reserva duplicada');
+    assert.deepEqual(await page.locator('.tutorial:visible').evaluateAll(cards=>cards.map(card=>card.getAttribute('href'))),['/pt-br/journal/checkout-recovery/'],'search finds the article by its exercise');
+    report.checks.push('Journal translation, chapters, projects and combined filters');
     await page.goto(origin+'/centers/ecosystem/');
     const cards=page.locator('[data-kc-component]');
     assert.equal(await cards.count(),manifest.components.length);

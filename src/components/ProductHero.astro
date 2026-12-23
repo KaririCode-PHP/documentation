@@ -2,10 +2,12 @@
 import StitchIcon from './StitchIcon.astro';
 import { resolveBrandAssets } from '../../brand-assets.mjs';
 import model from '../../generated-portal-model.json';
+import evidence from '../../generated-tutorials.json';
 const { pt } = Astro.props;
 const t = (en: string, br: string) => pt ? br : en;
 const { panorama } = resolveBrandAssets(process.cwd() + '/public');
 const version = model.highlights?.install?.php;
+const tutorial = evidence.tutorials.find(({ locale }) => locale === (pt ? 'pt-BR' : 'en'))!;
 ---
 <section class="kc-hero product-hero" aria-labelledby="_top">
   <div class="kc-hero-art product-panorama" aria-hidden="true">
@@ -29,9 +31,9 @@ const version = model.highlights?.install?.php;
         <a href="#catalog" class="kc-button kc-button-secondary kc-secondary"><StitchIcon name="inventory_2" size={18} />{t('Explore libraries', 'Explorar bibliotecas')}</a>
       </div>
     </div>
-    <a class="product-scene" href={(pt ? '/pt-br' : '') + '/journal/bookshop/'}>
+    <a class="product-scene" href={tutorial.url}>
       <div class="scene-label">
-        <div><small>{t('Tutorial, seven chapters', 'Tutorial, sete capítulos')}</small><span>{t('Build a bookshop, from an empty folder to production', 'Construa uma livraria, da pasta vazia à produção')}</span></div>
+        <div><small>{t(`Tutorial, ${tutorial.chapters.length} chapters`, `Tutorial, ${tutorial.chapters.length} capítulos`)}</small><span>{t('Build a bookshop, from an empty folder to production', 'Construa uma livraria, da pasta vazia à produção')}</span></div>
         <span class="scene-go"><StitchIcon name="arrow_forward" size={21} /></span>
       </div>
     </a>

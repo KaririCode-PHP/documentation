@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
 import test from 'node:test'
-import { admitRunnable, admitTutorials, editLines, editResult, httpAnswer, recorded, skeletonCosts, tutorialMetadata } from './tutorials.mjs'
+import { admitRunnable, admitTutorials, created, editLines, editResult, httpAnswer, method, recorded, skeletonCosts, skeletonSavings, statusTone, tutorialMetadata } from './tutorials.mjs'
 
 const REVISION = 'a'.repeat(40)
 const source = path => 'https://github.com/KaririCode-PHP/examples/blob/' + REVISION + '/' + path
@@ -68,6 +68,20 @@ test('a page takes a recorded block, and stops the build when it is gone or is n
   assert.throws(() => recorded(shop, 'gone', 'command'), /^Error: 0 blocks/)
 })
 
+test('a page shows one method of a recorded file, and stops the build when it is gone', () => {
+  const file = { type: 'file', lang: 'php', path: 'src/Rule.php', code: 'final class Rule\n{\n    public function handle(int $n): int\n    {\n        if ($n > 1) {\n            return 2;\n        }\n\n        return 1;\n    }\n\n    private function handleLater(): void {}\n}' }
+  assert.deepEqual(method(file, 'handle'), {
+    type: 'look', lang: 'php', path: 'src/Rule.php', code: 'public function handle(int $n): int\n{\n    if ($n > 1) {\n        return 2;\n    }\n\n    return 1;\n}',
+  })
+  assert.throws(() => method(file, 'execute'), /^Error: No method execute in src\/Rule\.php/)
+})
+
+test('the size of what a generator writes comes from its recorded output', () => {
+  const output = '  CREATED  …/src/Flow/Order.php (27 lines)\n  CREATED  …/tests/OrderTest.php (43 lines)\n  UPDATED  …/config/commands.php'
+  assert.deepEqual(created({ output: { code: output } }), [{ path: 'src/Flow/Order.php', lines: 27 }, { path: 'tests/OrderTest.php', lines: 43 }])
+  assert.deepEqual(created({}), [])
+})
+
 test('an edit is copied as what the reader pastes', () => {
   assert.deepEqual(editLines(' kept\n+new'), [{ mark: ' ', text: 'kept' }, { mark: '+', text: 'new' }])
   assert.equal(editResult(' kept\n-old\n+new\n+newer'), 'new\nnewer')
@@ -82,6 +96,7 @@ test('an HTTP answer is read in its parts', () => {
   assert.equal(httpAnswer('HTTP/1.1 204 No Content').body, '')
   assert.equal(httpAnswer('{"status":422}'), null)
   assert.equal(httpAnswer(undefined), null)
+  assert.deepEqual([200, 204, 304, 404, 500].map(statusTone), ['done', 'done', 'same', 'refused', 'refused'])
 })
 
 test('each project that the Journal presents exists at the pinned commit', () => {
@@ -118,4 +133,11 @@ test('the cost of each skeleton comes from the measured table', () => {
   assert.throws(() => skeletonCosts(comparison.replace('PHP-FPM 8.4.29', 'PHP-FPM')), /date and versions/)
   assert.throws(() => skeletonCosts(comparison.replace('| 1,799,469 ', '')), /no "instructions, `GET \/health`" of Laravel/)
   assert.throws(() => skeletonCosts(comparison.replace('peak memory of a worker', 'memory')), /no "peak memory/)
+})
+
+test('the page says that the skeleton costs less only while the table says it', () => {
+  const costs = skeletonCosts(comparison)
+  assert.deepEqual(skeletonSavings(costs, 'symfony'), [23, 43])
+  assert.deepEqual(skeletonSavings(costs, 'laravel'), [60, 72])
+  assert.throws(() => skeletonSavings({ ...costs, health: { ...costs.health, symfony: costs.health.kariricode } }, 'symfony'), /no longer costs less than the one of Symfony/)
 })

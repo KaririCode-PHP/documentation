@@ -21,6 +21,8 @@ const projects = [
 const articles = catalog.filter((article) => article.locale === locale);
 const categories = [...new Set(articles.map((article) => article.category))];
 const journeys = journalJourneys(articles);
+// The exercise that this article carries answers a search of its own.
+const exercise: Record<string, string> = { 'checkout-recovery': t('duplicate reservation stock retry', 'reserva duplicada estoque retentativa') };
 ---
 <div class="kc-page not-content journal-index">
   <section class="kc-container" id="build" aria-labelledby="build-title">
@@ -85,7 +87,7 @@ const journeys = journalJourneys(articles);
       </select>
     </div>
     <div class="product-grid">
-      {journeys.flatMap(({ title, episodes }) => episodes.map((article) => <a href={article.url} class="tutorial kc-hoverable" data-topic={article.category} data-difficulty={article.difficulty} data-symptoms={article.journey.symptoms.join(' ')}>
+      {journeys.flatMap(({ title, episodes }) => episodes.map((article) => <a href={article.url} class="tutorial kc-hoverable" data-topic={article.category} data-difficulty={article.difficulty} data-symptoms={[...article.journey.symptoms, exercise[article.key]].join(' ')}>
         <div class="path-top"><span class="kc-chip">{article.category}</span>
           <small>{article.difficulty === 'introductory' ? t('Introductory', 'Iniciante') : t('Intermediate', 'Intermediário')}</small>
         </div>

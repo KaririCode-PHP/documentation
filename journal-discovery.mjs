@@ -1,3 +1,5 @@
+import { fitTitle } from './site-identity.mjs';
+
 export function journalHighlights(articles) {
   return [
     ...articles.filter(article => article.featured === true),
@@ -21,4 +23,16 @@ export function journalIntroduction(pt) {
   return pt
     ? 'Construa uma livraria em PHP a partir de uma pasta vazia, rode aplicações prontas e estude problemas de produção com resultados registrados.'
     : 'Build a PHP bookshop from an empty folder, run finished applications on your machine, and study production problems with recorded results.';
+}
+
+/** Search metadata and trail of an article, as portal-pages.mjs gives them for the other pages, or null. */
+export function articleMetadata(articles, path) {
+  const article = articles.find(({ url }) => url === path);
+  if (!article) return null;
+  const { title, deck, locale } = article;
+  const [home, name] = locale === 'pt-BR' ? ['/pt-br/', 'Início'] : ['/', 'Home'];
+  return {
+    heading: title, title: fitTitle([title]), description: deck, lang: locale, type: 'article',
+    crumbs: [{ name, path: home }, { name: 'Journal', path: home + 'journal/' }, { name: title, path }],
+  };
 }

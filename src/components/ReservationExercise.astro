@@ -43,9 +43,9 @@ const steps = [
     <li><strong>{t('Database transaction', 'Transação no banco')}:</strong> {t('If the response can disappear after commit, store the business effect and receipt together; use a uniqueness constraint to prevent duplicate reservations. The checkout above compares how callers can recover that receipt.',
       'Se a resposta pode se perder depois do commit, grave o efeito de negócio e o recibo juntos; use uma restrição de unicidade para impedir reservas duplicadas. O checkout acima compara como o cliente pode recuperar o recibo.')}</li>
   </ul>
-  <p>{t('Next:', 'A seguir:')} <a href={home + 'journal/bookshop/first-rule/'}>{t('Generate a flow with kcli and write its rule', 'Gere um fluxo com o kcli e escreva a regra')}</a>
-    · <a href={home + 'libraries/idempotency/'}>Idempotency</a> · <a href={home + 'libraries/orm/'}>ORM</a>.</p>
-  <p><a href={reservation.url}>{t('Run the full KaririCode ORM reservation on PostgreSQL', 'Rode a reserva completa com KaririCode ORM no PostgreSQL')}</a>.
+  <p>{t('Next:', 'A seguir:')} <a href={home + 'journal/bookshop/first-rule/'}>{t('Generate a flow with kcli and write its rule', 'Gere um fluxo com o kcli e escreva a regra')}</a>{' · '}
+    <a href={home + 'libraries/idempotency/'}>Idempotency</a>{' · '}<a href={home + 'libraries/orm/'}>ORM</a>.</p>
+  <p><a href={reservation.url}>{t('Run the full KaririCode ORM reservation on PostgreSQL', 'Rode a reserva completa com KaririCode ORM no PostgreSQL')}</a>.{' '}
     {t('This separate lab requires the example repository and exercises retries and rollback after flush.', 'Esse laboratório separado exige o repositório de exemplos e testa retentativas e rollback após o flush.')}</p>
 </section>
 <style>

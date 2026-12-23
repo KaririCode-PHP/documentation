@@ -105,18 +105,25 @@ The exact JavaScript dependency graph is in [package-lock.json](package-lock.jso
 
 ## Engineering Journal
 
-[KC-JRN-SPEC-001](docs/journal/KC-JRN-SPEC-001.md) defines the System Design
-journeys. The checkout journey publishes three episodes in English and
-Portuguese: `checkout-confirmation`, `checkout-recovery` and `checkout-conflict`.
-The prebuild admits them only if [the journey manifest](docs/journal/checkout-journey.json)
-matches its pinned Examples evidence: cited files, protocol SHA-256 and observed
-cases. The journey hub and the symptom index are still proposals.
+The Journal ([English](https://kariricode.org/journal/), [Português do
+Brasil](https://kariricode.org/pt-br/journal/)) teaches with the code of
+[Examples](https://github.com/KaririCode-PHP/examples), read at one pinned commit:
 
-The home pages feature [English articles](https://kariricode.org/journal/) and
-[Português do Brasil](https://kariricode.org/pt-br/journal/). Both use the
-[examples source](https://github.com/KaririCode-PHP/examples/tree/main/journal).
-Edit the demonstrations, translations and flow specifications there.
-See the [engineering study catalog](docs/studies/README.md) for reproducible evidence behind selected tutorials.
+- **Build.** The [tutorial](https://github.com/KaririCode-PHP/examples/tree/main/tutorials)
+  is a page for the application and one for each chapter. The CI of Examples follows
+  the text from an empty folder and compares every answer, and the home shows blocks
+  of the same record. [tutorials.mjs](tutorials.mjs) admits it, and the build stops
+  when a page asks for a block that is gone.
+- **Run.** [runnable.json](docs/journal/runnable.json) lists the applications and labs
+  to present. Each command must be a line of the README of its project.
+- **Study.** The articles compare two ways of solving a production problem.
+  [KC-JRN-SPEC-001](docs/journal/KC-JRN-SPEC-001.md) defines them, and the prebuild
+  admits them only if [the checkout journey](docs/journal/checkout-journey.json) and
+  [the other cases](docs/journal/field-guide-journeys.json) match their evidence:
+  cited files, protocol SHA-256 and observed results. The
+  [engineering study catalog](docs/studies/README.md) has the evidence behind some.
+
+Edit the lessons, the demonstrations and the translations in Examples, never here.
 
 After merging examples, review the change to its build script, lockfile, HTML and
 browser assets before pinning the merge SHA in `registry/journal.json` by PR.
