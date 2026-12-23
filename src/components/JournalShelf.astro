@@ -13,6 +13,7 @@ const t = (en: string, br: string) => pt ? br : en;
 const locale = pt ? 'pt-BR' : 'en';
 const tutorial = evidence.tutorials.find((item) => item.locale === locale)!;
 const order = recorded(tutorial, 'orders', 'command', '"quantity": 12');
+const ordered = tutorial.chapters.findIndex(({ slug }) => slug === 'orders') + 1;
 const clone = { type: 'command', code: 'git clone https://github.com/KaririCode-PHP/examples.git\ncd examples', exit: 0 };
 const projects = [
   [t('Applications', 'Aplicações'), 'application'],
@@ -34,7 +35,7 @@ const exercise: Record<string, string> = { 'checkout-recovery': t('duplicate res
     <div class="journal-build">
       <LessonTrack chapters={tutorial.chapters} />
       <div class="journal-proof">
-        <h3>{t('Your rule, at the end of chapter 5', 'A sua regra, no fim do capítulo 5')}</h3>
+        <h3>{t('Your rule, at the end of chapter ', 'A sua regra, no fim do capítulo ') + ordered}</h3>
         <p>{t('The price comes from the catalog in the database, and ten copies or more take 10% off. CI builds the shop from the text and compares each answer.',
           'O preço vem do catálogo no banco, e dez exemplares ou mais têm 10% de desconto. A integração contínua monta a loja a partir do texto e compara cada resposta.')}</p>
         <LessonBlock block={order} pt={pt} />
