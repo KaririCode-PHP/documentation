@@ -10,6 +10,18 @@ import { defineRouteMiddleware } from '@astrojs/starlight/route-data';
 import { absolute, fitTitle, jsonLdGraph, jsonLdText, langOf, socialTags, translationOf } from '../site-identity.mjs';
 import { portalPage } from '../portal-pages.mjs';
 
+// The interface of Starlight on the Portuguese pages, which its single locale leaves in English.
+const INTERFACE: Record<string, string> = {
+  'skipLink.label': 'Pular para o conteúdo',
+  'menuButton.accessibleLabel': 'Menu',
+  'sidebarNav.accessibleLabel': 'Principal',
+  'tableOfContents.onThisPage': 'Nesta página',
+  'tableOfContents.overview': 'Visão geral',
+  'search.label': 'Buscar na documentação…',
+  'search.ctrlKey': 'Ctrl',
+  'search.cancelLabel': 'Cancelar',
+};
+
 type Tag = { tag: string; attrs?: Record<string, string | boolean | undefined>; content?: string };
 type Lang = 'en' | 'pt-BR';
 type SearchMetadata = { title: string; kind: string; format: string; package: string; version: string; lang: Lang; crumbs: { name: string; path: string }[] };
@@ -36,6 +48,12 @@ export const onRequest = defineRouteMiddleware((context) => {
   const canonical = noindex ? undefined : absolute(path);
 
   route.lang = ui;
+  if (ui === 'pt-BR') {
+    const { t } = context.locals;
+    context.locals.t = Object.assign((key: string, options?: object) => INTERFACE[key] ?? t(key as never, options as never), t) as typeof t;
+    const top = route.toc?.items[0];
+    if (top?.slug === '_top') top.text = INTERFACE['tableOfContents.overview'];
+  }
   route.entryMeta = { ...route.entryMeta, lang };
 
   const title = kc?.title ?? page?.title ?? fitTitle([data.title]);

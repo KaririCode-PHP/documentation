@@ -1,0 +1,90 @@
+---
+/* A tutorial of the Journal: its landing page and each chapter, as Examples exports them. */
+import StarlightPage from '@astrojs/starlight/components/StarlightPage.astro';
+import LessonBlock from './LessonBlock.astro';
+import StitchIcon from './StitchIcon.astro';
+
+const { tutorial, chapter } = Astro.props;
+const { chapters } = tutorial;
+const pt = tutorial.locale === 'pt-BR';
+const t = (en: string, br: string) => pt ? br : en;
+const journal = pt ? '/pt-br/journal/' : '/journal/';
+const page = chapter ?? tutorial;
+const at = chapters.indexOf(chapter);
+const [previous, next] = [chapters[at - 1], chapters[at + 1]];
+// The last step of a chapter looks back on it: it has no number and nothing to run.
+const steps = page.steps.map((step: any, index: number) => ({ ...step, id: 'step-' + (index + 1), number: chapter && index < page.steps.length - 1 ? index + 1 : null }));
+const headings = steps.map(({ id, title, number }: any) => ({ depth: 2, slug: id, text: number ? number + '. ' + title : title }));
+const listsChapters = (html?: string) => html?.startsWith('<ol>') && chapters.every((item: any) => html.includes('href="' + item.url + '"'));
+---
+<StarlightPage frontmatter={{ title: page.title, description: page.description, prev: false, next: false, tableOfContents: { minHeadingLevel: 2, maxHeadingLevel: 2 } }} headings={headings}>
+  <div class="lesson" data-tutorial={tutorial.name} data-examples-revision={tutorial.revision}>
+    {chapter && <nav class="lesson-chapters not-content" aria-label={t('Chapters', 'Capítulos')}>
+      <span>{t('Chapter', 'Capítulo')} {at + 1} {t('of', 'de')} {chapters.length}</span>
+      <ol>{chapters.map((item: any, index: number) => <li>
+        <a href={item.url} title={item.title} aria-label={(index + 1) + '. ' + item.title} aria-current={item === chapter ? 'step' : undefined} data-done={index < at ? '' : undefined}>{index + 1}</a>
+      </li>)}</ol>
+    </nav>}
+    <div class="lesson-lede" set:html={page.lead} />
+    {!chapter && <p class="lesson-start not-content">
+      <a class="kc-button kc-button-primary" href={chapters[0].url}>{t('Start with chapter 1', 'Começar pelo capítulo 1')}<StitchIcon name="arrow_forward" size={18} /></a>
+      <a class="product-link" href={tutorial.application}>{t('See the finished application', 'Ver a aplicação pronta')}<StitchIcon name="open_in_new" size={16} /></a>
+    </p>}
+    {steps.map((step: any) => <section class:list={['lesson-step', { 'lesson-recap': chapter && !step.number }]} aria-labelledby={step.id}>
+      <h2 id={step.id}>{step.number && <span class="lesson-number" aria-hidden="true">{step.number}</span>}{step.title}</h2>
+      {step.blocks.map((block: any) => listsChapters(block.html)
+        ? <ol class="lesson-track not-content">{chapters.map((item: any, index: number) => <li>
+            <a href={item.url}><span class="lesson-number" aria-hidden="true">{index + 1}</span><span><strong>{item.title}</strong><small>{item.description}</small></span><StitchIcon name="arrow_forward" size={18} /></a>
+          </li>)}</ol>
+        : <LessonBlock block={block} pt={pt} />)}
+    </section>)}
+    <nav class="lesson-next not-content" aria-label={t('Continue', 'Continuar')}>
+      {previous && <a href={previous.url} rel="prev"><small>{t('Previous chapter', 'Capítulo anterior')}</small><strong>{previous.title}</strong></a>}
+      {next
+        ? <a class="lesson-forward" href={next.url} rel="next"><small>{chapter ? t('Next chapter', 'Próximo capítulo') : t('Chapter 1', 'Capítulo 1')}</small><strong>{next.title}</strong><span>{next.description}</span></a>
+        : <a class="lesson-forward" href={journal + '#tutorials'}><small>{t('Keep going', 'Continue')}</small><strong>{t('Study a problem from production', 'Estude um problema de produção')}</strong><span>{t('Lost responses, the last unit in stock and prices that changed: each with code and a recorded result.', 'Respostas perdidas, a última unidade do estoque e preços que mudaram: cada um com código e resultado registrado.')}</span></a>}
+    </nav>
+    <p class="lesson-source">{t('CI writes this application from the text and compares each answer.', 'A integração contínua escreve esta aplicação a partir do texto e compara cada resposta.')} <a href={page.source}>{t('Read the source of this page', 'Ver a fonte desta página')}</a>.</p>
+  </div>
+</StarlightPage>
+
+<style is:global>
+  .lesson {--lesson-measure:46rem}
+  .lesson :is(p,ul,ol,table):not(:where(.not-content *,.not-content)) {max-width:var(--lesson-measure)}
+  .lesson-lede {font-size:1.125rem;line-height:1.65}
+  .lesson-chapters {display:flex;flex-wrap:wrap;align-items:center;gap:.6rem 1rem;color:var(--kc-on-surface-variant);font:600 .85rem/1.4 var(--kc-font-body)}
+  .lesson-chapters ol {display:flex;gap:.35rem;margin:0;padding:0;list-style:none}
+  .lesson-chapters a {display:grid;place-items:center;width:2rem;height:2rem;border:1px solid var(--kc-outline-variant);border-radius:99px;color:var(--kc-on-surface-variant);font:600 .8rem/1 var(--kc-font-mono);text-decoration:none}
+  .lesson-chapters a[data-done] {border-color:var(--kc-secondary);color:var(--kc-secondary)}
+  .lesson-chapters a[aria-current] {border-color:transparent;background:var(--kc-primary-container);color:var(--kc-on-primary-container)}
+  .lesson-chapters a:hover {border-color:var(--kc-primary)}
+  .lesson-start {display:flex;flex-wrap:wrap;align-items:center;gap:.75rem 1.5rem;margin-top:1.5rem}
+  .lesson-start a {text-decoration:none}
+  .lesson-start .product-link {color:var(--kc-primary)}
+  .sl-markdown-content .lesson-step {margin-top:2.75rem}
+  .lesson-step>h2 {display:flex;align-items:center;gap:.75rem;font-size:1.5rem;line-height:1.3}
+  .lesson-step .lesson-panel,.lesson-step .lesson-figure {margin-top:1.25rem}
+  .lesson-step .lesson-panel+*,.lesson-step .lesson-figure+* {margin-top:1.25rem}
+  .lesson-number {display:grid;flex:none;place-items:center;width:2rem;height:2rem;border-radius:99px;background:color-mix(in srgb,var(--kc-gold) 18%,transparent);color:var(--kc-primary);font:700 .9rem/1 var(--kc-font-mono)}
+  .lesson-recap {padding:1.25rem 1.5rem;border:1px solid var(--kc-outline-variant);border-left:3px solid var(--kc-secondary);border-radius:12px;background:var(--kc-surface-low)}
+  .lesson-recap>h2 {font-size:1.25rem}
+  .lesson-track {display:grid;gap:.6rem;margin:0;padding:0;list-style:none}
+  .lesson-track a {display:flex;align-items:center;gap:1rem;padding:.9rem 1.1rem;border:1px solid var(--kc-outline-variant);border-radius:12px;background:var(--kc-surface-low);color:var(--kc-on-surface);text-decoration:none}
+  .lesson-track a:hover,.lesson-next a:hover {border-color:var(--kc-primary)}
+  .lesson-track a>span:nth-child(2) {flex:1;min-width:0}
+  .lesson-track strong {display:block;font:700 1.02rem/1.4 var(--kc-font-display)}
+  .lesson-track small {display:block;margin-top:.15rem;color:var(--kc-on-surface-variant);font:400 .9rem/1.5 var(--kc-font-body)}
+  .lesson-track .kc-icon {color:var(--kc-primary)}
+  .sl-markdown-content .lesson-next {display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,17rem),1fr));gap:1rem;margin-top:2.75rem}
+  .lesson-next a {display:flex;flex-direction:column;gap:.3rem;padding:1.1rem 1.25rem;border:1px solid var(--kc-outline-variant);border-radius:12px;color:var(--kc-on-surface);text-decoration:none}
+  .lesson-next .lesson-forward {border-color:color-mix(in srgb,var(--kc-gold) 55%,transparent);background:var(--kc-surface-low)}
+  .lesson-next small {color:var(--kc-primary);font:600 .78rem/1.4 var(--kc-font-body)}
+  .lesson-next strong {font:700 1.1rem/1.35 var(--kc-font-display)}
+  .lesson-next span {color:var(--kc-on-surface-variant);font:400 .92rem/1.5 var(--kc-font-body)}
+  .lesson-source {color:var(--kc-on-surface-variant);font-size:.9rem}
+  @media(max-width:30rem){
+    .lesson-chapters ol {gap:.25rem}
+    .lesson-track a {padding:.8rem;gap:.75rem}
+    .lesson-recap {padding:1rem}
+  }
+</style>

@@ -36,6 +36,10 @@ test('languages and translations follow the path', () => {
   assert.equal(langOf('/components/x/'), 'en');
   assert.deepEqual(translationOf('/accessibility/'), { lang: 'pt-BR', path: '/pt-br/acessibilidade/' });
   assert.equal(translationOf('/centers/ecosystem/'), null);
+  assert.deepEqual(translationOf('/journal/bookshop/orders/'), { lang: 'pt-BR', path: '/pt-br/journal/bookshop/orders/' });
+  assert.deepEqual(translationOf('/pt-br/journal/bookshop/orders/'), { lang: 'en', path: '/journal/bookshop/orders/' });
+  assert.equal(translationOf('/journal/bookshop/orders/more/'), null);
+  assert.equal(translationOf('/libraries/orm/more/'), null);
 });
 
 test('structured data: organization, site, page and the breadcrumb that ends at the page', () => {

@@ -1,0 +1,18 @@
+---
+/* Code in the portal palette. `lines` holds, by index, the class and the role of the lines that stand out. */
+import { Code } from 'astro:components';
+
+type Line = { class: string; role?: string } | undefined;
+const { code, lang = 'plaintext', wrap = false, lines = [] } = Astro.props as { code: string; lang?: string; wrap?: boolean; lines?: Line[] };
+const standOut = lines.some(Boolean);
+const transformers = standOut ? [{
+  name: 'portal-lines',
+  line(this: any, node: any, line: number) {
+    const props = lines[line - 1];
+    if (!props) return;
+    this.addClassToHast(node, props.class);
+    if (props.role) node.properties.role = props.role;
+  },
+}] : [];
+---
+<Code code={code} lang={lang as any} theme="css-variables" wrap={wrap} class={standOut ? 'lesson-lines' : undefined} transformers={transformers} />

@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
 import test from 'node:test'
-import { admitRunnable, admitTutorials, editLines, editResult, httpAnswer, recorded, skeletonCosts } from './tutorials.mjs'
+import { admitRunnable, admitTutorials, editLines, editResult, httpAnswer, recorded, skeletonCosts, tutorialMetadata } from './tutorials.mjs'
 
 const REVISION = 'a'.repeat(40)
 const source = path => 'https://github.com/KaririCode-PHP/examples/blob/' + REVISION + '/' + path
@@ -48,6 +48,16 @@ test('refuses a tutorial that the reader could not follow in both languages', ()
   ]
   for (const [tutorials, error] of refusals) assert.throws(() => admitTutorials(tutorials, [], REVISION), error)
   assert.throws(() => admitTutorials(pair(), [{ url: '/journal/shop/' }], REVISION), /repeated tutorial address/)
+})
+
+test('a chapter has its own title and the trail that leads to it', () => {
+  const tutorials = pair()
+  assert.deepEqual(tutorialMetadata(tutorials, '/pt-br/journal/shop/rule/'), {
+    heading: 'rule', title: 'rule: tutorial PHP KaririCode', description: 'rule', lang: 'pt-BR', type: 'article',
+    crumbs: [{ name: 'Início', path: '/pt-br/' }, { name: 'Journal', path: '/pt-br/journal/' }, { name: 'Shop', path: '/pt-br/journal/shop/' }, { name: 'rule', path: '/pt-br/journal/shop/rule/' }],
+  })
+  assert.equal(tutorialMetadata(tutorials, '/journal/shop/').crumbs.length, 3)
+  assert.equal(tutorialMetadata(tutorials, '/journal/checkout/'), null)
 })
 
 test('a page takes a recorded block, and stops the build when it is gone or is no longer one', () => {

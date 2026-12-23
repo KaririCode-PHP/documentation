@@ -1,0 +1,111 @@
+---
+/* One block of a tutorial: a text, or a panel with what the reader runs, writes or sees. The data is what
+   Examples exports at the pinned commit. `highlight` marks the lines that contain one of its texts. */
+import StitchIcon from './StitchIcon.astro';
+import Snippet from './Snippet.astro';
+import { editLines, editResult, httpAnswer } from '../../tutorials.mjs';
+
+const { block, pt, highlight = [] } = Astro.props;
+const t = (en: string, br: string) => pt ? br : en;
+const language = (path: string) => /\.php$/.test(path) ? 'php' : /\.xml/.test(path) ? 'xml' : /\.json$/.test(path) ? 'json' : /\.env/.test(path) ? 'dotenv' : 'plaintext';
+const tone = (status: number) => status < 300 ? 'done' : status < 400 ? 'same' : 'refused';
+const marked = (code: string) => highlight.length
+  ? code.split('\n').map((line) => highlight.some((text: string) => line.includes(text)) ? { class: 'lesson-marked' } : undefined) : [];
+const EDITED = { '+': { class: 'lesson-added', role: 'insertion' }, '-': { class: 'lesson-removed', role: 'deletion' } } as Record<string, { class: string; role: string }>;
+
+const { type, path } = block;
+const answer = type === 'command' ? httpAnswer(block.output?.code) : null;
+const name = path ?? ({ command: 'Terminal', server: t('Server terminal', 'Terminal do servidor'), log: t('Server log', 'Log do servidor') } as Record<string, string>)[type];
+const action = type === 'file' ? (block.replace ? t('replace the file', 'substitua o arquivo') : t('new file', 'arquivo novo'))
+  : ({ edit: t('change the file', 'altere o arquivo'), look: t('excerpt', 'trecho'), server: t('leave it running', 'deixe aberto') } as Record<string, string>)[type];
+const icon = type === 'command' || type === 'server' ? 'terminal' : type === 'log' ? 'monitoring' : 'code';
+const copies = type === 'command' || type === 'server' || type === 'file';
+const places = type === 'edit' ? block.places : [];
+---
+{type === 'prose' ? <Fragment set:html={block.html} />
+: type === 'figure' ? <div class="lesson-figure not-content"><Snippet code={block.code} /></div>
+: <figure class="lesson-panel not-content" data-block={type}>
+  <figcaption class="lesson-bar">
+    <StitchIcon name={icon} size={17} /><span class="lesson-name">{name}</span>
+    {action && <span class="lesson-action">{action}</span>}
+    {copies && <button type="button" class="lesson-copy" data-lesson-copy="" aria-label={t('Copy', 'Copiar') + ': ' + name} hidden><StitchIcon name="content_copy" size={16} /><span role="status">{t('Copy', 'Copiar')}</span></button>}
+  </figcaption>
+  {places.map((place: string) => <div class="lesson-place">
+    {editResult(place) !== '' && <button type="button" class="lesson-copy" data-lesson-copy={editResult(place)} aria-label={t('Copy the new lines', 'Copiar as linhas novas') + ': ' + path} hidden><StitchIcon name="content_copy" size={16} /><span role="status">{t('Copy', 'Copiar')}</span></button>}
+    <Snippet code={editLines(place).map(({ text }) => text).join('\n')} lang={language(path)} lines={editLines(place).map(({ mark }) => EDITED[mark])} />
+  </div>)}
+  {type !== 'edit' && <Snippet code={block.code} lang={type === 'command' || type === 'server' ? 'bash' : block.lang === 'text' ? 'plaintext' : block.lang} wrap={type === 'command' || type === 'server'} lines={marked(block.code)} />}
+  {type === 'command' && (block.output || block.exit !== 0) && <div class="lesson-answer">
+    <div class="lesson-bar">
+      <span class="lesson-name">{t('Answer', 'Resposta')}</span>
+      {answer && <span class="lesson-status" data-tone={tone(answer.status)}>{answer.status} {answer.reason}</span>}
+      {block.exit !== 0 && <span class="lesson-status" data-tone="refused">{t('exit code', 'código de saída')} {block.exit}</span>}
+    </div>
+    {answer ? <>
+      <Snippet code={answer.head} lang="http" wrap />
+      {answer.body && <Snippet code={answer.body} lang="json" wrap />}
+    </> : block.output && <Snippet code={block.output.code} lang={block.output.lang === 'text' ? 'plaintext' : block.output.lang} wrap />}
+  </div>}
+</figure>}
+
+<style is:global>
+  .lesson-panel,.lesson-figure {
+    --astro-code-foreground:#dbe4e4;--astro-code-background:transparent;--astro-code-token-constant:#aad3ff;--astro-code-token-string:#95d4b3;
+    --astro-code-token-string-expression:#95d4b3;--astro-code-token-comment:#a3adad;--astro-code-token-keyword:#ffc671;--astro-code-token-parameter:#dbe4e4;
+    --astro-code-token-function:#dbe4e4;--astro-code-token-punctuation:#a3adad;--astro-code-token-link:#aad3ff;
+    min-width:0;margin-inline:0;border:1px solid var(--kc-outline-variant);border-radius:12px;overflow:hidden;background:#071010;color:#dbe4e4;
+  }
+  .lesson-bar {display:flex;align-items:center;flex-wrap:wrap;gap:.3rem .6rem;box-sizing:border-box;min-height:2.75rem;padding:.35rem .5rem .35rem .9rem;background:var(--kc-surface-container);color:var(--kc-on-surface);border-bottom:1px solid var(--kc-outline-variant);font:500 13px/1.4 var(--kc-font-mono)}
+  .lesson-bar .kc-icon {color:var(--kc-secondary)}
+  .lesson-name {min-width:0;overflow-wrap:anywhere}
+  .lesson-action {color:var(--kc-on-surface-variant);font:500 12px/1.4 var(--kc-font-body)}
+  .lesson-action::before {content:'· '}
+  .lesson-copy {display:inline-flex;align-items:center;gap:.4rem;min-height:2rem;margin-inline-start:auto;padding:.2rem .6rem;border:1px solid transparent;border-radius:6px;background:transparent;color:var(--kc-primary);font:600 13px/1.2 var(--kc-font-body);cursor:pointer}
+  .lesson-copy .kc-icon {color:inherit}
+  .lesson-copy:hover {border-color:currentColor}
+  .lesson-copy[hidden] {display:none}
+  .lesson-panel pre,.lesson-figure pre {margin:0;padding:.9rem 1.1rem;border:0;border-radius:0;font:450 13px/1.7 var(--kc-font-mono);tab-size:4}
+  .lesson-panel pre code,.lesson-figure pre code {font:inherit;color:inherit;background:none;padding:0}
+  .lesson-panel :is(pre,button):focus-visible,.lesson-figure pre:focus-visible {outline:2px solid #ffc671;outline-offset:-3px}
+  .lesson-answer>.lesson-bar {border-top:1px solid var(--kc-outline-variant)}
+  .lesson-answer pre+pre {padding-top:0}
+  .lesson-status {margin-inline-start:auto;padding:.2rem .6rem;border-radius:99px;font:600 12px/1.4 var(--kc-font-mono);background:var(--kc-primary-container);color:var(--kc-on-primary-container)}
+  .lesson-status[data-tone=done] {background:var(--kc-secondary-container);color:#aeeecb}
+  .lesson-status[data-tone=same] {background:var(--kc-tertiary-container);color:var(--kc-on-tertiary-container)}
+  :root[data-theme=light] .lesson-status[data-tone=done] {color:var(--kc-on-secondary-container)}
+  .lesson-place {position:relative}
+  .lesson-place+.lesson-place {border-top:1px dashed #455959}
+  .lesson-place>.lesson-copy {position:absolute;z-index:1;top:.45rem;right:.5rem;background:#102020;color:#ffc671}
+  /* A line that stands out takes the whole width, so the lines become the rows of a grid. */
+  .lesson-lines code {display:grid;min-width:max-content}
+  .lesson-lines .line {min-height:1.7em;padding-inline:1.4rem .5rem;margin-inline:-1.1rem;position:relative}
+  .lesson-added {background:#12533a80}
+  .lesson-removed {background:#ffb4ab1f;opacity:.8;user-select:none}
+  .lesson-added::before,.lesson-removed::before {position:absolute;left:.5rem;color:#95d4b3;content:'+'}
+  .lesson-removed::before {color:#ffb4ab;content:'-'}
+  .lesson-marked {background:#ffc67124;box-shadow:inset 3px 0 #ffc671}
+  @media(max-width:30rem){
+    .lesson-panel pre,.lesson-figure pre {padding:.8rem;font-size:12px}
+    .lesson-lines .line {margin-inline:-.8rem}
+  }
+  @media print {.lesson-copy {display:none!important}}
+</style>
+
+<script>
+  const pt = document.documentElement.lang === 'pt-BR';
+  for (const button of document.querySelectorAll<HTMLButtonElement>('[data-lesson-copy]')) {
+    button.hidden = false;
+    button.addEventListener('click', async () => {
+      const code = button.parentElement!.parentElement!.querySelector('pre code')!;
+      const label = button.querySelector('[role=status]')!;
+      try {
+        await navigator.clipboard.writeText(button.dataset.lessonCopy || code.textContent || '');
+        label.textContent = pt ? 'Copiado' : 'Copied';
+      } catch {
+        window.getSelection()?.selectAllChildren(code);
+        label.textContent = pt ? 'Selecionado' : 'Selected';
+      }
+      setTimeout(() => { label.textContent = pt ? 'Copiar' : 'Copy'; }, 1800);
+    });
+  }
+</script>

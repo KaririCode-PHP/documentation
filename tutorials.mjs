@@ -2,6 +2,8 @@
 // that are ready, and what each skeleton costs. scripts/journal.mjs reads them at build time, so the portal
 // types no command, answer or number by hand, and a page that asks for one that is gone stops the build.
 
+import { fitTitle } from './site-identity.mjs'
+
 const LOCALES = ['en', 'pt-BR']
 const SLUG = /^[a-z][a-z0-9-]*$/
 const REPOSITORY = 'https://github.com/KaririCode-PHP/examples'
@@ -11,6 +13,26 @@ const journal = locale => locale === 'en' ? '/journal/' : '/pt-br/journal/'
 
 /** The pages of a tutorial, in reading order: its landing page and its chapters. */
 export const tutorialPages = tutorial => [tutorial, ...tutorial.chapters]
+
+/** Search metadata and trail of a tutorial page, as portal-pages.mjs gives them for the others, or null. */
+export function tutorialMetadata(tutorials, path) {
+  const tutorial = tutorials.find(item => tutorialPages(item).some(({ url }) => url === path))
+  if (!tutorial) return null
+  const page = tutorialPages(tutorial).find(({ url }) => url === path)
+  const pt = tutorial.locale === 'pt-BR'
+  return {
+    heading: page.title,
+    title: fitTitle((pt ? ['tutorial PHP KaririCode', 'tutorial KaririCode'] : ['KaririCode PHP tutorial', 'KaririCode tutorial']).map(kind => page.title + ': ' + kind)),
+    description: page.description,
+    lang: tutorial.locale,
+    type: 'article',
+    crumbs: [
+      { name: pt ? 'Início' : 'Home', path: pt ? '/pt-br/' : '/' },
+      { name: 'Journal', path: journal(tutorial.locale) },
+      ...tutorialPages(tutorial).slice(0, 1).concat(page === tutorial ? [] : page).map(({ title, url }) => ({ name: title, path: url })),
+    ],
+  }
+}
 
 /**
  * Admits the tutorials that journal/build.mjs of Examples exports. Each has the two languages with the same
