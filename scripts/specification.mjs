@@ -7,7 +7,8 @@
 // once into .cache/specification/<revision>. loadSpecification() then reads it
 // synchronously and stops unless the checkout is the pinned commit, its
 // manifest.json has the pinned SHA-256 and every document the manifest lists has
-// the SHA-256 the manifest records. Moving to a new version of the
+// the SHA-256 the manifest records. Citation metadata must also match the
+// pinned Git blob. Moving to a new version of the
 // specification is a change to registry/specification.json, nothing else.
 //
 // Releases are signed tags (§32.2 of the specification). When the registry names
@@ -19,7 +20,7 @@ import { createHash } from 'node:crypto';
 import { existsSync, mkdirSync, readFileSync, rmSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { git } from './git.mjs';
+import { git, gitBlob } from './git.mjs';
 import { verifySignedTag } from './signed-tag.mjs';
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
@@ -92,7 +93,12 @@ export function loadSpecification() {
   }
   const kariricode = manifest.specifications.kariricode;
   const release = REGISTRY.tag === null ? null : verifyRelease(dir, kariricode.version, pin);
-  const citation = readFileSync(join(dir, 'CITATION.cff'), 'utf8');
+  const citationBytes = readFileSync(join(dir, 'CITATION.cff'));
+  const pinnedCitation = gitBlob(dir, REGISTRY.revision, 'CITATION.cff');
+  if (pinnedCitation === null || !citationBytes.equals(pinnedCitation)) {
+    throw new Error(`CITATION.cff of ${pin} differs from the pinned revision`);
+  }
+  const citation = citationBytes.toString('utf8');
   const author = ['given-names', 'family-names'].map(key => citation.match(new RegExp(`^\\s*-?\\s*${key}:\\s*(.+)$`, 'm'))?.[1].trim()).join(' ');
   return {
     dir,

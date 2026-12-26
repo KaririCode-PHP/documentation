@@ -34,3 +34,14 @@ test('release admission requires explicit approval, released toolchain and track
   assert.equal(validateBuildContext({...c,mode:'release',lockfileTracked:true,toolchainReleased:true,releaseApproval:true}).mode,'release');
   assert.throws(()=>validateBuildContext({...c,portalRevision:'main'}),/Invalid/);
 });
+test('standalone site inventory does not replace the default portal entry-point requirement',async()=>{
+  const root=await mkdtemp(join(tmpdir(),'standalone-integrity-'));
+  try{
+    await writeFile(join(root,'index.html'),'standalone');
+    await assert.rejects(inventory(root),/Missing site entry points/);
+    const standalone=await inventory(root,{portal:false});
+    assert.equal(standalone.files.length,1);
+    await rm(join(root,'index.html'));
+    await assert.rejects(inventory(root,{portal:false}),/Missing site entry points/);
+  }finally{await rm(root,{recursive:true,force:true})}
+});

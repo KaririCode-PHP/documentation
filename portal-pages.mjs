@@ -11,6 +11,7 @@ import { articleMetadata } from './journal-discovery.mjs';
 import { tutorialMetadata, tutorialPages } from './tutorials.mjs';
 import { arfaLabel } from './conformance.mjs';
 import { arfaSummary } from './arfa/summary.mjs';
+import { aiPageMetadata } from './ai-engineering.mjs';
 
 let modelCache = null;
 const model = () => (modelCache ??= JSON.parse(readFileSync(repoFile('generated-portal-model.json'), 'utf8')));
@@ -97,6 +98,15 @@ function centers() {
  * title (<title>), description, lang, type (Open Graph), crumbs, noindex.
  */
 export function portalPage(path) {
+  if (path === '/ai/' || path === '/pt-br/ai/') {
+    const pt = path.startsWith('/pt-br/');
+    const lang = pt ? 'pt-BR' : 'en';
+    const meta = aiPageMetadata[lang];
+    return { ...meta, lang, type: 'article', crumbs: [
+      { name: pt ? 'Início' : 'Home', path: pt ? '/pt-br/' : '/' },
+      { name: meta.heading, path },
+    ] };
+  }
   const lib = /^\/(pt-br\/)?libraries\/([a-z0-9-]+)\/$/.exec(path);
   if (lib) {
     const pkg = packages.find(p => p.repo === lib[2]);

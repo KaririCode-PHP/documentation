@@ -58,7 +58,7 @@ site-identity.mjs (brand, limits, cards, JSON-LD) ──────┤
 Text written upstream (READMEs, guides, decision records) only warns in the search
 gate; the portal's own pages and every structural rule fail.
 
-The same gates check `arfa.kariricode.org` when run with `KC_SITE=arfa` on `dist-arfa/` (see [ARFA specification site](ARFA-SITE.md)) and `spec.kariricode.org` with `KC_SITE=spec` on `dist-spec/` (see [KaririCode Specification site](SPEC-SITE.md)). The browser gate checks every page of a site that small.
+The same gates check `arfa.kariricode.org` when run with `KC_SITE=arfa` on `dist-arfa/` (see [ARFA specification site](ARFA-SITE.md)) and `spec.kariricode.org` with `KC_SITE=spec` on `dist-spec/` (see [KaririCode Specification site](SPEC-SITE.md)). The browser gate checks every page of a site that small. It rejects empty, duplicate or missing selected routes, requires HTTP 200 and exactly three axe runs per selected page, and checks the generated file inventory before and after the browser run. With `--report` it records the artifact digest, exact routes, browser version, measurements and violations. `--only` is diagnostic scope and cannot establish publication admission. The owner-reviewed route scope and independently verified publication evidence are still required by Specification §17.7 (E-097).
 
 ## Publication
 

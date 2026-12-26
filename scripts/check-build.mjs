@@ -170,3 +170,14 @@ for (const tutorial of tutorials) {
   for (const request of ['health', 'accepted', 'refused']) for (const cost of Object.values(skeletons[request])) assert.ok(landing.includes('>'+number.format(cost)+'<'), 'measured cost '+cost+' in '+prefix);
 }
 console.log('Tutorial output checks passed.');
+
+for (const prefix of ['', 'pt-br/']) {
+  const aiPath = '/' + prefix + 'ai/';
+  const landing = await readFile(root + aiPath + 'index.html', 'utf8');
+  const homepage = await readFile(root + '/' + prefix + 'index.html', 'utf8');
+  assert.ok(homepage.includes('id="ai-engineering"') && homepage.includes('href="' + aiPath + '"'), 'AI home highlight and navigation');
+  assert.equal([...landing.matchAll(/<h1\b/g)].length, 1, 'one visible page heading');
+  assert.equal([...landing.matchAll(/data-ai-component=/g)].length, 4, 'four scoped AI components');
+  assert.ok(landing.includes('kcode agent:skill') && landing.includes('kcode mcp') && landing.includes('kcode quality'));
+  assert.ok(landing.includes('href="https://kariricode.org/' + (prefix ? 'ai/' : 'pt-br/ai/') + '"'), 'AI alternate language');
+}

@@ -1,6 +1,8 @@
+import { PORTAL_URL } from '../site-identity.mjs';
+
 export function localTarget(href,source){
   if(typeof href!=='string'||!href.trim()||/^(?:mailto:|tel:|javascript:|data:)/i.test(href))return null;
-  const origin='https://portal.invalid';
+  const origin=new URL(PORTAL_URL).origin;
   let url;
   try{url=new URL(href,origin+source)}catch{return null}
   if(url.origin!==origin)return null;

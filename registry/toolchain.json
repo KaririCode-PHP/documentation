@@ -1,7 +1,9 @@
 {
   "schemaVersion": "1.0",
   "repository": "KaririCode-PHP/devkit",
-  "revision": "b099418de1ec101552c333c8d20facaa8e0b8095",
+  "revision": "c75a510b96f5e487deff481584792ab7a89f9ca4",
   "status": "release",
-  "php": "8.4"
+  "php": "8.4",
+  "tag": "v1.12.1",
+  "tagObject": "3cd056744d6cd06b6498ebbc518e43fb0170eb87"
 }

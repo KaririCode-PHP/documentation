@@ -1,0 +1,87 @@
+---
+import { aiCommands, aiComponents, aiReferences, aiStatus } from '../../ai-engineering.mjs';
+import SiteFooter from './SiteFooter.astro';
+const { locale = 'en' } = Astro.props;
+const pt = locale === 'pt-BR';
+const t = (en: string, br: string) => pt ? br : en;
+const steps = [
+  t('Start with a normative requirement and the official contracts.', 'Comece por um requisito normativo e pelos contratos oficiais.'),
+  t('Load the agent guidance and establish the quality baseline.', 'Carregue a orientação do agente e estabeleça a linha de base de qualidade.'),
+  t('Implement the smallest correct change, with positive and adversarial tests.', 'Implemente a menor mudança correta, com testes positivos e adversariais.'),
+  t('Run applicable quality, security, mutation, ARFA and performance gates.', 'Execute os portões aplicáveis de qualidade, segurança, mutação, ARFA e desempenho.'),
+  t('Bind evidence to the exact commit and artifact, verify CI and decide admission.', 'Vincule as evidências ao commit e artefato exatos, verifique a CI e decida a admissão.'),
+];
+---
+<div class="kc-page not-content ai-page" lang={locale}>
+  <section class="kc-container ai-intro" aria-labelledby="ai-status">
+    <h2 id="ai-status">{t('Development status', 'Estado do desenvolvimento')}</h2>
+    <p class="ai-note">{t('Development snapshot, 25 December 2026. None of the four AI packages has a declared runtime ARFA or ASVS level or a published stable release at the linked revisions.', 'Retrato do desenvolvimento, 25 de dezembro de 2026. Nenhum dos quatro pacotes de IA tem nível ARFA ou ASVS de runtime declarado ou release estável publicada nas revisões vinculadas.')}</p>
+    <div class="ai-actions">
+      <a class="kc-button kc-button-primary" href="#ai-components">{t('Explore the components', 'Explore os componentes')}</a>
+      <a class="kc-button" href={aiReferences.portfolio}>{t('Read the specification portfolio', 'Leia o portfólio de especificações')}</a>
+    </div>
+  </section>
+  <section class="kc-container ai-section" id="ai-components">
+    <h2>{t('Four optional components', 'Quatro componentes opcionais')}</h2>
+    <div class="ai-grid">
+      {aiComponents.map(item => (
+        <article class="kc-card ai-card" data-ai-component={item.repo}>
+          <span class="kc-chip">{aiStatus[item.status][pt ? 1 : 0]}</span>
+          <h3>{item.label}</h3>
+          <p>{pt ? item.pt : item.en}</p>
+          <a href={item.source}>{t('Source at revision', 'Fonte na revisão')} <code>{item.revision.slice(0, 7)}</code></a>
+        </article>
+      ))}
+    </div>
+  </section>
+  <section class="kc-container ai-section">
+    <h2>{t('The trust boundary', 'A fronteira de confiança')}</h2>
+    <p>{t('Model output is a proposal, never authority. Trusted application policy authorizes actions; the application executes effects; evidence records what can be verified. External documents and tool responses cannot change tenant scope or grant permission.', 'A saída do modelo é uma proposta, nunca autoridade. A política confiável da aplicação autoriza ações; a aplicação executa efeitos; as evidências registram o que pode ser verificado. Documentos externos e respostas de ferramentas não podem alterar o escopo do tenant nem conceder permissão.')}</p>
+    <ol class="ai-flow" aria-label={t('Proposed trust model', 'Modelo de confiança proposto')}>
+      <li>{t('Model proposal', 'Proposta do modelo')}</li>
+      <li>{t('Authorized decision', 'Decisão autorizada')}</li>
+      <li>{t('Application effect', 'Efeito na aplicação')}</li>
+      <li>{t('Verifiable evidence', 'Evidência verificável')}</li>
+    </ol>
+    <p>{t('The proposed controls address prompt injection, tenant isolation, duplicate effects, unknown outcomes and unsupported citations. Runtime verification is still required.', 'Os controles propostos tratam injeção de prompt, isolamento entre tenants, duplicação de efeitos, resultados desconhecidos e citações sem suporte. A verificação de runtime continua necessária.')}</p>
+  </section>
+  <section class="kc-container ai-section" id="ai-devkit">
+    <h2>{t('Build AI with the same engineering toolchain', 'Construa IA com a mesma ferramenta de engenharia')}</h2>
+    <p>{t('The commands below exist in DevKit 1.12.1. Use an admitted, compatible version and verify its checksum and provenance before running it. They belong to the engineering toolchain, not to a released AI runtime.', 'Os comandos a seguir existem no DevKit 1.12.1. Utilize uma versão admitida e compatível e verifique seu checksum e proveniência antes de executá-la. Eles pertencem à ferramenta de engenharia, não a um runtime de IA publicado.')}</p>
+    <div class="ai-grid">
+      {aiCommands.map(item => (
+        <article class="kc-card ai-card">
+          <h3><code>{item.command}</code></h3>
+          <p>{pt ? item.pt : item.en}</p>
+          <a href={item.source}>{t('Pinned command implementation', 'Implementação fixada do comando')}</a>
+        </article>
+      ))}
+    </div>
+    <p><a href={aiReferences.devkit}>{t('DevKit 1.12.1 release and artifacts', 'Release DevKit 1.12.1 e artefatos')}</a></p>
+    <h3>{t('From requirement to admission', 'Do requisito à admissão')}</h3>
+    <ol class="ai-steps">{steps.map(step => <li>{step}</li>)}</ol>
+    <p>{t('A green workflow or validated schema cannot prove complete runtime conformance. Missing evidence must remain missing, not become a pass.', 'Um workflow verde ou um schema validado não comprova conformidade integral de runtime. Evidências ausentes devem permanecer ausentes, não virar aprovação.')}</p>
+    <ul>
+      <li><a href={aiReferences.specification}>KaririCode Specification 4.9.0 / ARFA 1.3</a></li>
+      <li><a href={aiReferences.entry}>{t('Accepted P1 entry gate (synthetic response only)', 'Portão de entrada P1 aceito (somente resposta sintética)')}</a></li>
+      <li><a href={aiReferences.admission}>{t('AI admission plan', 'Plano de admissão de IA')}</a></li>
+    </ul>
+  </section>
+  <SiteFooter locale={locale} />
+</div>
+<style>
+  .ai-intro { padding-block: 3rem 2rem; }
+  .ai-note { border-inline-start: 3px solid var(--kc-primary); padding-inline-start: 1rem; max-width: 78ch; }
+  .ai-actions { display: flex; flex-wrap: wrap; gap: .8rem; margin-block: 1.5rem 0; }
+  .ai-section { padding-block: 2rem; }
+  .ai-section h2 { margin-block: 0 1rem; }
+  .ai-section p { max-width: 85ch; }
+  .ai-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr)); gap: 1rem; }
+  .ai-card { padding: 1.25rem; min-width: 0; }
+  .ai-card h3 { margin-block: .75rem; }
+  .ai-card a, .ai-section li a { display: inline-block; min-height: 24px; color: var(--kc-primary); text-underline-offset: .2em; }
+  .ai-flow { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 12rem), 1fr)); gap: .75rem; padding-inline-start: 1.5rem; }
+  .ai-flow li { padding: .85rem; border: 1px solid var(--kc-outline-variant); border-radius: var(--kc-radius-md); }
+  .ai-steps { padding-inline-start: 1.5rem; }
+  .ai-steps li { margin-block: .6rem; }
+</style>

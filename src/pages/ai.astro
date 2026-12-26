@@ -1,0 +1,9 @@
+---
+import StarlightPage from '@astrojs/starlight/components/StarlightPage.astro';
+import AIEngineering from '../components/AIEngineering.astro';
+import { aiPageMetadata } from '../../ai-engineering.mjs';
+const { heading: title } = aiPageMetadata.en;
+---
+<StarlightPage frontmatter={{title,template:'splash',prev:false,next:false,hero:{title}}}>
+  <AIEngineering />
+</StarlightPage>

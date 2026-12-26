@@ -25,17 +25,25 @@
 import { createServer } from 'node:http';
 import { existsSync, mkdirSync, readFileSync, readdirSync, statSync, writeFileSync } from 'node:fs';
 import { readFile, stat } from 'node:fs/promises';
-import { dirname, extname, join, relative, resolve } from 'node:path';
+import { dirname, extname, isAbsolute, join, relative, resolve } from 'node:path';
 import { createRequire } from 'node:module';
 import { chromium } from 'playwright';
+import { inventory, compareInventories } from './site-integrity.mjs';
 
 const require = createRequire(import.meta.url);
 const args = process.argv.slice(2);
 const reportFile = args.includes('--report') ? args[args.indexOf('--report') + 1] : null;
 // --only /a/,/b/ measures just those pages (to debug a fix); the publication runs the whole sample.
-const only = args.includes('--only') ? args[args.indexOf('--only') + 1].split(',').filter(Boolean) : null;
+const only = args.includes('--only') ? (args[args.indexOf('--only') + 1] ?? '').split(',') : null;
 const root = resolve((args.find((a, i) => !a.startsWith('--') && !['--report', '--only'].includes(args[i - 1])) ?? 'dist').replace(/\/$/, ''));
 if (!existsSync(root)) { console.error('a11y-browser: missing tree ' + root); process.exit(2); }
+if (args.includes('--report')) {
+  if (!reportFile || reportFile.startsWith('--')) throw Error('Missing accessibility report path');
+  const reportRelative = relative(root, resolve(reportFile));
+  if (reportRelative === '' || (!reportRelative.startsWith('../') && reportRelative !== '..' && !isAbsolute(reportRelative))) {
+    throw Error('Accessibility report must be outside the site');
+  }
+}
 
 const TAB_STOPS = 60;
 const AXE_TAGS = ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'];
@@ -57,7 +65,7 @@ function sample() {
   // A small site without component pages (arfa.kariricode.org, spec.kariricode.org) is checked whole.
   const all = [...htmlPages(root)];
   if (!existsSync(join(root, 'components')) && all.length <= SMALL_SITE) return all;
-  const pages = ['/', '/pt-br/', '/centers/ecosystem/', '/centers/architecture/', '/centers/engineering/', '/centers/observatory/', '/accessibility/', '/pt-br/acessibilidade/', '/architecture-explorer/', '/404.html',
+  const pages = ['/', '/pt-br/', '/ai/', '/pt-br/ai/', '/centers/ecosystem/', '/centers/architecture/', '/centers/engineering/', '/centers/observatory/', '/accessibility/', '/pt-br/acessibilidade/', '/architecture-explorer/', '/404.html',
     '/journal/', '/pt-br/journal/', '/journal/bookshop/', '/journal/bookshop/first-rule/', '/pt-br/journal/bookshop/orders/', '/journal/checkout-recovery/', '/pt-br/journal/workspace/'];
   const components = join(root, 'components');
   if (existsSync(components)) {
@@ -82,6 +90,15 @@ function sample() {
     }
   }
   return pages.filter(p => existsSync(join(root, p.endsWith('/') ? p + 'index.html' : p)));
+}
+
+// Inventory every generated file; standalone specification sites need no explorer.
+const artifact = await inventory(root, { portal: false });
+const available = new Set(artifact.files.filter(file => file.path.endsWith('.html'))
+  .map(file => '/' + file.path.replace(/(^|\/)index\.html$/, '$1')));
+const pages = only ?? sample();
+if (pages.length === 0 || new Set(pages).size !== pages.length || pages.some(path => !available.has(path))) {
+  throw Error('Empty, duplicate or missing accessibility sample route');
 }
 
 // ---------- static server (no headers: the <meta> CSP is what the browser enforces here) ----------
@@ -110,7 +127,8 @@ async function open(browser, path, { width = 1280, height = 800, theme = 'dark',
   const page = await context.newPage();
   const errors = [];
   page.on('pageerror', e => errors.push(e.message));
-  await page.goto(origin + path, { waitUntil: 'networkidle' });
+  const response = await page.goto(origin + path, { waitUntil: 'networkidle' });
+  if (!response || response.status() !== 200) throw Error('Accessibility route did not return HTTP 200: ' + path);
   await page.evaluate(() => document.fonts?.ready);
   return { context, page, errors };
 }
@@ -168,9 +186,10 @@ async function keyboard(page, path, { forced = false } = {}) {
 }
 
 let browser;
+let browserVersion;
 try {
   browser = await chromium.launch(process.env.CHROME_PATH ? { executablePath: process.env.CHROME_PATH } : {});
-  const pages = only ?? sample();
+  browserVersion = browser.version();
   for (const path of pages) {
     stats.pages++;
     // Desktop, dark: axe, keyboard, policy and script errors.
@@ -230,6 +249,9 @@ try {
   server.close();
 }
 
+if (stats.pages !== pages.length || stats.axeRuns !== pages.length * 3) throw Error('Incomplete accessibility measurements');
+if (!compareInventories(artifact, await inventory(root, { portal: false })).passed) throw Error('Site changed during accessibility audit');
+
 const byCheck = new Map();
 for (const f of failures) byCheck.set(f.check, [...(byCheck.get(f.check) ?? []), f]);
 console.log(`ACCESSIBILITY (browser) · ${stats.pages} pages · ${stats.axeRuns} axe runs · ${stats.tabStops} tab stops · ${stats.backChecks} Shift+Tab checks · ${stats.forcedStops} forced-colors stops`);
@@ -237,6 +259,8 @@ for (const [check, list] of [...byCheck].sort()) console.log(`- ${check}: ${list
 console.log(failures.length ? `${failures.length} violation(s)` : 'no violations');
 if (reportFile) {
   mkdirSync(dirname(reportFile), { recursive: true });
-  writeFileSync(reportFile, JSON.stringify({ stats, violations: failures.length, failures }, null, 2));
+  writeFileSync(reportFile, JSON.stringify({ schemaVersion: '1.0', scope: only === null ? 'sample' : 'diagnostic',
+    siteSha256: artifact.sha256, htmlFiles: available.size, routes: pages, browserVersion, stats,
+    violations: failures.length, failures }, null, 2), { flag: 'wx' });
 }
 process.exitCode = failures.length ? 1 : 0;

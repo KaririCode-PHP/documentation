@@ -39,7 +39,7 @@ dos componentes permanecem como fontes de verdade.
 ## Situação
 
 O portal está em preview. A toolchain de documentação está fixada no release
-v1.6.0 do KaririCode DevKit em
+v1.12.1, assinada, do KaririCode DevKit em
 [registry/toolchain.json](registry/toolchain.json). O registro fixa contract
 2.12.3, exception 2.0.5 e DevKit 1.6.0 pelas tags de release assinadas, e
 framework, parser e processor-pipeline por snapshots de código-fonte revisados.

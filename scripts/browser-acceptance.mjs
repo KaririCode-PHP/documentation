@@ -15,7 +15,7 @@ const root=resolve(directory);
 const budget=JSON.parse(await readFile(new URL('../registry/experience-budgets.json',import.meta.url),'utf8'));
 const manifest=JSON.parse(await readFile(join(workspace,'knowledge','manifest.json'),'utf8'));
 const {tutorials,runnable}=JSON.parse(await readFile(new URL('../generated-tutorials.json',import.meta.url),'utf8'));
-const sample=['/journal/bookshop/','/journal/bookshop/first-rule/','/pt-br/journal/bookshop/access/','/journal/checkout-recovery/','/pt-br/journal/workspace/','/libraries/dependency-injection/','/pt-br/libraries/orm/','/libraries/','/pt-br/libraries/','/commands/','/pt-br/commands/','/','/journal/','/pt-br/journal/','/architecture-explorer/','/centers/ecosystem/','/centers/architecture/','/centers/engineering/','/centers/observatory/','/pt-br/'];
+const sample=['/ai/','/pt-br/ai/','/journal/bookshop/','/journal/bookshop/first-rule/','/pt-br/journal/bookshop/access/','/journal/checkout-recovery/','/pt-br/journal/workspace/','/libraries/dependency-injection/','/pt-br/libraries/orm/','/libraries/','/pt-br/libraries/','/commands/','/pt-br/commands/','/','/journal/','/pt-br/journal/','/architecture-explorer/','/centers/ecosystem/','/centers/architecture/','/centers/engineering/','/centers/observatory/','/pt-br/'];
 for(const component of manifest.components){
   const bundle=JSON.parse(await readFile(join(workspace,'knowledge',component.pages),'utf8'));
   const routes=bundle.catalog.routes;
@@ -38,6 +38,20 @@ const server=createServer(async(req,res)=>{
 await new Promise((ok,fail)=>{server.once('error',fail);server.listen(0,'127.0.0.1',ok)});
 const origin='http://127.0.0.1:'+server.address().port;
 const report={schemaVersion:'1.0',siteSha256:(await inventory(root)).sha256,engine:'chromium',samples:[],checks:[],issues:[],passed:false};
+// Do not fill the separate home-page package/index filters while Pagefind is
+// still loading its UI. Wait for the input inside the open search dialog.
+async function searchPagefind(page, query) {
+  await page.locator('site-search button[data-open-modal]').click();
+  const dialog=page.locator('site-search dialog[open]');
+  const input=dialog.locator('.pagefind-ui__search-input');
+  await input.waitFor({state:'visible'});
+  await input.fill(query);
+  const result=dialog.locator('.pagefind-ui__result-link').first();
+  await result.waitFor({state:'visible',timeout:15000});
+  const href=await result.getAttribute('href');
+  assert.ok(href,'search result must link to a page');
+  return href;
+}
 let browser;
 try{
   browser=await chromium.launch({headless:true});
@@ -183,6 +197,19 @@ try{
       const at=['.kc-hero','#paths','#one-rule','#skeletons','#catalog','#journal','.kc-pillars','#pipeline','#component-index','.kc-site-footer'].map(s=>document.querySelector(s));
       return at.every(Boolean)&&at.every((el,i)=>i===0||Boolean(at[i-1].compareDocumentPosition(el)&Node.DOCUMENT_POSITION_FOLLOWING));
     }),'Stitch section order');
+    await page.locator('.kc-nav a[href="/ai/"]').click();
+    await page.waitForURL(origin+'/ai/');
+    assert.equal(await page.locator('h1').count(),1,'one AI heading');
+    assert.equal(await page.locator('[data-ai-component]').count(),4,'four scoped AI components');
+    assert.equal(await page.locator('.kc-nav a[href="/ai/"]').getAttribute('aria-current'),'page');
+    await page.locator('.kc-language').click();
+    await page.waitForURL(origin+'/pt-br/ai/');
+    assert.equal(await page.locator('html').getAttribute('lang'),'pt-BR');
+    assert.equal(await page.locator('[data-ai-component]').count(),4);
+    await page.locator('.kc-language').click();
+    await page.waitForURL(origin+'/ai/');
+    await page.goto(origin+'/');
+    report.checks.push('AI landing, source status, navigation and language switch');
     const catalogCards=page.locator('[data-kc-catalog-card]');
     assert.equal(await catalogCards.count(),manifest.components.length);
     assert.equal(await page.locator('[data-kc-catalog-card]:visible').count(),manifest.components.length,'All shows every accepted package');
@@ -296,14 +323,7 @@ try{
     await page.goto(origin+'/');
     report.checks.push('Public library directory and command filters with copy');
     report.checks.push('Stitch home: navigation, catalog, API, installation and index interactions');
-    const search=page.getByRole('button',{name:/search/i}).first();
-    await search.click();
-    const input=page.locator('input[type="search"], input[placeholder*="Search"]').first();
-    await input.waitFor({state:'visible'});
-    await input.fill('parser');
-    await page.locator('.pagefind-ui__result-link').first().waitFor({state:'visible',timeout:15000});
-    const href=await page.locator('.pagefind-ui__result-link').first().getAttribute('href');
-    assert.ok(href,'search result must link to a page');
+    await searchPagefind(page,'parser');
     report.checks.push('Pagefind search returns a real result');
     await page.goto(origin+'/journal/');
     await page.locator('.kc-language').click();
@@ -340,6 +360,27 @@ try{
     report.checks.push('Engineering workspaces, component filtering and Portuguese landing');
   }catch(e){report.issues.push('Interactive checks: '+String(e.message??e))}
   finally{await page.close()}
+  // Negative control for the formerly ambiguous selector: a delayed real
+  // Pagefind UI module leaves the home package filter visible before hydration.
+  const coldSearch=await browser.newPage({viewport:{width:1440,height:900}});
+  let delayed=false;
+  await coldSearch.route('**/*',async route=>{
+    const url=route.request().url();
+    if(!url.startsWith(origin+'/'))return route.abort();
+    if(/\/ui-core\.[^/]+\.js$/.test(url)){
+      delayed=true;
+      await new Promise(resolve=>setTimeout(resolve,2500));
+    }
+    return route.continue();
+  });
+  try{
+    await coldSearch.goto(origin+'/',{waitUntil:'domcontentloaded'});
+    await searchPagefind(coldSearch,'parser');
+    assert.ok(delayed,'the Pagefind UI module must actually be delayed');
+    assert.equal(await coldSearch.locator('[data-package-search]').inputValue(),'');
+    report.checks.push('Pagefind cold-load search targets the modal, not the home filter');
+  }catch(e){report.issues.push('Cold-load search: '+String(e.message??e))}
+  finally{await coldSearch.close()}
   // Targeted mobile interactions at small phone, standard phone and tablet widths.
   for(const width of [320,390,768]){
     const phone=await browser.newPage({viewport:{width,height:844},hasTouch:true});
@@ -364,12 +405,7 @@ try{
       });
       assert.ok(geometry.vertical&&geometry.touch&&geometry.overflow<=2&&geometry.art===4,JSON.stringify(geometry));
       // Starlight remains the single search provider; do not add a mock search bar.
-      const search=phone.getByRole('button',{name:/search/i}).first();
-      await search.click();
-      const input=phone.locator('input[type="search"], input[placeholder*="Search"]').first();
-      await input.waitFor({state:'visible'});
-      await input.fill('parser');
-      await phone.locator('.pagefind-ui__result-link').first().waitFor({state:'visible',timeout:15000});
+      await searchPagefind(phone,'parser');
       report.checks.push('Responsive navigation and real search at '+width+'px');
       await phone.goto(origin+'/pt-br/');
       await phone.locator('.kc-mobile-navigation summary').click();

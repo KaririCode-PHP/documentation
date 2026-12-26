@@ -46,6 +46,8 @@ jobs:
         run: |
           npm run lock:verify
           npm ci --no-audit --no-fund
+      - name: Audit locked portal dependencies
+        run: npm audit --audit-level=low
       # The page generator reads Markdown with mdast-util-from-markdown, a
       # locked direct dependency, so the unit tests run after the install.
       - name: Unit tests
@@ -103,6 +105,8 @@ jobs:
         run: npm run site:audit -- dist "$RUNNER_TEMP/portal-evidence/link-audit.json"
       - name: Install Chromium for experience acceptance
         run: npx playwright install --with-deps chromium
+      - name: Accessibility browser negative and positive controls
+        run: node --test scripts/a11y-browser.integration.mjs
       - name: Capture real portal screenshots
         run: node scripts/capture-portal.mjs "$RUNNER_TEMP/kariricode-real" "$RUNNER_TEMP/portal-screenshots"
       - name: Preserve visual evidence

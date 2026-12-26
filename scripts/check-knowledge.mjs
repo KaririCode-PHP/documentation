@@ -5,6 +5,7 @@ import { fileURLToPath } from 'node:url';
 import { spawnSync } from 'node:child_process';
 import assert from 'node:assert/strict';
 import { git } from './git.mjs';
+import { acquireToolchain } from './toolchain.mjs';
 import { plan } from './registry.mjs';
 
 const lock=JSON.parse(await readFile(new URL('../registry/toolchain.json',import.meta.url),'utf8'));
@@ -13,10 +14,7 @@ const root=await mkdtemp(join(tmpdir(),'kariricode-knowledge-'));
 try {
   const tool=join(root,'tool');
   await mkdir(tool);
-  git(tool,['init','--quiet']);
-  git(tool,['remote','add','origin','https://github.com/'+lock.repository+'.git']);
-  git(tool,['fetch','--depth=1','--no-tags','origin',lock.revision]);
-  git(tool,['checkout','--detach','--quiet',lock.revision]);
+  await acquireToolchain(tool,lock);
   const checkouts=join(root,'components'),component=join(checkouts,'fixture');
   await mkdir(component,{recursive:true});
   await mkdir(join(component,'src'));

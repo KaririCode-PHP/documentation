@@ -2,7 +2,7 @@ import { mkdir, mkdtemp, readFile, writeFile, rename, rm, realpath } from 'node:
 import { resolve, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { spawnSync } from 'node:child_process';
-import { git } from './git.mjs';
+import { acquireToolchain } from './toolchain.mjs';
 import { plan } from './registry.mjs';
 import { arfaDeclaration } from '../conformance.mjs';
 
@@ -29,10 +29,7 @@ function run(script,argv){
 }
 try {
   await mkdir(tool);
-  git(tool,['init','--quiet']);
-  git(tool,['remote','add','origin','https://github.com/'+lock.repository+'.git']);
-  git(tool,['fetch','--depth=1','--no-tags','origin',lock.revision]);
-  git(tool,['checkout','--detach','--quiet',lock.revision]);
+  await acquireToolchain(tool,lock);
   await mkdir(all);
   for(const entry of config.components){
     const row={package:entry.package,revision:entry.revision,stage:'acquisition',passed:false,issues:[]};

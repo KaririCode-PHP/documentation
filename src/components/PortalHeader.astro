@@ -31,9 +31,10 @@ const menus: Menu[] = [
     { label: t('Commands', 'Comandos'), href: home + 'commands/' },
     entry.architecture !== '/architecture-explorer/' && { label: t('Framework architecture', 'Arquitetura do framework'), href: entry.architecture },
   ]) },
+  { id: 'ai', icon: 'hub', label: t('AI', 'IA'), href: home + 'ai/' },
   { id: 'journal', icon:'menu_book', label:'Journal', href: home + 'journal/' },
 ];
-const current = onHome ? 'home' : path.includes('/journal/') ? 'journal'
+const current = onHome ? 'home' : path === home + 'ai/' ? 'ai' : path.includes('/journal/') ? 'journal'
   : (path.includes('/libraries/') || path.startsWith('/centers/ecosystem')) ? 'libraries' : 'documentation';
 ---
 <div class="kc-header">

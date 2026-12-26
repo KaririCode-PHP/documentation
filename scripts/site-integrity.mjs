@@ -7,7 +7,7 @@ const sha=bytes=>createHash('sha256').update(bytes).digest('hex');
 const cmp=(a,b)=>a<b?-1:a>b?1:0;
 const safe=path=>typeof path==='string'&&path.length>0&&!/[\\:\u0000-\u001f]/.test(path)&&path.split('/').every(s=>s&&s!=='.'&&s!=='..');
 
-export async function inventory(root) {
+export async function inventory(root, { portal = true } = {}) {
   root=resolve(root);
   if(await realpath(root)!==root||!(await lstat(root)).isDirectory())throw Error('Noncanonical site directory');
   const files=[];
@@ -28,7 +28,7 @@ export async function inventory(root) {
   }
   await scan(root);
   files.sort((a,b)=>cmp(a.path,b.path));
-  if(!files.some(f=>f.path==='index.html')||!files.some(f=>f.path==='architecture-explorer/index.html'))throw Error('Missing portal entry points');
+  if(!files.some(f=>f.path==='index.html')||(portal&&!files.some(f=>f.path==='architecture-explorer/index.html')))throw Error('Missing site entry points');
   return {schemaVersion:'1.0',files,totalBytes:files.reduce((sum,f)=>sum+f.size,0),sha256:sha(JSON.stringify(files))};
 }
 export function compareInventories(expected,actual) {

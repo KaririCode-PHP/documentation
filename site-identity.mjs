@@ -81,6 +81,7 @@ export const TRANSLATED_PAGES = [
   ['/libraries/', '/pt-br/libraries/'],
   ['/commands/', '/pt-br/commands/'],
   ['/api/', '/pt-br/api/'],
+  ['/ai/', '/pt-br/ai/'],
   ['/accessibility/', '/pt-br/acessibilidade/'],
   ...Object.values(legalPagePaths).map(paths => [paths.en, paths['pt-BR']]),
 ];

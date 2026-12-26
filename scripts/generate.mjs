@@ -4,6 +4,7 @@ import { fileURLToPath } from 'node:url';
 import { spawnSync } from 'node:child_process';
 import { plan } from './registry.mjs';
 import { git } from './git.mjs';
+import { validateToolchain, verifyToolchain } from './toolchain.mjs';
 import { sha, cacheKey, verifyIdentity, verifyBundle, validCache } from './knowledge-policy.mjs';
 
 const bridge=fileURLToPath(new URL('./knowledge-bridge.php',import.meta.url));
@@ -13,13 +14,12 @@ const preview=args[0]==='--preview';
 if(preview)args.shift();
 if(args.length!==4)throw Error('Usage: node scripts/generate.mjs [--preview] CHECKOUTS TRUSTED_DEVKIT NEW_OUTPUT TRUSTED_CACHE');
 const mode=preview?'preview':'release';
-if(!preview&&toolchainLock.status!=='release')throw Error('Unreleased DevKit toolchain cannot generate release artifacts');
+validateToolchain(toolchainLock);
 const [checkouts,toolchain,output,cache]=args.map(p=>resolve(p));
 const config=JSON.parse(await readFile(join(checkouts,'acquisition.json'),'utf8'));
 const expected=plan(config,preview);
 if(config.preview!==preview||JSON.stringify(expected)!==JSON.stringify(config))throw Error('Invalid acquisition manifest');
 const lock=toolchainLock.revision;
-if(toolchainLock.repository!=='KaririCode-PHP/devkit'||!/^[a-f0-9]{40}$/.test(lock))throw Error('Invalid toolchain lock');
 function clean(cwd,revision,url){
   if(git(cwd,['rev-parse','--show-toplevel'])!==cwd||git(cwd,['rev-parse','HEAD'])!==revision
     ||git(cwd,['remote','get-url','origin'])!==url||git(cwd,['status','--porcelain','--untracked-files=all','--ignored'])!=='')throw Error('Checkout identity or cleanliness mismatch: '+cwd);
@@ -36,7 +36,7 @@ function within(parent,child){const r=relative(parent,child);return r===''||(!r.
 for(const a of [checkouts,toolchain])for(const b of [output,cache])if(within(a,b)||within(b,a))throw Error('Artifact directories must be outside source checkouts');
 if(within(output,cache)||within(cache,output))throw Error('Output and cache must be disjoint');
 if(await realpath(checkouts)!==checkouts||await realpath(toolchain)!==toolchain)throw Error('Use canonical checkout paths');
-clean(toolchain,lock,'https://github.com/KaririCode-PHP/devkit.git');
+await verifyToolchain(toolchain,toolchainLock);
 const runtime=php(['-r','echo PHP_VERSION;'],toolchain).toString();
 if(!runtime.startsWith(toolchainLock.php+'.'))throw Error('Expected PHP '+toolchainLock.php+' runtime');
 const bridgeDigest=sha(await readFile(bridge));
