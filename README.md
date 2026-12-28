@@ -290,7 +290,9 @@ please do not open a public issue.
 Questions and bug reports go to
 [GitHub issues](https://github.com/KaririCode-PHP/documentation/issues).
 Use English prose and Conventional Commits, follow the linked README standard,
-and validate the exact candidate before submitting a pull request. Changes to
+and validate the exact candidate before submitting a pull request. Component
+introductions should show the actual capabilities and representative use cases;
+see [authoring component introductions](docs/KNOWLEDGE.md#authoring-component-introductions). Changes to
 canonical component knowledge belong in the component repository; reusable
 extraction mechanisms belong in DevKit. Pull requests must pass the applicable
 verification gates.
