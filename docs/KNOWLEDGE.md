@@ -26,9 +26,8 @@ material from the pinned source, not from a conjecture based on package
 names or descriptions. Keep English and any Portuguese translation aligned
 with the same source revision.
 
-The proposed [E-101](https://github.com/KaririCode-PHP/specification/issues/55)
-formalizes capability-first introductions for implemented libraries.
-Until the revised specification is released, it is a proposed requirement.
+Specification 4.11.0 ([E-101](https://github.com/KaririCode-PHP/specification/blob/v4.11.0/spec/07-Changelog-and-Errata.md))
+requires capability-first introductions of implemented libraries (§17.2).
 Manual G2 review determines semantic coverage and accuracy; a generated
 page or a successful extraction is not proof of capability, example
 execution or admission. Do not compensate for a weak component README
