@@ -282,7 +282,11 @@ não abra uma issue pública.
 Perguntas e relatos de erros devem ser encaminhados às
 [issues do GitHub](https://github.com/KaririCode-PHP/documentation/issues).
 Use texto canônico em inglês, Conventional Commits e o padrão README.
-Valide a revisão exata antes de abrir uma PR. Alterações no conhecimento
+Valide a revisão exata antes de abrir uma PR. As apresentações dos
+componentes devem mostrar as capacidades reais e casos de uso
+representativos; veja
+[como apresentar um componente](docs/KNOWLEDGE.md#authoring-component-introductions).
+Alterações no conhecimento
 canônico pertencem aos componentes; mecanismos reutilizáveis de extração,
 ao DevKit. As PRs devem passar pelos gates aplicáveis.
 

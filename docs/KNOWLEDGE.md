@@ -14,6 +14,25 @@ Every component is checked for exact revision, origin, clean status and scoped p
 
 After all components pass, federation binds exact export digests and the output manifest records source revisions, artifact hashes and cache hits. Use only the completed manifest. No automatic deployment. The pinned registry is a pilot; actual component gate failures must be corrected in their canonical repositories, never suppressed.
 
+## Authoring component introductions
+
+The source of a library's README is its own repository. Use the
+[DevKit README standard](https://github.com/KaririCode-PHP/devkit/blob/main/docs/README-STANDARD.md)
+and KaririCode Specification §17, not a second portal-only template.
+Present the problem, capabilities, supported integrations and representative
+application scenarios in the source; preserve runnable Usage, explicit
+limits, maturity and links to the detailed guides. The portal renders this
+material from the pinned source, not from a conjecture based on package
+names or descriptions. Keep English and any Portuguese translation aligned
+with the same source revision.
+
+Specification 4.11.0 ([E-101](https://github.com/KaririCode-PHP/specification/blob/v4.11.0/spec/07-Changelog-and-Errata.md))
+requires capability-first introductions of implemented libraries (§17.2).
+Manual G2 review determines semantic coverage and accuracy; a generated
+page or a successful extraction is not proof of capability, example
+execution or admission. Do not compensate for a weak component README
+by inventing portal copy or changing admission criteria.
+
 ## Validation
 
 The automated generator requires real acquired components and the pinned toolchain. The synthetic build workflow remains independent. Unit tests cover identity and cache policy. The portal verification workflow also fetches the pinned DevKit into a separate checkout and runs check-knowledge.mjs with a synthetic Git component, checking that executable project configuration is not loaded and a second generation reuses identical export bytes while rehydrating pages. Real component acquisition and admission remain separate acceptance gates.
